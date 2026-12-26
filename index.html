@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#fbf5e7">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
 <style>
-:root{color-scheme:light;--bg:#fbf5e7;--paper:#fffdf8;--ink:#22332b;--soft:#5d6a60;--line:#e6dcc5;--green:#1f4d3a;--green2:#2c6a50;--mint:#dfe9d8;--orange:#ec8a3c;--peach:#fde3c8;--rust:#8a4210;
+:root{--lift:0px;color-scheme:light;--bg:#fbf5e7;--paper:#fffdf8;--ink:#22332b;--soft:#5d6a60;--line:#e6dcc5;--green:#1f4d3a;--green2:#2c6a50;--mint:#dfe9d8;--orange:#ec8a3c;--peach:#fde3c8;--rust:#8a4210;
 --der:#2b6596;--die:#b23f3b;--das:#3b7a45}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -80,7 +80,7 @@ main{max-width:1080px;margin:auto;padding:36px 24px 72px}
 .ex{margin-top:16px;font-size:18px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:30px}
 .acts .btn{min-height:62px;font-size:18px}
-.study .acts{position:sticky;bottom:0;z-index:2;background:var(--bg);padding:10px 0;margin-top:20px}
+.study .acts{position:sticky;bottom:var(--lift);z-index:2;background:var(--bg);padding:10px 0;margin-top:20px}
 .acts .one{grid-column:1/-1}
 .keys{text-align:center;margin-top:16px;font-size:14px;color:var(--soft)}
 @media(hover:none){.keys{display:none}}
@@ -140,16 +140,16 @@ fieldset{border:0;padding:0;margin:0}
 #err{color:var(--die);font-weight:700;min-height:26px;margin-top:10px}
 dialog .row{justify-content:flex-end;margin-top:6px}
 
-#toast{position:fixed;z-index:9;left:50%;bottom:28px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;border-radius:16px;padding:8px 18px;min-height:48px;display:flex;align-items:center;gap:14px}
+#toast{position:fixed;z-index:9;left:50%;bottom:calc(28px + var(--lift));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;border-radius:16px;padding:8px 18px;min-height:48px;display:flex;align-items:center;gap:14px}
 #toast[hidden]{display:none}
 #toast button{color:#ffc490;font-weight:800;min-height:44px;padding:0 6px}
 #warn{background:var(--peach);color:var(--rust);text-align:center;padding:10px 20px;font-weight:700}
 
 @media(max-width:760px){
 header{padding:16px 20px 0}
-nav{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:var(--lift);box-shadow:0 var(--lift) 0 var(--paper);background:var(--paper);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
 nav a{flex:1;flex-direction:column;gap:1px;justify-content:center;padding:5px 2px;min-height:52px;font-size:13px;border-radius:16px}
-main{padding:22px 20px 110px}
+main{padding:22px 20px calc(110px + var(--lift))}
 .home{grid-template-columns:minmax(0,1fr);gap:20px}
 .home .pic{order:-1}
 .home .scene{height:min(29vh,270px);border-radius:26px}
@@ -169,9 +169,9 @@ main{padding:22px 20px 110px}
 .list .tools{grid-row:3;grid-column:3;margin:0 -8px -6px 0}
 .ans{margin-top:12px;padding-top:16px}
 .ans .pic{width:min(100%,210px)}
-.study .acts{position:sticky;bottom:72px;z-index:2;background:var(--bg);padding:8px 0;margin-top:14px}
+.study .acts{position:sticky;bottom:calc(72px + var(--lift));z-index:2;background:var(--bg);padding:8px 0;margin-top:14px}
 .two{grid-template-columns:minmax(0,1fr);gap:40px}
-#toast{bottom:92px}
+#toast{bottom:calc(92px + var(--lift))}
 dialog{padding:22px 18px}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -670,6 +670,10 @@ document.addEventListener('visibilitychange', async () => {
   if (document.hidden) { if ((S.at || 0) > base) push(); }
   else if (!ses && !busy && !$('#dlg').open && view() !== 'words') try { await pull(); render(); } catch {}
 });
+// безкоштовний хостинг показує внизу свою плашку: піднімаємо меню й кнопки над нею, доки її не закрито
+const lift = new ResizeObserver(([e]) => document.documentElement.style.setProperty('--lift', (e.target.isConnected ? e.target.offsetHeight : 0) + 'px'));
+const badge = new MutationObserver(() => { const f = $('#nl-badge-frame'); if (f) lift.observe(f); });
+badge.observe(document.documentElement, { childList: true }); badge.observe(document.body, { childList: true });
 store();
 let starting = inTG;
 if (inTG) telegram().finally(() => { starting = false; }); else render();
