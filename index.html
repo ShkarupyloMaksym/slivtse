@@ -64,8 +64,8 @@ main{max-width:1080px;margin:auto;padding:36px 24px 72px}
 .art{color:var(--c);font-weight:800}
 .der{--c:var(--der)}.die{--c:var(--die)}.das{--c:var(--das)}
 .card .art{font-size:20px;color:#fff;background:var(--c);border-radius:0 0 14px 14px;padding:14px 18px 8px;position:absolute;top:0;left:32px}
-.word{font-size:clamp(36px,9vw,56px);line-height:1.12;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere;margin-bottom:10px}
-.word.long{font-size:clamp(27px,6.5vw,38px)}
+.word{font-size:clamp(42px,11.5vw,62px);line-height:1.12;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere;margin-bottom:10px}
+.word.long{font-size:clamp(30px,8vw,46px)}
 .say{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;color:var(--green);font-weight:700}
 .say:hover{background:var(--mint)}
 .ans{width:100%;margin-top:20px;padding-top:22px;border-top:2px dashed var(--line);overflow-wrap:anywhere}
@@ -76,10 +76,10 @@ main{max-width:1080px;margin:auto;padding:36px 24px 72px}
 .photo label{margin:0;position:relative;cursor:pointer}
 .photo input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .photo label:focus-within{outline:3px solid var(--orange);outline-offset:3px}
-.ans .uk{font-size:27px;line-height:1.25;font-weight:700}
-.ex{margin-top:16px;font-size:18px}
+.ans .uk{font-size:31px;line-height:1.25;font-weight:700}
+.ex{margin-top:14px;font-size:21px;line-height:1.35}.ex+.soft{font-size:18px;margin-top:4px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:30px}
-.acts .btn{min-height:62px;font-size:18px}
+.acts .btn{min-height:68px;font-size:21px}
 .study .acts{position:sticky;bottom:var(--lift);z-index:2;background:var(--bg);padding:10px 0;margin-top:20px}
 .acts .one{grid-column:1/-1}
 .keys{text-align:center;margin-top:16px;font-size:14px;color:var(--soft)}
@@ -104,9 +104,9 @@ main{max-width:1080px;margin:auto;padding:36px 24px 72px}
 .diff{flex:none;color:var(--soft);white-space:nowrap;align-self:center}.diff b{color:var(--green);font-size:20px}
 .pct{position:absolute;top:16px;right:24px;font-size:14px;font-weight:700;color:var(--soft)}
 .ask{color:var(--soft);margin-bottom:8px}
-.card.back #focus .pic{display:block;width:min(100%,200px);height:auto;aspect-ratio:20/13;object-fit:cover;margin:0 auto 14px;border-radius:20px;background:#fdeccb}
+.card.back #focus .pic{display:block;width:min(100%,250px);height:auto;aspect-ratio:20/13;object-fit:cover;margin:0 auto 14px;border-radius:20px;background:#fdeccb}
 .card.back .ans .word{color:var(--green);margin-bottom:4px}
-.acts small{display:block;font-size:14px;font-weight:600}
+.acts small{display:block;font-size:15px;font-weight:600}
 .acts .btn{flex-direction:column;gap:0;line-height:1.2}
 .tools{display:flex}
 .empty{padding:36px 0;text-align:center;color:var(--soft)}
@@ -140,7 +140,7 @@ fieldset{border:0;padding:0;margin:0}
 #err{color:var(--die);font-weight:700;min-height:26px;margin-top:10px}
 dialog .row{justify-content:flex-end;margin-top:6px}
 
-#toast{position:fixed;z-index:9;left:50%;bottom:calc(28px + var(--lift));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;border-radius:16px;padding:8px 18px;min-height:48px;display:flex;align-items:center;gap:14px}
+#toast{position:fixed;z-index:9;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;border-radius:16px;padding:8px 18px;min-height:48px;display:flex;align-items:center;gap:14px}
 #toast[hidden]{display:none}
 #toast button{color:#ffc490;font-weight:800;min-height:44px;padding:0 6px}
 #warn{background:var(--peach);color:var(--rust);text-align:center;padding:10px 20px;font-weight:700}
@@ -167,11 +167,18 @@ main{padding:22px 20px calc(110px + var(--lift))}
 .list .uk{grid-row:2;grid-column:2/4}
 .list .lvl{grid-row:3;grid-column:2}
 .list .tools{grid-row:3;grid-column:3;margin:0 -8px -6px 0}
-.ans{margin-top:12px;padding-top:16px}
-.ans .pic{width:min(100%,210px)}
-.study .acts{position:sticky;bottom:calc(72px + var(--lift));z-index:2;background:var(--bg);padding:8px 0;margin-top:14px}
+.ans{margin-top:4px;padding-top:12px}
+.ans .pic{width:min(100%,195px);margin-bottom:8px}
+.card:not(.shut){padding:38px 16px 14px;justify-content:flex-start}
+.card:not(.shut) .ask{margin-bottom:2px}.card:not(.shut) .word{margin-bottom:2px}
+.card.back:not(.shut) #focus .pic{width:min(100%,195px);margin-bottom:8px}
+.ans .ex{margin-top:8px}
+.study .acts{bottom:var(--lift);box-shadow:0 var(--lift) 0 var(--bg);padding:8px 0;margin-top:14px}
+body.learn nav{display:none}
+body.learn main{padding:12px 16px calc(16px + var(--lift))}
+body.tg header{padding-top:0}body.tg .brand{display:none}
+.study .top{margin-bottom:14px}
 .two{grid-template-columns:minmax(0,1fr);gap:40px}
-#toast{bottom:calc(92px + var(--lift))}
 dialog{padding:22px 18px}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -312,7 +319,7 @@ function load() {
 }
 let S = load();
 // at – час останньої зміни, за ним Telegram обирає новішу копію
-function save() { S.at = Date.now(); if (cloud) later(); return store(); }
+function save() { S.at = Date.now(); if (box) later(); return store(); }
 function store() { try { localStorage.setItem(KEY, JSON.stringify(S)); $('#warn').hidden = true; return true; } catch { $('#warn').hidden = false; return false; } }
 const find = id => S.words.find(w => w.id === id);
 const pct = w => (w.a + w.b) * 100 / (2 * MAX);
@@ -496,7 +503,7 @@ function study() {
   ses.q = ses.q.filter(c => find(c.id)); ses.ids = ses.ids.filter(find); ses.ok = ses.ok.filter(find);
   if (!ses.q.length) return finish();
   const { id, d } = ses.q[0], w = find(id), a = d === 'a', o = ses.open, total = ses.ids.length;
-  const big = (t, x) => `<p class="word ${t.length > 12 ? 'long' : ''}" ${x}>${esc(t)}</p>`;
+  const big = (t, x) => `<p class="word ${t.length > 11 ? 'long' : ''}" ${x}>${esc(t)}</p>`;
   const tab = w.art && (a || o) ? `<span class="art ${w.art}" lang="de">${w.art}</span> ` : '';
   const listen = TTS && (a || o) ? `<button class="say" data-act="say">${SOUND}Послухати</button>` : '';
   const ex = (w.ex ? `<p class="ex" lang="de">${esc(w.ex)}</p>` : '') + (w.exUk ? `<p class="soft">${esc(w.exUk)}</p>` : '');
@@ -527,16 +534,18 @@ function progress() {
   const d = [-6, -5, -4, -3, -2, -1, 0].map(i => ({ i, r: S.log[day(i)]?.r || 0, n: ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'][date(i).getDay()] }));
   const max = Math.max(1, ...d.map(x => x.r)), tough = S.words.filter(w => w.bad && pct(w) < 100).sort((a, b) => pct(a) - pct(b) || b.bad - a.bad).slice(0, 5);
   const col = ['#d8cba9', '#ec8a3c', '#1f4d3a'], nm = ['Нові', 'Вчу', 'Вивчені'], order = [2, 1, 0];
+  const tg = inTG ? `<p class="note"><strong>Хмара Telegram:</strong> <span id="sync" role="status">${esc(note)}</span></p>${box ? '<button class="btn quiet" data-act="sync" style="margin-top:10px">Зберегти зараз</button>' : ''}` : '';
   return `<h1>Прогрес</h1><div class="figs"><div><b>${average()}%</b><span>загалом</span></div><div><b>${c[2]} з ${S.words.length}</b><span>слів вивчено</span></div><div><b>${streak}</b><span>${pl(streak, 'день', 'дні', 'днів')} поспіль</span></div></div>
 <div class="stack" aria-hidden="true">${order.filter(k => c[k]).map(k => `<i style="flex:${c[k]};background:${col[k]}"></i>`).join('')}</div>
 <div class="legend">${order.map(k => `<span><i style="background:${col[k]}"></i>${nm[k]}: ${c[k]}</span>`).join('')}</div>
 <p class="note">Кожна відповідь «Легке» додає слову 10%, помилка забирає 10%. Щоб мати 100%, треба по 5 разів згадати слово з німецької й з української. Відсотки кожного слова видно в розділі «Мої слова».</p>
 <div class="two"><section><h2>Відповіді за тиждень</h2><div class="days">${d.map(x => `<div class="${x.r ? '' : 'zero'} ${x.i ? '' : 'now'}"><div class="col">${x.r || ''}<i style="height:${x.r / max * 82}%"></i></div>${x.n}</div>`).join('')}</div></section>
-<section><h2>Найскладніші слова</h2>${tough.length ? `<ul class="tough">${tough.map(w => `<li><span><strong>${deHtml(w)}</strong><br><span class="soft">${esc(w.uk)}</span></span>${bar(w)}</li>`).join('')}</ul>` : '<p class="soft" style="margin-top:12px">Поки немає. Тут з’являться слова, які ти позначиш складними.</p>'}</section></div>`;
+<section><h2>Найскладніші слова</h2>${tough.length ? `<ul class="tough">${tough.map(w => `<li><span><strong>${deHtml(w)}</strong><br><span class="soft">${esc(w.uk)}</span></span>${bar(w)}</li>`).join('')}</ul>` : '<p class="soft" style="margin-top:12px">Поки немає. Тут з’являться слова, які ти позначиш складними.</p>'}</section></div>${tg}`;
 }
 const view = () => ['words', 'progress'].find(v => '#' + v === location.hash) || 'learn';
 function render() {
   const v = view();
+  document.body.classList.toggle('learn', v === 'learn' && !!ses?.q.length);
   app.innerHTML = v === 'words' ? list() : v === 'progress' ? progress() : ses ? study() : home();
   document.querySelectorAll('nav a').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 }
@@ -599,39 +608,82 @@ function toast(text, back) {
 
 /* ---------- Telegram: у міні-застосунку прогрес іде ще й у хмару Telegram, тож спільний для телефона й комп’ютера ---------- */
 const inTG = (() => { try { return /tgWebApp/.test(location.hash) || !!sessionStorage.getItem('__telegram__initParams'); } catch { return false; } })();
-let cloud = null, base = 0, slot = 'a', timerC, busy = false, again = false;
-const call = (m, ...a) => new Promise((ok, no) => { const t = setTimeout(() => no(Error('timeout')), 6000); cloud[m](...a, (e, v) => { clearTimeout(t); e ? no(Error(e)) : ok(v); }); });
-// запис: частини по 4000 знаків у вільну «комірку» a або b, і лише потім вказівник meta, щоб збій не зіпсував попередню копію
-async function push() {
-  clearTimeout(timerC);
-  if (!cloud) return;
-  if (busy) { again = true; return; }
-  busy = true; again = false;
-  try {
-    const at = S.at || 0, text = JSON.stringify({ ...S, words: S.words.map(({ img, ...w }) => w) }), to = slot === 'a' ? 'b' : 'a', part = text.match(/[\s\S]{1,4000}/g);
-    if (part.length > 400) throw Error('too big');
-    for (let i = 0; i < part.length; i++) await call('setItem', to + i, part[i]);
-    await call('setItem', 'meta', JSON.stringify({ at, n: part.length, slot: to }));
-    slot = to; base = at;
-  } catch { again = false; toast('Хмара Telegram зараз недоступна. Прогрес збережено на цьому пристрої.'); }
-  busy = false;
-  if (again) push();
+let cloud = null, slot = 'a', timerC, busy = false, fails = 0, told = false, note = '';
+const call = (m, ...a) => new Promise((ok, no) => { const t = setTimeout(() => no(Error('TIMEOUT')), 15000); cloud[m](...a, (e, v) => { clearTimeout(t); e ? no(Error(e.message || e)) : ok(v); }); });
+const dirty = () => (S.at || 0) > (S.base || 0);   // base – час копії, з якою пристрій востаннє звірявся
+// У хмару йде лише потрібне: стартове слово – це номер і цифри прогресу, повний текст – тільки для власних і змінених слів. Фото лишаються на пристрої.
+const same = (w, i) => START[i] && [w.art, w.de, w.uk, w.ex, w.exUk].every((x, k) => x === START[i][k]);
+function pack() {
+  return JSON.stringify({ v: 2, set: S.set, log: S.log, words: S.words.map(({ img, ...w }) => {
+    const i = /^b\d+$/.test(w.id) ? +w.id.slice(1) : -1;
+    return !same(w, i) ? w : w.n ? [i, w.a, w.b, w.n, w.due, w.bad] : i;
+  }) });
 }
-const later = () => { clearTimeout(timerC); timerC = setTimeout(push, 1500); };
-// читання: беремо новішу копію; власні фото лишаються на своєму пристрої
+function unpack(d) {
+  if (!Array.isArray(d.words) || !d.log) throw Error('BAD_COPY');
+  const words = d.words.map(x => {
+    if (typeof x === 'object' && !Array.isArray(x)) return x;
+    const [i, a = 0, b = 0, n = 0, due = '', bad = 0] = [].concat(x), [art, de, uk, ex, exUk] = START[i];
+    return { id: 'b' + i, art, de, uk, ex, exUk, a, b, n, due, bad };
+  });
+  return d.set === SET ? { set: SET, log: d.log, words } : upgrade({ set: d.set, log: d.log, words }, '');
+}
+// ділимо за байтами: кирилиця займає по два
+function split(text, max = 3000) {
+  const out = ['']; let size = 0;
+  for (const c of text) { const n = c < '\x80' ? 1 : c < '\u0800' ? 2 : c.length > 1 ? 4 : 3; if (size + n > max) { out.push(''); size = 0; } out[out.length - 1] += c; size += n; }
+  return out;
+}
+// обидві копії змінилися: для кожного слова лишаємо ту, де більше відповідей
+function merge(d) {
+  const mine = new Map(S.words.map(w => [w.id, w])), log = { ...S.log };
+  d.words.forEach(w => { const m = mine.get(w.id); if (!m) mine.set(w.id, w); else if (w.n > m.n) mine.set(w.id, { ...m, a: w.a, b: w.b, n: w.n, due: w.due, bad: w.bad }); });
+  Object.entries(d.log).forEach(([k, v]) => { if (!log[k] || v.r > log[k].r) log[k] = v; });
+  S = { ...S, words: [...mine.values()], log, at: Date.now() };
+}
 async function pull() {
   const m = await call('getItem', 'meta');
   if (!m) return;
   const { at, n, slot: from } = JSON.parse(m);
   slot = from;
-  if (at <= (S.at || 0)) return;
-  const keys = Array.from({ length: n }, (_, i) => from + i), got = await call('getItems', keys), d = JSON.parse(keys.map(k => got[k]).join(''));
-  if (!Array.isArray(d.words) || !d.log) throw Error('bad copy');
-  const img = Object.fromEntries(S.words.filter(w => w.img).map(w => [w.id, w.img]));
-  S = d.set === SET ? d : upgrade(d, JSON.stringify(d)); base = at;
-  S.words.forEach(w => { if (img[w.id]) w.img = img[w.id]; });
-  store();
+  if (at === S.base) return;
+  const keys = Array.from({ length: n }, (_, i) => from + i), got = await call('getItems', keys), d = unpack(JSON.parse(keys.map(k => got[k]).join('')));
+  if (dirty()) merge(d);
+  else {
+    const img = Object.fromEntries(S.words.filter(w => w.img).map(w => [w.id, w.img]));
+    d.words.forEach(w => { if (img[w.id]) w.img = img[w.id]; });
+    S = { ...d, at };
+  }
+  S.base = at; store();
 }
+// запис: частини у вільну «комірку» a або b, і лише потім вказівник meta, щоб збій не зіпсував попередню копію
+async function sync(manual) {
+  clearTimeout(timerC);
+  if (!box || busy) return;
+  busy = true; status('Зберігаю…');
+  try {
+    cloud = box;
+    await pull();
+    if (dirty()) {
+      const at = S.at, part = split(pack()), to = slot === 'a' ? 'b' : 'a';
+      if (part.length > 400) throw Error('TOO_BIG');
+      for (let i = 0; i < part.length; i++) await call('setItem', to + i, part[i]);
+      await call('setItem', 'meta', JSON.stringify({ at, n: part.length, slot: to }));
+      slot = to; S.base = at; store();
+    }
+    fails = 0; status('Збережено о ' + new Date().toLocaleTimeString('uk', { hour: '2-digit', minute: '2-digit' }));
+  } catch (e) {
+    status(`Не вдалося зберегти (${e.message}). Прогрес є на цьому пристрої.`);
+    if (++fails > 2 && !told || manual) { told = true; toast('Хмара Telegram не відповідає. Прогрес збережено на цьому пристрої.'); }
+    if (fails < 6) timerC = setTimeout(sync, [3, 10, 30, 60, 120][fails - 1] * 1000);
+  }
+  busy = false;
+  if (!fails && dirty()) later();
+}
+const later = () => { if (busy) return; clearTimeout(timerC); timerC = setTimeout(sync, 1500); };
+const status = t => { note = t; const e = $('#sync'); if (e) e.textContent = t; };
+let box = null;
+document.body.classList.toggle('tg', inTG);
 async function telegram() {
   app.innerHTML = '<p class="empty" role="status">Завантажую твій прогрес…</p>';
   try {
@@ -640,14 +692,15 @@ async function telegram() {
     T.ready(); T.expand();
     if (T.isVersionAtLeast('6.1')) { T.setHeaderColor('#fbf5e7'); T.setBackgroundColor('#fbf5e7'); }
     if (T.isVersionAtLeast('7.7')) T.disableVerticalSwipes();
-    if (T.isVersionAtLeast('6.9')) { cloud = T.CloudStorage; await pull(); if ((S.at || 0) > base) later(); }
-  } catch { cloud = null; toast('Хмара Telegram зараз недоступна. Прогрес зберігатиметься на цьому пристрої.'); }
+    if (T.isVersionAtLeast('6.9')) { box = T.CloudStorage; await Promise.race([sync(), new Promise(r => setTimeout(r, 5000))]); }
+    else status('Ця версія Telegram не підтримує хмару. Прогрес є на цьому пристрої.');
+  } catch { status('Telegram не відповів. Прогрес є на цьому пристрої.'); }
   render();
 }
 
 /* ---------- події ---------- */
 const act = {
-  start, reveal, easy: () => rate(true), hard: () => rate(false),
+  start, reveal, sync: () => sync(true), easy: () => rate(true), hard: () => rate(false),
   stop() { ses = null; render(); scrollTo(0, 0); },
   say: id => say(full(find(id || ses.q[0].id))),
   add: () => openForm(), edit: id => openForm(find(id)), close: () => $('#dlg').close(), noimg() { img = ''; preview(); },
@@ -666,9 +719,9 @@ addEventListener('hashchange', () => { if (starting) return; render(); scrollTo(
 addEventListener('storage', e => { if (e.key === KEY && e.newValue) { S = load(); if (!$('#dlg').open) render(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && view() === 'learn' && !ses && !starting) render(); });
 document.addEventListener('visibilitychange', async () => {
-  if (!cloud) return;
-  if (document.hidden) { if ((S.at || 0) > base) push(); }
-  else if (!ses && !busy && !$('#dlg').open && view() !== 'words') try { await pull(); render(); } catch {}
+  if (!box || document.hidden && !dirty()) return;
+  await sync();
+  if (!document.hidden && !ses && view() !== 'words' && !$('#dlg').open) render();
 });
 // безкоштовний хостинг показує внизу свою плашку: піднімаємо меню й кнопки над нею, доки її не закрито
 const lift = new ResizeObserver(([e]) => document.documentElement.style.setProperty('--lift', (e.target.isConnected ? e.target.offsetHeight : 0) + 'px'));
