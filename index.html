@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Слівце</title>
+<meta name="claude:search" content="Особистий застосунок із картками для вивчення німецьких слів з української. Показує слово, артикль, картинку, переклад і приклад, питає у двох напрямках раундами по 10 слів, повертає складні слова частіше, показує відсоток вивчення кожного слова, дає додавати власні слова й бачити прогрес. Кремовий фон, темно-зелені кнопки, рослина на підвіконні, що росте. German flashcards, spaced repetition, similar to DuoCards or Anki.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fbf5e7">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fbf5e7;--paper:#fffdf8;--ink:#22332b;--soft:#5d6a60;--line:#e6dcc5;--green:#1f4d3a;--green2:#2c6a50;--mint:#dfe9d8;--orange:#ec8a3c;--peach:#fde3c8;--rust:#8a4210;
+--der:#2b6596;--die:#b23f3b;--das:#3b7a45}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}
+h1{font-size:clamp(34px,6vw,50px);line-height:1.08;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:22px;line-height:1.25;font-weight:800}
+ul{list-style:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+.soft{color:var(--soft)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+header{max-width:1080px;margin:auto;padding:20px 24px 0;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:23px;font-weight:800;color:var(--green);text-decoration:none}
+nav{display:flex;gap:6px}
+nav a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;color:var(--soft);text-decoration:none;font-weight:700}
+nav a:hover{color:var(--green)}
+nav a[aria-current]{background:var(--mint);color:var(--green)}
+main{max-width:1080px;margin:auto;padding:36px 24px 72px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 22px;border-radius:16px;font-weight:800;background:var(--green);color:#fff}
+.btn:hover{background:var(--green2)}
+.btn:active{transform:translateY(1px)}
+.btn.big{min-height:66px;font-size:20px;border-radius:20px;padding:12px 36px}
+.btn.quiet{background:var(--mint);color:var(--green)}
+.btn.quiet:hover{background:#d2e0ca}
+.btn.hard{background:var(--peach);color:var(--rust)}
+.btn.hard:hover{background:#fbd6b0}
+.ic{width:44px;height:44px;border-radius:14px;display:inline-grid;place-items:center;color:var(--green);flex:none}
+.ic:hover{background:var(--mint)}
+
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.scene{width:100%;display:block;border-radius:32px}
+.home .lead{margin-top:10px;font-size:19px}
+.plan{display:flex;gap:36px;margin:30px 0}
+.plan b,.figs b{display:block;font-size:46px;line-height:1;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
+.plan div:first-child b{color:#c05f14}
+.plan span,.figs span{display:block;margin-top:6px;color:var(--soft)}
+.note{margin-top:14px;font-size:15px;color:var(--soft)}
+
+.study{max-width:600px;margin:auto}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:26px;font-weight:700;color:var(--soft)}
+.track{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;border-radius:5px;background:var(--orange)}
+.deck{position:relative}
+.deck::before,.deck::after{content:"";position:absolute;inset:0;border-radius:30px;background:#f3e8cf;transform:rotate(2deg)}
+.deck::after{background:#f8efdb;transform:rotate(-1.2deg)}
+.card{position:relative;z-index:1;min-height:400px;background:var(--paper);border-radius:30px;box-shadow:0 10px 30px #6b552218;padding:36px 28px 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.card.shut{cursor:pointer}
+.art{color:var(--c);font-weight:800}
+.der{--c:var(--der)}.die{--c:var(--die)}.das{--c:var(--das)}
+.card .art{font-size:20px;color:#fff;background:var(--c);border-radius:0 0 14px 14px;padding:14px 18px 8px;position:absolute;top:0;left:32px}
+.word{font-size:clamp(36px,9vw,56px);line-height:1.12;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere;margin-bottom:10px}
+.word.long{font-size:clamp(27px,6.5vw,38px)}
+.say{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;color:var(--green);font-weight:700}
+.say:hover{background:var(--mint)}
+.ans{width:100%;margin-top:20px;padding-top:22px;border-top:2px dashed var(--line);overflow-wrap:anywhere}
+.ans .pic{display:block;width:min(100%,260px);height:auto;aspect-ratio:20/13;object-fit:cover;margin:0 auto 14px;border-radius:20px;background:#fdeccb}
+.thumb{width:72px;height:48px;border-radius:12px;overflow:hidden;background:#f3e8cf}
+.thumb .pic{display:block;width:100%;height:100%;object-fit:cover;background:#fdeccb}
+.photo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.photo label{margin:0;position:relative;cursor:pointer}
+.photo input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.photo label:focus-within{outline:3px solid var(--orange);outline-offset:3px}
+.ans .uk{font-size:27px;line-height:1.25;font-weight:700}
+.ex{margin-top:16px;font-size:18px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:30px}
+.acts .btn{min-height:62px;font-size:18px}
+.study .acts{position:sticky;bottom:0;z-index:2;background:var(--bg);padding:10px 0;margin-top:20px}
+.acts .one{grid-column:1/-1}
+.keys{text-align:center;margin-top:16px;font-size:14px;color:var(--soft)}
+@media(hover:none){.keys{display:none}}
+.end{max-width:560px;margin:auto;text-align:center}
+.end .scene{max-width:400px;margin:0 auto 28px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.end .row{justify-content:center;margin-top:26px}
+
+.head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;margin-bottom:24px}
+.field{width:100%;min-height:50px;border:2px solid var(--line);border-radius:16px;background:var(--paper);padding:8px 16px}
+.field::placeholder{color:#7d8578}
+.field:focus{outline:none;border-color:var(--green)}
+.list{margin-top:18px;background:var(--paper);border-radius:24px;padding:6px 20px}
+.list li{display:grid;grid-template-columns:72px minmax(0,1.1fr) minmax(0,1fr) 108px auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.list li:last-child{border:0}
+.list strong{font-size:18px;font-weight:700}
+.lvl{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
+.lvl i{width:56px;height:8px;border-radius:4px;background:var(--line);overflow:hidden;flex:none}
+.lvl b{display:block;height:100%;border-radius:4px;background:var(--green)}
+.tough .lvl{flex:none}.tough{text-align:left}
+.diff{flex:none;color:var(--soft);white-space:nowrap;align-self:center}.diff b{color:var(--green);font-size:20px}
+.pct{position:absolute;top:16px;right:24px;font-size:14px;font-weight:700;color:var(--soft)}
+.ask{color:var(--soft);margin-bottom:8px}
+.card.back #focus .pic{display:block;width:min(100%,200px);height:auto;aspect-ratio:20/13;object-fit:cover;margin:0 auto 14px;border-radius:20px;background:#fdeccb}
+.card.back .ans .word{color:var(--green);margin-bottom:4px}
+.acts small{display:block;font-size:14px;font-weight:600}
+.acts .btn{flex-direction:column;gap:0;line-height:1.2}
+.tools{display:flex}
+.empty{padding:36px 0;text-align:center;color:var(--soft)}
+
+.figs{display:flex;flex-wrap:wrap;gap:24px 56px;margin:28px 0 30px}
+.stack{display:flex;gap:4px;height:30px;border-radius:15px;overflow:hidden;background:var(--line)}
+.stack i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:48px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:20px;text-align:center;font-size:14px;color:var(--soft)}
+.days .col{height:140px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-weight:700}
+.days .col i{display:block;background:var(--green);border-radius:10px;min-height:5px}
+.days .zero i{background:var(--line)}
+.days .now i{background:var(--orange)}
+.days .now{color:var(--ink);font-weight:800}
+.tough{margin-top:12px}
+.tough li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.tough li span:last-child{text-align:right}
+
+dialog{border:0;border-radius:28px;background:var(--bg);color:var(--ink);padding:28px;width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+dialog::backdrop{background:#1f3a2e80}
+dialog label,legend{display:block;font-weight:700;margin:16px 0 6px;padding:0}
+fieldset{border:0;padding:0;margin:0}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.seg label{margin:0;position:relative}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:46px;border-radius:14px;background:var(--paper);border:2px solid var(--line);color:var(--c,var(--soft))}
+.seg input:checked+span{background:var(--c,var(--soft));border-color:var(--c,var(--soft));color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
+#err{color:var(--die);font-weight:700;min-height:26px;margin-top:10px}
+dialog .row{justify-content:flex-end;margin-top:6px}
+
+#toast{position:fixed;z-index:9;left:50%;bottom:28px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;border-radius:16px;padding:8px 18px;min-height:48px;display:flex;align-items:center;gap:14px}
+#toast[hidden]{display:none}
+#toast button{color:#ffc490;font-weight:800;min-height:44px;padding:0 6px}
+#warn{background:var(--peach);color:var(--rust);text-align:center;padding:10px 20px;font-weight:700}
+
+@media(max-width:760px){
+header{padding:16px 20px 0}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
+nav a{flex:1;flex-direction:column;gap:1px;justify-content:center;padding:5px 2px;min-height:52px;font-size:13px;border-radius:16px}
+main{padding:22px 20px 110px}
+.home{grid-template-columns:minmax(0,1fr);gap:20px}
+.home .pic{order:-1}
+.home .scene{height:min(29vh,270px);border-radius:26px}
+.home .lead{font-size:17px;margin-top:6px}
+.figs{gap:18px 26px}.figs b{font-size:36px}.figs span{font-size:15px}
+.plan{margin:20px 0;gap:22px}.plan b{font-size:40px}.plan span{font-size:15px}
+.btn.big{width:100%}
+.top{margin-bottom:20px}
+.card{min-height:min(370px,52vh);padding:58px 20px 22px}
+.acts{margin-top:22px}
+.list{padding:4px 14px}
+.list li{grid-template-columns:56px minmax(0,1fr) auto;gap:0 10px}
+.thumb{grid-row:1/4;width:56px;height:56px}
+.list strong{grid-column:2/4}
+.list .uk{grid-row:2;grid-column:2/4}
+.list .lvl{grid-row:3;grid-column:2}
+.list .tools{grid-row:3;grid-column:3;margin:0 -8px -6px 0}
+.ans{margin-top:12px;padding-top:16px}
+.ans .pic{width:min(100%,210px)}
+.study .acts{position:sticky;bottom:72px;z-index:2;background:var(--bg);padding:8px 0;margin-top:14px}
+.two{grid-template-columns:minmax(0,1fr);gap:40px}
+#toast{bottom:92px}
+dialog{padding:22px 18px}
+}
+@media(prefers-reduced-motion:no-preference){
+.ans{animation:in .22s ease-out}
+.steam{animation:st 4s ease-in-out infinite alternate}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@keyframes st{from{transform:translateY(3px)}to{transform:translateY(-5px)}}
+}
+</style>
+</head>
+<body>
+<div id="warn" hidden>Браузер не дозволяє зберігати дані, тож після закриття сторінки зміни зникнуть.</div>
+<header>
+<a class="brand" href="#learn">Слівце</a>
+<nav aria-label="Розділи">
+<a href="#learn"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="14" rx="3"/><path d="M8 3h10a3 3 0 0 1 3 3v11"/></svg>Навчання</a>
+<a href="#words"><svg class="i" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zv14"/></svg>Мої слова</a>
+<a href="#progress"><svg class="i" viewBox="0 0 24 24"><path d="M5 20v-6M12 20V9M19 20V4"/></svg>Прогрес</a>
+</nav>
+</header>
+<main id="app"></main>
+
+<dialog id="dlg" aria-labelledby="dt">
+<form id="form" novalidate autocomplete="off">
+<h2 id="dt">Нове слово</h2>
+<fieldset><legend>Артикль</legend><div class="seg">
+<label class="der"><input type="radio" name="art" value="der" id="a-der"><span>der</span></label>
+<label class="die"><input type="radio" name="art" value="die" id="a-die"><span>die</span></label>
+<label class="das"><input type="radio" name="art" value="das" id="a-das"><span>das</span></label>
+<label><input type="radio" name="art" value="" id="a-none" checked><span>без</span></label>
+</div></fieldset>
+<label for="f-de">Німецькою</label><input class="field" id="f-de" lang="de" maxlength="80" autocapitalize="off" spellcheck="false" placeholder="der Apfel">
+<label for="f-uk">Українською</label><input class="field" id="f-uk" maxlength="120" placeholder="яблуко">
+<label for="f-ex">Приклад речення (необов’язково)</label><input class="field" id="f-ex" lang="de" maxlength="200" spellcheck="false" placeholder="Der Apfel ist süß.">
+<label for="f-exuk">Переклад прикладу (необов’язково)</label><input class="field" id="f-exuk" maxlength="200" placeholder="Яблуко солодке.">
+<label for="f-img">Картинка (необов’язково)</label>
+<div class="photo"><span class="thumb" id="prev"></span><label class="btn quiet">Вибрати<input type="file" id="f-img" accept="image/*" aria-label="Вибрати картинку"></label><button type="button" class="btn quiet" id="noimg" data-act="noimg">Прибрати</button></div>
+<p id="err" role="alert"></p>
+<div class="row"><button type="button" class="btn quiet" data-act="close">Скасувати</button><button class="btn">Зберегти</button></div>
+</form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const START = [
+['die','Herausforderung','виклик, складне завдання','Die neue Stelle ist eine echte Herausforderung.','Нова посада – справжній виклик.'],
+['','beeinflussen','впливати (на когось, щось)','Das Wetter beeinflusst unsere Stimmung.','Погода впливає на наш настрій.'],
+['der','Zusammenhang','зв’язок, контекст','Zwischen Stress und Schlaf besteht ein enger Zusammenhang.','Між стресом і сном існує тісний зв’язок.'],
+['','nachhaltig','сталий, екологічний; тривалий','Viele Kunden achten auf nachhaltige Produkte.','Багато покупців звертають увагу на екологічні товари.'],
+['die','Voraussetzung','передумова, необхідна умова','Gute Deutschkenntnisse sind eine Voraussetzung für die Stelle.','Добре знання німецької – необхідна умова для цієї посади.'],
+['','vermeiden','уникати','Wir sollten unnötige Kosten vermeiden.','Нам слід уникати зайвих витрат.'],
+['','dennoch','все ж, попри це','Es regnete stark, dennoch gingen wir spazieren.','Йшов сильний дощ, та ми все ж пішли гуляти.'],
+['das','Verhalten','поведінка','Sein Verhalten hat mich überrascht.','Його поведінка мене здивувала.'],
+['','berücksichtigen','враховувати','Bitte berücksichtigen Sie auch die Nachteile.','Будь ласка, врахуйте також недоліки.'],
+['der','Vorwurf','докір, звинувачення','Der Vorwurf ist völlig unbegründet.','Це звинувачення цілком безпідставне.'],
+['','zuverlässig','надійний','Meine Kollegin ist sehr zuverlässig.','Моя колега дуже надійна.'],
+['die','Entwicklung','розвиток, розробка','Die technische Entwicklung geht schnell voran.','Технічний розвиток швидко йде вперед.'],
+['','verzichten','відмовлятися (від чогось: auf + Akk.)','Ich verzichte seit einem Jahr auf Zucker.','Я вже рік не вживаю цукру.'],
+['das','Bedürfnis','потреба','Jeder Mensch hat das Bedürfnis nach Ruhe.','Кожна людина має потребу в спокої.'],
+['','allerdings','щоправда, однак','Die Wohnung ist schön, allerdings sehr teuer.','Квартира гарна, щоправда, дуже дорога.'],
+['der','Eindruck','враження','Er macht einen guten Eindruck.','Він справляє добре враження.'],
+['','sich weigern','відмовлятися (щось робити)','Er weigert sich, den Vertrag zu unterschreiben.','Він відмовляється підписувати договір.'],
+['die','Verantwortung','відповідальність','Sie übernimmt die Verantwortung für das Projekt.','Вона бере на себе відповідальність за проєкт.'],
+['','angemessen','належний, відповідний','Wir suchen eine angemessene Lösung.','Ми шукаємо належне рішення.'],
+['','scheitern','зазнавати невдачі','Der Plan ist am Geld gescheitert.','План провалився через гроші.'],
+['das','Vertrauen','довіра','Vertrauen entsteht nicht über Nacht.','Довіра не виникає за одну ніч.'],
+['','inzwischen','тим часом; тепер уже','Inzwischen spricht sie fließend Deutsch.','Тепер вона вже вільно говорить німецькою.'],
+['der','Aufwand','зусилля, витрати','Der Aufwand hat sich gelohnt.','Зусилля були варті того.'],
+['die','Auswirkung','вплив, наслідок','Die Krise hat Auswirkungen auf die Wirtschaft.','Криза впливає на економіку.'],
+['','umsetzen','втілювати, реалізовувати','Wir setzen die Idee im Frühjahr um.','Ми втілимо цю ідею навесні.'],
+['','überzeugend','переконливий','Ihre Argumente waren überzeugend.','Її аргументи були переконливими.'],
+['das','Vorurteil','упередження','Viele Vorurteile beruhen auf Unwissen.','Багато упереджень ґрунтуються на незнанні.'],
+['','feststellen','з’ясовувати, виявляти','Der Arzt konnte keine Krankheit feststellen.','Лікар не зміг виявити жодної хвороби.'],
+['der','Widerspruch','суперечність, заперечення','Das ist ein Widerspruch in sich.','Це суперечить саме собі.'],
+['','ehrgeizig','амбітний, цілеспрямований','Sie verfolgt ehrgeizige Ziele.','Вона має амбітні цілі.'],
+['die','Umgebung','околиці, довкілля','Wir erkunden die Umgebung der Stadt.','Ми досліджуємо околиці міста.'],
+['','ablehnen','відхиляти (пропозицію)','Sie hat das Angebot abgelehnt.','Вона відхилила пропозицію.'],
+['der','Vorteil','перевага','Ein großer Vorteil ist die zentrale Lage.','Велика перевага – розташування в центрі.'],
+['','entscheidend','вирішальний','Der letzte Schritt ist entscheidend.','Останній крок – вирішальний.'],
+['die','Gewohnheit','звичка','Alte Gewohnheiten sind schwer zu ändern.','Старі звички важко змінити.'],
+['','vorschlagen','пропонувати','Ich schlage vor, morgen weiterzumachen.','Я пропоную продовжити завтра.'],
+['die','Erfahrung','досвід','Sie hat viel Erfahrung im Verkauf.','Вона має великий досвід у продажах.'],
+['','sich beschweren','скаржитися (на щось: über + Akk.)','Die Nachbarn beschweren sich über den Lärm.','Сусіди скаржаться на шум.'],
+['der','Fortschritt','прогрес, поступ','Er macht große Fortschritte.','Він робить великі успіхи.'],
+['','überwinden','долати, переборювати','Sie hat ihre Angst überwunden.','Вона подолала свій страх.'],
+['die','Ursache','причина','Die Ursache des Brandes ist unklar.','Причина пожежі невідома.'],
+['','abhängig','залежний (від: von + Dat.)','Der Preis ist von der Größe abhängig.','Ціна залежить від розміру.'],
+['die','Vielfalt','різноманіття','Die Vielfalt der Pflanzen ist beeindruckend.','Різноманіття рослин вражає.'],
+['','verhindern','запобігати','Das neue Gesetz soll Betrug verhindern.','Новий закон має запобігати шахрайству.'],
+['','großzügig','щедрий','Er ist sehr großzügig zu seinen Freunden.','Він дуже щедрий до своїх друзів.'],
+['die','Geduld','терпіння','Zum Angeln braucht man viel Geduld.','Для риболовлі потрібно багато терпіння.'],
+['','erweitern','розширювати','Ich möchte meinen Wortschatz erweitern.','Я хочу розширити свій словниковий запас.'],
+['der','Nachweis','підтвердження, доказ','Bitte legen Sie einen Nachweis vor.','Будь ласка, надайте підтвердження.'],
+['','widmen','присвячувати','Sie widmet ihr Leben der Musik.','Вона присвячує своє життя музиці.'],
+['','neugierig','допитливий, зацікавлений','Katzen sind von Natur aus neugierig.','Коти допитливі від природи.']];
+
+const KEY = 'slivtse-v1', SET = 'b2-50';
+const ROUND = 10;                   // слів у раунді
+const MAX = 5;                      // стільки разів треба згадати слово в кожному напрямку для 100%
+const GAP = [1, 1, 2, 3, 7, 14];    // пауза в днях для 0, 20, 40, 60, 80 і 100%
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const pl = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;
+const words = n => `${n} ${pl(n, 'слово', 'слова', 'слів')}`;
+const date = (add = 0) => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate() + add); };
+const day = add => { const d = date(add); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, 0)}-${String(d.getDate()).padStart(2, 0)}`; };
+const shuffle = a => { for (let i = a.length; i-- > 1;) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const ico = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const SOUND = ico('<path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>');
+const EDIT = ico('<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>');
+const BIN = ico('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>');
+const PLUS = ico('<path d="M12 5v14M5 12h14"/>');
+
+/* ---------- дані ---------- */
+const full = w => (w.art ? w.art + ' ' : '') + w.de;
+// слово: a – рівень «з німецької», b – «з української» (0..5), n – скільки відповідей, due – день повторення, bad – скільки разів було складним
+const blank = () => ({ a: 0, b: 0, n: 0, due: '', bad: 0 });
+const fresh = () => ({ set: SET, words: START.map(([art, de, uk, ex, exUk], i) => ({ id: 'b' + i, art, de, uk, ex, exUk, ...blank() })), log: {} });
+// перехід зі старіших версій: власні слова, історія й прогрес лишаються
+function upgrade(d, raw) {
+  const f = fresh();
+  let own = d.words, add = f.words.slice(30);
+  if (!d.set) {                     // перший набір (id s0…s29) замінюємо, його дані лишаємо в копії
+    try { localStorage.setItem(KEY + '-a1', raw); } catch {}
+    own = own.filter(w => !/^s\d+$/.test(w.id)); add = f.words;
+  }
+  own = own.map(({ box, ...w }) => ({ ...w, a: Math.min(MAX, box || 0), b: 0 }));
+  return { ...d, set: SET, words: [...own, ...add.filter(w => !own.some(o => full(o) === full(w)))] };
+}
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch { $('#warn').hidden = false; }
+  if (!raw) return fresh();
+  try { const d = JSON.parse(raw); if (Array.isArray(d.words) && d.log) return d.set === SET ? d : upgrade(d, raw); } catch {}
+  try { localStorage.setItem(KEY + '-broken', raw); } catch {}
+  return fresh();
+}
+let S = load();
+// at – час останньої зміни, за ним Telegram обирає новішу копію
+function save() { S.at = Date.now(); if (cloud) later(); return store(); }
+function store() { try { localStorage.setItem(KEY, JSON.stringify(S)); $('#warn').hidden = true; return true; } catch { $('#warn').hidden = false; return false; } }
+const find = id => S.words.find(w => w.id === id);
+const pct = w => (w.a + w.b) * 100 / (2 * MAX);
+const level = w => !w.n ? 0 : pct(w) === 100 ? 2 : 1;
+const known = () => S.words.filter(w => level(w) === 2).length;
+const average = () => S.words.length ? Math.round(S.words.reduce((s, w) => s + pct(w), 0) / S.words.length) : 0;
+const today = () => S.log[day()] || { r: 0 };
+const waiting = () => { const t = day(); return S.words.filter(w => !w.n || w.due <= t); };
+
+/* ---------- навчання ---------- */
+let ses = null, query = '', editing = null;
+const rnd = n => Math.floor(Math.random() * n);
+const mix = (l, k) => l.map(w => [Math.random() + k(w), w]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+function start() {
+  if (!S.words.length) return openForm();
+  // спершу ті, що чекають (складні мають перевагу), далі найслабші з решти
+  const wait = waiting(), rest = S.words.filter(w => !wait.includes(w));
+  const pick = [...mix(wait, w => w.bad && pct(w) < 60 ? -.5 : 0), ...mix(rest, w => pct(w) / 25)].slice(0, ROUND);
+  ses = { q: shuffle(pick).map(w => ({ id: w.id, d: 'a' })), ids: pick.map(w => w.id), was: Object.fromEntries(pick.map(w => [w.id, pct(w)])), ok: [], miss: [], seen: [], steps: 0, t: 0, open: false };
+  render(); focusWord();
+}
+// Картка в черзі: d – напрямок. Відкладена має min (раніше не показувати) і at (коли показати); again – промах; x – підмішане пройдене слово.
+function next() {
+  const { q, t } = ses, soon = l => l.sort((a, b) => a.at - b.at)[0];
+  if (!q.length) return;
+  let c = q.find(c => c.again && c.at <= t) || soon(q.filter(c => c.at <= t)) || q.find(c => !c.at) || soon(q.filter(c => c.min <= t));
+  if (!c) {
+    // інших карток ще замало: повторюємо слово раунду, яке не бачили найдовше
+    const id = ses.ok.filter(id => find(id) && id !== ses.seen.at(-1) && !q.some(c => c.id === id)).sort((a, b) => ses.seen.lastIndexOf(a) - ses.seen.lastIndexOf(b))[0];
+    c = id ? { id, d: 'ab'[rnd(2)], x: true } : soon([...q]);
+  }
+  ses.q = [c, ...q.filter(o => o !== c)];
+}
+function rate(easy) {
+  if (!ses?.open) return;
+  const { id, d, x } = ses.q.shift(), w = find(id), date = day(), key = id + d, t = ++ses.t;
+  ses.seen.push(id);
+  S.log[date] = { ...today(), r: today().r + 1 };
+  w.n++;
+  if (!easy) {
+    if (!ses.miss.includes(key)) { ses.miss.push(key); w[d] = Math.max(0, w[d] - 1); }
+    w.bad++; w.due = date;
+    // ще раз через 3–9 інших карток, у кожного промаху свій момент
+    const free = [3, 4, 5, 6, 7, 8, 9].filter(g => !ses.q.some(c => c.again && c.at === t + g));
+    ses.q.push({ id, d, x, again: true, min: t + 3, at: t + (free[rnd(free.length)] || 9) });
+  } else if (x) {
+    if (ses.miss.includes(key)) w.due = day(1);
+  } else {
+    w[d] = Math.min(MAX, w[d] + 1); ses.steps++;
+    if (d === 'a') ses.q.push({ id, d: 'b', min: t + 3, at: t + 3 + rnd(5) });  // те саме слово у зворотному напрямку
+    else {
+      ses.ok.push(id);
+      w.due = day(ses.miss.some(k => k === id + 'a' || k === id + 'b') ? 1 : GAP[Math.floor(pct(w) / 20)]);
+    }
+  }
+  ses.open = false;
+  next(); save(); render(); focusWord();
+}
+function reveal() { if (ses && !ses.open) { ses.open = true; render(); $('.ans')?.focus({ preventScroll: true }); } }
+const focusWord = () => { $('#focus')?.focus({ preventScroll: true }); scrollTo(0, 0); };
+
+/* ---------- озвучення ---------- */
+const TTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+let utter; if (TTS) speechSynthesis.getVoices();
+function say(text) {
+  const all = speechSynthesis.getVoices(), v = all.find(x => /^de[-_]DE/i.test(x.lang)) || all.find(x => /^de/i.test(x.lang));
+  if (all.length && !v) return toast('На цьому пристрої немає німецького голосу. Його можна додати в налаштуваннях системи.');
+  speechSynthesis.cancel();
+  utter = new SpeechSynthesisUtterance(text); utter.lang = 'de-DE'; utter.rate = .9; if (v) utter.voice = v;
+  utter.onerror = e => { if (!/cancel|interrupt/.test(e.error)) toast('Не вдалося озвучити слово.'); };
+  speechSynthesis.speak(utter);
+}
+const deHtml = w => `<span lang="de">${w.art ? `<span class="art ${w.art}">${w.art}</span> ` : ''}${esc(w.de)}</span>`;
+
+/* ---------- малюнок: рослина росте разом із загальним прогресом ---------- */
+function scene() {
+  const n = 3 + Math.floor(average() * .11), h = 34 + n * 9;
+  let leaves = '';
+  for (let i = 0; i < n; i++) {
+    const y = 262 - 22 - i * (h - 14) / n, s = i % 2 ? 1 : -1, k = 1.12 - i * .04;
+    leaves += `<g transform="translate(${342 + s * 2} ${y}) scale(${s * k} ${k})"><path d="M0 0C8-24 34-30 54-22 46-2 22 8 0 0z" fill="${i % 3 ? '#3f7d57' : '#5c9a68'}"/><path d="M2-1C18-8 34-14 48-20" stroke="#1f4d3a" stroke-opacity=".35" stroke-width="2" fill="none"/></g>`;
+  }
+  return `<svg class="scene" viewBox="0 0 480 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Підвіконня з чашкою, книжками й рослиною">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9d9a8"/><stop offset="1" stop-color="#fdeccb"/></linearGradient></defs>
+<path fill="#1f4d3a" d="M0 0h480v400H0z"/>
+<rect x="52" y="24" width="376" height="300" rx="16" fill="#fffaf0"/><rect x="68" y="40" width="344" height="284" fill="url(#sky)"/>
+<circle cx="170" cy="138" r="42" fill="#ec8a3c"/>
+<path d="M68 236c60-46 120-40 176-8s110 12 168-26v122H68z" fill="#c9d8ae"/><path d="M68 276c90-40 170-22 344-8v56H68z" fill="#a5c093"/>
+<path d="M232 40h14v284h-14z" fill="#fffaf0"/>
+<path d="M24 318h432v26H24z" fill="#fffaf0"/><path d="M24 344h432v12H24z" fill="#e3d3b1"/>
+<rect x="84" y="296" width="132" height="22" rx="4" fill="#2b6596"/><path d="M92 301h124v12H92z" fill="#fffaf0"/><rect x="96" y="276" width="112" height="20" rx="4" fill="#b23f3b"/><path d="M96 281h104v10H96z" fill="#fffaf0"/>
+<g fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round" class="steam"><path d="M134 208c-9-11 9-17 0-30M158 208c-9-11 9-17 0-30"/></g>
+<path d="M176 234h12a15 15 0 0 1 0 30h-14" fill="none" stroke="#ec8a3c" stroke-width="8"/><path d="M112 220h68v34a22 22 0 0 1-22 22h-24a22 22 0 0 1-22-22z" fill="#ec8a3c"/><path d="M164 220h16v34a22 22 0 0 1-22 22h-6c8-4 12-12 12-22z" fill="#cf7027"/>
+<path d="M342 262V${262 - h}" stroke="#2c6a50" stroke-width="6" stroke-linecap="round"/>${leaves}
+<path d="M304 258h76l-9 60h-58z" fill="#d9813f"/><path d="M360 258h20l-9 60h-20z" fill="#bd6a2c"/><rect x="298" y="248" width="88" height="18" rx="5" fill="#e79452"/></svg>`;
+}
+
+/* ---------- картинки до слів (поле 200×130) ---------- */
+const PICS = (() => {
+  const G = '#1f4d3a', L = '#5c9a68', O = '#ec8a3c', R = '#b23f3b', B = '#2b6596', W = '#fffdf8', K = '#22332b', T = '#cdbb8f', H = '#f0bd94', Y = '#f6c65b', M = '#a5c093', A = '#a9cbe0';
+  const c = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+  const p = (d, f) => `<path d="${d}" fill="${f}"/>`;
+  const l = (d, s = K, w = 5) => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const r = (x, y, w, h, q, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`;
+  const g = (t, s) => `<g transform="${t}">${s}</g>`;
+  const ground = r(0, 112, 200, 18, 0, M);
+  const man = (x, y, f, s = 1, hair = K) => g(`translate(${x} ${y}) scale(${s})`, p('M-18 0v-16c0-14 7-20 18-20s18 6 18 20v16z', f) + c(0, -48, 13, H) + p('M-13-48c-1-19 27-19 26 0-7-1-11-4-14-8-3 4-7 7-12 8z', hair));
+  const star = (x, y, s, f = Y) => g(`translate(${x} ${y}) scale(${s})`, p('M0-10 3-3 10-3 4 2 6 10 0 5-6 10-4 2-10-3-3-3z', f));
+  const yes = (x, y, s = G, w = 6) => l(`M${x - 9} ${y}l6 7 12-14`, s, w), no = (x, y, s = R, w = 6) => l(`M${x - 8} ${y - 8}l16 16m0-16l-16 16`, s, w);
+  const talk = (x, y, f, s = 1) => g(`translate(${x} ${y}) scale(${s} 1)`, p('M-20-18h40a8 8 0 0 1 8 8v18a8 8 0 0 1-8 8h-22l-12 12v-12h-6a8 8 0 0 1-8-8v-18a8 8 0 0 1 8-8z', f));
+  const lens = (x, y, q) => l(`M${x + q * .7} ${y + q * .7}l22 22`, K, 9) + `<circle cx="${x}" cy="${y}" r="${q}" fill="${A}" fill-opacity=".45" stroke="${K}" stroke-width="6"/>`;
+  const leaf = (x, y, s, k) => g(`translate(${x} ${y}) scale(${s * k} ${k})`, p('M0 0C2-16 16-22 32-18 28-4 14 4 0 0z', L));
+  const plant = (x, h, n) => l(`M${x} 112v${-h}`, G, 5) + Array.from({ length: n }, (_, i) => leaf(x, 112 - h + i * 17, i % 2 ? -1 : 1, .95)).join('');
+  const bulb = (x, y) => c(x, y, 22, Y) + r(x - 9, y + 18, 18, 14, 4, K) + l(`M${x - 7} ${y + 2}l7 7 7-7m-7 7v10`, O, 4);
+  return {
+    'Herausforderung': ground + p('M40 112 112 22l72 90z', G) + p('M112 22 91 48l12 6 9-8 10 9 11-7z', W) + l('M112 22V4', K, 4) + p('M112 4l24 8-24 8z', R) + man(26, 114, O, .75) + l('M58 106l16-14 14 6 12-22 14 4 2-18', Y, 4),
+    'beeinflussen': ground + [[62, 48], [84, 34], [104, 22], [124, 10], [146, 0], [168, 0]].map(([x, a], i) => g(`translate(${x} 112) rotate(${a})`, r(-6, -56, 12, 56, 3, i % 2 ? O : B))).join('') + r(0, 44, 22, 24, 5, G) + r(18, 47, 24, 18, 8, H) + r(34, 48, 30, 9, 4, H),
+    'Zusammenhang': g('rotate(-14 100 65)', `<rect x="28" y="44" width="84" height="44" rx="22" fill="none" stroke="${B}" stroke-width="13"/><rect x="88" y="44" width="84" height="44" rx="22" fill="none" stroke="${O}" stroke-width="13"/>` + l('M96 44h-6a22 22 0 0 0 0 0M104 48a22 22 0 0 1 8 18', B, 13)),
+    'nachhaltig': l('M58 78a44 44 0 0 1 72-46M142 52a44 44 0 0 1-72 46', G, 9) + p('M122 16l24 22-28 8z', G) + p('M78 114 54 92l28-8z', G) + p('M78 82c-4-30 18-40 46-38 0 28-16 46-46 38z', L) + l('M74 88l32-28', G, 4),
+    'Voraussetzung': ground + r(112, 14, 62, 98, 5, G) + r(120, 22, 46, 38, 3, L) + c(126, 78, 8, Y) + p('M124 80h4l3 12h-10z', Y) + `<circle cx="36" cy="72" r="15" fill="none" stroke="${O}" stroke-width="9"/>` + l('M52 72h46M84 72v13M96 72v11', O, 9),
+    'vermeiden': ground + p('M82 112l16-54h8l16 54z', O) + p('M91 82h22l4 13H87z', W) + r(74, 106, 56, 9, 3, K) + l('M16 98C40 98 48 28 102 28s54 36 66 56', B, 7) + p('M156 86l24-10-2 28z', B),
+    'dennoch': r(0, 0, 200, 130, 0, A) + ground + [[20, 20], [44, 52], [30, 84], [168, 24], [184, 62], [158, 86], [62, 12], [140, 10]].map(([x, y]) => l(`M${x} ${y}l-5 13`, B, 4)).join('') + man(100, 114, O) + l('M124 96V34', K, 4) + p('M66 44a52 42 0 0 1 104 0c-10-7-18-7-26 0-8-7-18-7-26 0-8-7-18-7-26 0-8-7-16-7-26 0z', R),
+    'Verhalten': ground + man(56, 114, B) + man(148, 114, O, 1, '#8a4210') + l('M72 88h26', B, 9) + c(100, 88, 6, H) + l('M102 90V60', G, 4) + [[102, 44], [92, 52], [112, 52], [96, 62], [108, 62]].map(([x, y]) => c(x, y, 7, R)).join('') + c(102, 54, 6, Y) + l('M143 70q5 5 10 0M51 70q5 5 10 0', K, 2.5),
+    'berücksichtigen': r(38, 10, 90, 112, 8, W) + r(64, 4, 38, 14, 5, G) + yes(56, 38) + yes(56, 66) + l('M48 94h16', R, 6) + l('M76 38h38M76 66h38M76 94h30', T, 6) + lens(136, 80, 24),
+    'Vorwurf': ground + man(46, 114, R) + man(158, 114, T) + l('M62 88h34', R, 9) + l('M100 88h14', H, 7) + p('M66 40l-6-12 16 2 4-16 12 12 14-10 2 16 16 0-10 14 8 14-18-2-8 12-10-12-18 6z', O) + l('M94 24v14M94 47v1', W, 6) + l('M153 72q5-5 10 0', K, 2.5),
+    'zuverlässig': p('M100 10c16 12 32 14 46 14 2 46-10 78-46 96-36-18-48-50-46-96 14 0 30-2 46-14z', G) + p('M100 24c12 8 22 10 34 11 0 36-8 58-34 72z', L) + l('M78 64l16 18 30-36', W, 11),
+    'Entwicklung': ground + p('M22 112a12 9 0 0 1 24 0z', '#8a4210') + plant(72, 24, 1) + plant(112, 52, 2) + plant(160, 86, 5) + c(160, 22, 10, O) + l('M24 92l8-6 8 6', T, 0),
+    'verzichten': p('M66 66h68l-9 48H75z', B) + l('M84 72l4 38M100 72v38M116 72l-4 38', A, 4) + p('M58 68c-4-20 14-24 18-24 2-18 46-20 50 0 8 0 20 6 16 24z', '#f3b7a6') + c(100, 26, 9, R) + `<circle cx="100" cy="68" r="55" fill="none" stroke="${R}" stroke-width="9"/>` + l('M62 106l76-76', R, 9),
+    'Bedürfnis': ground + man(50, 114, L) + c(76, 58, 5, W) + c(88, 46, 7, W) + p('M104 66a22 22 0 0 1 0-40 26 24 0 0 1 48-4 22 22 0 0 1 14 44z', W) + r(108, 44, 5, 20, 2, K) + r(108, 53, 50, 7, 3, O) + r(114, 46, 14, 8, 4, A) + r(153, 53, 5, 11, 2, K) + l('M136 26h9l-9 10h9', B, 3.5),
+    'allerdings': ground + r(34, 56, 74, 56, 3, W) + p('M24 60l47-40 47 40z', R) + r(62, 80, 20, 32, 3, G) + r(42, 66, 14, 14, 2, A) + r(88, 66, 14, 14, 2, A) + l('M112 50q10-16 26-12', K, 3) + g('rotate(12 152 62)', p('M130 44l16-14h34v64h-50z', Y) + c(146, 44, 4, K) + l('M168 58a12 12 0 1 0 0 18M144 64h16M144 71h16', K, 4.5)),
+    'Eindruck': ground + man(100, 114, B, 1.35) + p('M91 66l9 6 9-6-4 16 3 22-8 8-8-8 3-22z', W) + p('M100 72l5 7-3 26h-4l-3-26z', R) + l('M93 54q7 7 14 0', K, 3) + star(42, 40, 1.5) + star(160, 34, 1.8) + star(32, 86, 1) + star(170, 82, 1.1),
+    'sich weigern': ground + man(60, 114, O, 1.25) + l('M42 90l34-8M78 90l-34-8', '#c96d22', 9) + l('M54 60q6-5 12 0', K, 3) + g('rotate(6 142 66)', r(112, 24, 60, 80, 5, W) + l('M124 40h36M124 52h36M124 64h24', T, 5)) + no(140, 84, R, 8),
+    'Verantwortung': ground + man(100, 116, G, .95) + l('M86 90 74 56M114 90l12-34', G, 9) + g('translate(100 28)', c(0, 0, 27, A) + p('M-20-14C-10-26 4-24 6-14S-8-2-10 6-26 0-20-14z', L) + p('M8 0c10-4 18 0 16 8S12 24 6 20 2 4 8 0z', L)) + c(74, 52, 6, H) + c(126, 52, 6, H),
+    'angemessen': l('M100 18v88M36 34h128', K, 6) + c(100, 18, 8, O) + r(70, 104, 60, 12, 5, K) + l('M44 34 24 76M44 34l20 42M156 34l-20 42M156 34l20 42', K, 3) + p('M18 76h52a26 20 0 0 1-52 0z', B) + p('M130 76h52a26 20 0 0 1-52 0z', B) + c(44, 64, 12, O) + r(145, 53, 22, 23, 3, L),
+    'scheitern': r(0, 0, 200, 130, 0, A) + g('rotate(28 100 80)', p('M52 78h96l-16 32H70z', R) + l('M98 78V14', K, 5) + p('M104 18l36 50h-36z', W) + p('M92 26v42H64z', W) + l('M118 78l-8 10 8 8-6 12', K, 3)) + p('M0 92q12-10 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0v38H0z', B),
+    'Vertrauen': ground + man(58, 114, G, 1.1) + man(142, 114, O, 1.1, '#8a4210') + l('M76 88h24', G, 10) + l('M124 88h-24', O, 10) + c(100, 88, 9, H) + p('M100 60C70 40 82 18 100 32c18-14 30 8 0 28z', R),
+    'inzwischen': p('M66 18h68c0 28-26 34-26 47s26 19 26 47H66c0-28 26-34 26-47S66 46 66 18z', W) + p('M74 36h52c-6 14-22 18-24 28h-4c-2-10-18-14-24-28z', O) + p('M70 112c4-16 18-22 30-24 12 2 26 8 30 24z', O) + l('M100 62v28', O, 3) + r(56, 8, 88, 12, 5, G) + r(56, 110, 88, 12, 5, G),
+    'Aufwand': p('M0 118 200 48v82H0z', M) + c(134, 40, 32, T) + p('M120 22l12 6-6 12zM146 44l10 8-12 6z', '#a8966a') + g('rotate(14 66 96)', man(66, 98, B)) + l('M78 72l24-14M74 82l32-12', B, 8) + p('M46 40q6 10 0 12t0-12zM30 56q6 10 0 12t0-12z', B),
+    'Auswirkung': r(0, 58, 200, 72, 0, B) + [[86, 26], [58, 17], [30, 9]].map(([x, y], i) => `<ellipse cx="100" cy="92" rx="${x}" ry="${y}" fill="none" stroke="${[A, W, W][i]}" stroke-width="5"/>`).join('') + p('M100 8c14 22 18 28 18 38a18 18 0 0 1-36 0c0-10 4-16 18-38z', '#4f95c4') + l('M91 48q2 8 9 8', W, 3),
+    'umsetzen': bulb(40, 52) + l('M76 62h38', G, 7) + p('M108 48l20 14-20 14z', G) + g('translate(162 62)', [0, 45, 90, 135].map(a => `<rect x="-6" y="-31" width="12" height="62" rx="3" fill="${O}" transform="rotate(${a})"/>`).join('') + c(0, 0, 23, O) + c(0, 0, 9, W)),
+    'überzeugend': man(54, 92, G) + p('M30 66h48l-5 46H35z', '#8a4210') + r(26, 60, 56, 9, 3, T) + talk(124, 34, W) + yes(124, 32) + [[104, O], [138, B], [172, R]].map(([x, f]) => man(x, 138, f, .85)).join(''),
+    'Vorurteil': c(100, 68, 48, H) + p('M50 62C46 0 154 0 150 62c-26-4-40-14-50-26-10 12-24 22-50 26z', K) + r(56, 58, 38, 28, 10, R) + r(106, 58, 38, 28, 10, R) + l('M94 68h12M56 66l-8-4M144 66l8-4', K, 5) + l('M66 78l12-13M116 78l12-13', '#e28c86', 4) + l('M88 104q12-9 24 0', K, 4),
+    'feststellen': r(40, 12, 84, 108, 7, W) + l('M54 32h54M54 48h54M54 64h30M54 100h34', T, 6) + c(116, 74, 9, R) + lens(116, 74, 27),
+    'Widerspruch': man(40, 134, B) + man(160, 134, O, 1, '#8a4210') + talk(70, 32, W) + talk(130, 32, W, -1) + yes(70, 30) + no(130, 30) + p('M104 70l-14 22h10l-6 20 18-26h-10l8-16z', R),
+    'ehrgeizig': ground + l('M78 112 104 34M106 112l26-78M84 96h27M90 78h27M96 60h27M102 44h26', '#8a4210', 6) + star(140, 20, 1.9) + man(80, 96, G, .85) + l('M88 74l20-14', G, 8) + c(110, 59, 5, H),
+    'Umgebung': ground + p('M0 112c30-40 70-44 110-20 30-30 60-26 90-8v28z', L) + r(80, 78, 40, 34, 2, W) + p('M74 80l26-22 26 22z', R) + r(94, 92, 12, 20, 2, G) + [[36, 1], [58, .8], [150, 1], [174, .8]].map(([x, s]) => g(`translate(${x} 114) scale(${s})`, r(-3, -14, 6, 14, 1, '#8a4210') + p('M-16-12 0-54l16 42z', G))).join('') + p('M100 52c-26-26-14-44 0-44s26 18 0 44z', O) + c(100, 24, 7, W),
+    'ablehnen': r(28, 34, 110, 72, 7, W) + l('M32 40l51 38 51-38', T, 5) + c(144, 84, 29, R) + no(144, 84, W, 9),
+    'Vorteil': ground + r(24, 86, 46, 26, 4, T) + r(130, 86, 46, 26, 4, T) + r(74, 62, 52, 50, 4, G) + c(100, 32, 25, L) + l('M100 19v26M87 32h26', W, 9) + l('M39 99h16M145 99h16', W, 6),
+    'entscheidend': r(30, 14, 104, 104, 8, B) + l('M82 14v104M30 66h104', W, 3) + p('M84 68h50v50H84z', '#fdeccb') + g('translate(24 -10) rotate(12 120 96)', r(88, 70, 50, 50, 5, O) + c(88, 95, 9, O) + c(113, 70, 9, O)) + l('M60 34l-4 8 9 1-6 9', A, 4),
+    'Gewohnheit': r(40, 18, 120, 102, 9, W) + p('M40 44V27a9 9 0 0 1 9-9h102a9 9 0 0 1 9 9v17z', R) + l('M66 10v16M134 10v16', K, 6) + [60, 87, 114, 141].map(x => yes(x, 62, G, 5) + (x < 141 ? yes(x, 94, G, 5) : c(x, 94, 7, T))).join(''),
+    'vorschlagen': ground + man(52, 114, O, 1.15) + p('M96 10h72a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12h-58l-22 14 4-20a12 12 0 0 1-8-10V22a12 12 0 0 1 12-12z', W) + g('translate(132 40) scale(.95)', bulb(0, 0)),
+    'Erfahrung': p('M70 6h24l14 44-20 10zM130 6h-24l-14 44 20 10z', B) + p('M70 6h10l18 48-10 6zM130 6h-10l-18 48 10 6z', R) + c(100, 82, 38, O) + c(100, 82, 29, Y) + star(100, 82, 1.9, W),
+    'sich beschweren': ground + man(54, 114, R, 1.2) + l('M44 52l7 4M64 52l-7 4M48 72q6-7 12 0', K, 3) + l('M36 92 22 62M72 92l12-28', R, 9) + r(128, 50, 48, 62, 6, K) + c(152, 92, 14, T) + c(152, 66, 7, T) + l('M118 62q-10 14 0 28M106 54q-15 22 0 44', O, 6),
+    'Fortschritt': ground + [[24, 22], [62, 38], [100, 56], [138, 76]].map(([x, h], i) => r(x, 112 - h, 32, h, 4, [A, L, L, G][i])).join('') + l('M28 74l38-20 28 4 52-36', O, 8) + p('M138 10l28 2-12 25z', O),
+    'überwinden': ground + l('M118 112V72M168 112V72', K, 6) + r(110, 64, 66, 14, 3, R) + r(126, 64, 14, 14, 0, W) + r(150, 64, 14, 14, 0, W) + g('rotate(24 112 50)', man(112, 62, G, .9) + l('M100 58l-24 14M120 58l22 6', K, 8) + l('M124 38l18-8', G, 8)) + l('M22 94q10-34 36-46', O, 5) + l('M40 100q6-18 18-28', O, 5),
+    'Ursache': ground + l('M20 100l44-34', '#8a4210', 7) + c(66, 64, 8, R) + p('M66 58c-12-12 0-20 2-32 10 10 14 24-2 32z', O) + l('M88 74h20', K, 6) + p('M104 64l16 10-16 10z', K) + p('M152 112c-34 0-32-34-14-48 0 8 4 12 8 12-4-24 6-42 18-52 0 20 22 30 22 58 0 18-12 30-34 30z', R) + p('M154 112c-18 0-18-18-4-32 2 8 6 10 8 8 0-8 2-14 6-18 2 14 10 18 10 28 0 8-8 14-20 14z', Y),
+    'abhängig': r(48, 8, 104, 11, 4, '#8a4210') + l('M58 18v50M142 18v50M100 18v24', K, 2.5) + man(100, 112, O, 1.1) + l('M84 90 60 70M116 90l24-20', O, 8) + c(58, 68, 6, H) + c(142, 68, 6, H) + l('M92 112v12M108 112v12', K, 7),
+    'Vielfalt': ground + [[26, 50, R], [62, 72, O], [100, 56, B], [138, 78, Y], [174, 52, '#f3b7a6']].map(([x, h, f], i) => l(`M${x} 114V${112 - h}`, G, 4) + leaf(x, 100, i % 2 ? -1 : 1, .6) + (i % 2 ? star(x, 112 - h, 1.8, f) : [0, 72, 144, 216, 288].map(a => `<circle cx="${x}" cy="${100 - h}" r="8" fill="${f}" transform="rotate(${a} ${x} ${112 - h})"/>`).join('')) + c(x, 112 - h, 6, i === 3 ? O : W)).join(''),
+    'verhindern': ground + r(24, 58, 20, 54, 4, K) + r(30, 58, 152, 17, 6, W) + [48, 84, 120, 156].map(x => p(`M${x} 58h16l-8 17h-16z`, R)).join('') + r(170, 75, 7, 37, 2, K) + p('M88 6h24l17 17v0l-17 17H88L71 23z', R) + r(82, 19, 36, 8, 3, W),
+    'großzügig': ground + man(48, 114, G, 1.1) + man(160, 114, B, 1.1, '#8a4210') + l('M66 92h26', G, 9) + r(86, 66, 42, 34, 4, O) + r(82, 58, 50, 12, 3, '#cf7027') + r(103, 58, 8, 42, 0, W) + l('M107 56c-20-2-16-18-8-14 6 2 8 14 8 14s2-12 8-14c8-4 12 12-8 14z', R, 4) + l('M43 65q5 6 10 0M155 65q5 6 10 0', K, 2.5),
+    'Geduld': r(92, 88, 108, 42, 0, B) + r(0, 84, 96, 46, 3, M) + man(56, 88, O) + r(34, 80, 44, 10, 4, '#8a4210') + l('M66 72 148 22', K, 4) + l('M148 22v66', K, 1.8) + c(148, 90, 7, R) + l('M126 100q10-6 20 0t20 0', A, 4) + c(28, 24, 12, Y) + p('M168 116c10-10 18-6 22 0-4 6-12 10-22 0zl-8-6v12z', A),
+    'erweitern': `<rect x="46" y="16" width="108" height="98" rx="10" fill="none" stroke="${T}" stroke-width="5" stroke-dasharray="10 11"/>` + r(76, 43, 48, 44, 7, G) + [0, 90, 180, 270].map(a => g(`rotate(${a} 100 65)${a % 180 ? ' translate(25 16) scale(.75)' : ''}`, l('M130 65h24', O, 8) + p('M150 51l22 14-22 14z', O))).join(''),
+    'Nachweis': r(30, 12, 140, 96, 6, W) + `<rect x="39" y="21" width="122" height="78" rx="3" fill="none" stroke="${T}" stroke-width="3"/>` + r(66, 32, 68, 9, 4, G) + l('M54 56h70M54 70h52', T, 5) + p('M126 92l-6 32 16-8 16 8-6-32z', R) + c(136, 84, 20, O) + yes(136, 83, W, 6),
+    'widmen': p('M100 118C10 66 40 4 100 38 160 4 190 66 100 118z', R) + l('M86 84V46l34-8v38', W, 7) + g('rotate(-16 79 86)', '<ellipse cx="78" cy="86" rx="11" ry="8" fill="#fffdf8"/>') + g('rotate(-16 112 78)', '<ellipse cx="112" cy="78" rx="11" ry="8" fill="#fffdf8"/>'),
+    'neugierig': p('M58 88V26l26 18h32l26-18v62z', O) + p('M65 40l12 9-12 8zM135 40l-12 9 12 8z', '#f3b7a6') + c(82, 66, 11, W) + c(118, 66, 11, W) + c(85, 64, 6, K) + c(121, 64, 6, K) + p('M95 78h10l-5 6z', K) + r(0, 88, 200, 42, 0, G) + r(66, 82, 22, 16, 8, O) + r(112, 82, 22, 16, 8, O) + l('M0 108h200M50 108v22M150 108v22M100 90v18', L, 3)
+  };
+})();
+const pic = w => w.img ? `<img class="pic" src="${esc(w.img)}" alt="">` : PICS[w.de] ? `<svg class="pic" viewBox="0 0 200 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${PICS[w.de]}</svg>` : '';
+
+/* ---------- екрани ---------- */
+function home() {
+  const h = new Date().getHours(), n = waiting().length, r = today().r;
+  const [uk, de] = h >= 5 && h < 11 ? ['Доброго ранку!', 'Guten Morgen'] : h >= 11 && h < 18 ? ['Доброго дня!', 'Guten Tag'] : ['Доброго вечора!', 'Guten Abend'];
+  const text = !S.words.length ? 'Додай перше слово, і можна починати.' : n ? 'Вчимо по 10 слів упереміш, у двох напрямках.' : 'Усе на сьогодні повторено. Можна відпочити або пройти ще раз.';
+  return `<section class="home"><div><h1>${uk}</h1><p class="lead soft"><span lang="de">${de}!</span> ${text}</p>
+<div class="plan"><div><b>${n}</b><span>${pl(n, 'слово', 'слова', 'слів')} на сьогодні</span></div><div><b>${known()}</b><span>вже вивчено</span></div><div><b>${average()}%</b><span>загалом</span></div></div>
+<button class="btn big" data-act="start">${!S.words.length ? 'Додати слово' : n ? 'Почати навчання' : 'Пройти ще раз'}</button>
+${r ? `<p class="note">Сьогодні вже ${r} ${pl(r, 'відповідь', 'відповіді', 'відповідей')}.</p>` : ''}</div><div class="pic">${scene()}</div></section>`;
+}
+function study() {
+  ses.q = ses.q.filter(c => find(c.id)); ses.ids = ses.ids.filter(find); ses.ok = ses.ok.filter(find);
+  if (!ses.q.length) return finish();
+  const { id, d } = ses.q[0], w = find(id), a = d === 'a', o = ses.open, total = ses.ids.length;
+  const big = (t, x) => `<p class="word ${t.length > 12 ? 'long' : ''}" ${x}>${esc(t)}</p>`;
+  const tab = w.art && (a || o) ? `<span class="art ${w.art}" lang="de">${w.art}</span> ` : '';
+  const listen = TTS && (a || o) ? `<button class="say" data-act="say">${SOUND}Послухати</button>` : '';
+  const ex = (w.ex ? `<p class="ex" lang="de">${esc(w.ex)}</p>` : '') + (w.exUk ? `<p class="soft">${esc(w.exUk)}</p>` : '');
+  return `<section class="study"><div class="top"><div class="track" role="progressbar" aria-label="Пройдено слів" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${ses.ok.length}"><i style="width:${Math.min(100, ses.steps / total * 50)}%"></i></div><span>${ses.ok.length} з ${total}</span><button class="ic" data-act="stop" aria-label="Завершити навчання" title="Завершити">${ico('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>
+<div class="deck"><div class="card ${a ? '' : 'back'} ${o ? '' : 'shut'}" ${o ? '' : 'data-act="reveal"'}><span class="pct">вивчено на ${pct(w)}%</span>
+<div id="focus" tabindex="-1"><p class="ask">${a ? 'Як це українською?' : 'Як це німецькою?'}</p>${a ? tab + big(w.de, 'lang="de"') : pic(w) + big(w.uk, '')}</div>
+${a ? listen : ''}${o ? `<div class="ans" tabindex="-1">${a ? `${pic(w)}<p class="uk">${esc(w.uk)}</p>` : tab + big(w.de, 'lang="de"') + listen}${ex}</div>` : ''}</div></div>
+<div class="acts">${o ? '<button class="btn hard" data-act="hard">Складне<small>покажу ще раз</small></button><button class="btn" data-act="easy">Легке<small>знаю</small></button>' : '<button class="btn one" data-act="reveal">Показати відповідь</button>'}</div>
+<p class="keys">${o ? 'Клавіші: ← складне, → легке' : 'Клавіша: пробіл'}</p></section>`;
+}
+const bar = w => `<span class="lvl" title="Вивчено на ${pct(w)}%"><i><b style="width:${pct(w)}%"></b></i>${pct(w)}%</span>`;
+function finish() {
+  const l = ses.ids.map(find), hard = l.filter(w => ses.miss.some(k => k === w.id + 'a' || k === w.id + 'b')).length;
+  return `<section class="end">${scene()}<h1 id="focus" tabindex="-1">Готово!</h1><p class="lead soft" style="margin-top:12px">Пройдено ${words(l.length)} у двох напрямках. ${hard ? `Складних: ${hard}, вони повернуться вже завтра.` : 'Усі дались легко.'}</p>
+<ul class="tough">${l.map(w => `<li><span><strong>${deHtml(w)}</strong><br><span class="soft">${esc(w.uk)}</span></span><span class="diff">${ses.was[w.id]}% → <b>${pct(w)}%</b></span></li>`).join('')}</ul>
+<div class="row"><button class="btn" data-act="start">Наступний раунд</button><button class="btn quiet" data-act="stop">На головну</button></div></section>`;
+}
+function rows() {
+  const q = query.trim().toLowerCase(), l = S.words.filter(w => (full(w) + ' ' + w.uk).toLowerCase().includes(q));
+  return l.length ? `<ul class="list">${l.map(w => { const name = esc(full(w)); return `<li><span class="thumb">${pic(w)}</span><strong>${deHtml(w)}</strong><span class="uk">${esc(w.uk)}</span>${bar(w)}<span class="tools" data-id="${esc(w.id)}">${TTS ? `<button class="ic" data-act="say" aria-label="Послухати ${name}" title="Послухати">${SOUND}</button>` : ''}<button class="ic" data-act="edit" aria-label="Редагувати ${name}" title="Редагувати">${EDIT}</button><button class="ic" data-act="del" aria-label="Видалити ${name}" title="Видалити">${BIN}</button></span></li>`; }).join('')}</ul>`
+    : `<p class="empty">${S.words.length ? 'Нічого не знайдено.' : 'Тут поки порожньо. Додай перше слово.'}</p>`;
+}
+const list = () => `<div class="head"><div><h1>Мої слова</h1><p class="soft" id="count">${words(S.words.length)}</p></div><button class="btn" data-act="add">${PLUS}Додати слово</button></div>
+<input class="field" type="search" id="search" aria-label="Пошук слова" placeholder="Знайти слово або переклад" value="${esc(query)}"><div id="rows">${rows()}</div>`;
+function progress() {
+  const c = [0, 0, 0]; S.words.forEach(w => c[level(w)]++);
+  let streak = 0; for (let i = S.log[day()] ? 0 : -1; S.log[day(i)]; i--) streak++;
+  const d = [-6, -5, -4, -3, -2, -1, 0].map(i => ({ i, r: S.log[day(i)]?.r || 0, n: ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'][date(i).getDay()] }));
+  const max = Math.max(1, ...d.map(x => x.r)), tough = S.words.filter(w => w.bad && pct(w) < 100).sort((a, b) => pct(a) - pct(b) || b.bad - a.bad).slice(0, 5);
+  const col = ['#d8cba9', '#ec8a3c', '#1f4d3a'], nm = ['Нові', 'Вчу', 'Вивчені'], order = [2, 1, 0];
+  return `<h1>Прогрес</h1><div class="figs"><div><b>${average()}%</b><span>загалом</span></div><div><b>${c[2]} з ${S.words.length}</b><span>слів вивчено</span></div><div><b>${streak}</b><span>${pl(streak, 'день', 'дні', 'днів')} поспіль</span></div></div>
+<div class="stack" aria-hidden="true">${order.filter(k => c[k]).map(k => `<i style="flex:${c[k]};background:${col[k]}"></i>`).join('')}</div>
+<div class="legend">${order.map(k => `<span><i style="background:${col[k]}"></i>${nm[k]}: ${c[k]}</span>`).join('')}</div>
+<p class="note">Кожна відповідь «Легке» додає слову 10%, помилка забирає 10%. Щоб мати 100%, треба по 5 разів згадати слово з німецької й з української. Відсотки кожного слова видно в розділі «Мої слова».</p>
+<div class="two"><section><h2>Відповіді за тиждень</h2><div class="days">${d.map(x => `<div class="${x.r ? '' : 'zero'} ${x.i ? '' : 'now'}"><div class="col">${x.r || ''}<i style="height:${x.r / max * 82}%"></i></div>${x.n}</div>`).join('')}</div></section>
+<section><h2>Найскладніші слова</h2>${tough.length ? `<ul class="tough">${tough.map(w => `<li><span><strong>${deHtml(w)}</strong><br><span class="soft">${esc(w.uk)}</span></span>${bar(w)}</li>`).join('')}</ul>` : '<p class="soft" style="margin-top:12px">Поки немає. Тут з’являться слова, які ти позначиш складними.</p>'}</section></div>`;
+}
+const view = () => ['words', 'progress'].find(v => '#' + v === location.hash) || 'learn';
+function render() {
+  const v = view();
+  app.innerHTML = v === 'words' ? list() : v === 'progress' ? progress() : ses ? study() : home();
+  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+}
+const refresh = () => { if (view() === 'words') { $('#rows').innerHTML = rows(); $('#count').textContent = words(S.words.length); } else render(); };
+
+/* ---------- форма ---------- */
+let img = '';
+const preview = () => { $('#prev').innerHTML = pic({ img, de: $('#f-de').value.trim().replace(/^(der|die|das) /i, '') }); $('#noimg').hidden = !img; };
+// зменшуємо фото до 480 px, щоб у браузері вистачило місця
+function pick(file) {
+  const url = URL.createObjectURL(file), i = new Image();
+  i.onload = () => {
+    const k = Math.min(1, 480 / Math.max(i.width, i.height)), cv = document.createElement('canvas');
+    cv.width = Math.max(1, i.width * k); cv.height = Math.max(1, i.height * k);
+    const x = cv.getContext('2d'); x.fillStyle = '#fffdf8'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(i, 0, 0, cv.width, cv.height);
+    img = cv.toDataURL('image/jpeg', .8); URL.revokeObjectURL(url); preview();
+  };
+  i.onerror = () => { URL.revokeObjectURL(url); $('#err').textContent = 'Не вдалося відкрити картинку. Спробуй JPG або PNG.'; };
+  i.src = url;
+}
+$('#f-img').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) pick(f); });
+$('#f-de').addEventListener('input', preview);
+function openForm(w) {
+  editing = w?.id || null;
+  $('#dt').textContent = w ? 'Редагувати слово' : 'Нове слово';
+  $('#a-' + (w?.art || 'none')).checked = true;
+  $('#f-de').value = w?.de || ''; $('#f-uk').value = w?.uk || ''; $('#f-ex').value = w?.ex || ''; $('#f-exuk').value = w?.exUk || '';
+  $('#err').textContent = ''; img = w?.img || ''; preview();
+  $('#dlg').showModal(); $('#f-de').focus();
+}
+$('#form').addEventListener('input', () => { $('#err').textContent = ''; });
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const val = id => $(id).value.trim().replace(/\s+/g, ' ');
+  let de = val('#f-de'), art = $('#form').elements.art.value;
+  const m = de.match(/^(der|die|das) (\S+)$/i); if (m) { art = m[1].toLowerCase(); de = m[2]; }
+  const d = { art, de, uk: val('#f-uk'), ex: val('#f-ex'), exUk: val('#f-exuk'), img };
+  const fail = (t, id) => { $('#err').textContent = t; $(id).focus(); };
+  if (!d.de) return fail('Впиши німецьке слово.', '#f-de');
+  if (!d.uk) return fail('Впиши переклад.', '#f-uk');
+  if (S.words.some(w => w.id !== editing && full(w) === full(d))) return fail('Таке слово вже є у списку.', '#f-de');
+  const old = editing && find(editing), back = JSON.stringify(S.words);
+  if (old) Object.assign(old, d);
+  else S.words.unshift({ id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...d, ...blank() });
+  if (!save() && img) {
+    S.words = JSON.parse(back); save();
+    return fail('У браузері не вистачає місця для цієї картинки. Прибери її або вибери іншу.', '#f-img');
+  }
+  $('#dlg').close(); if (!old) query = '';
+  render(); toast(old ? 'Зміни збережено.' : 'Слово додано.');
+});
+
+/* ---------- повідомлення ---------- */
+let timer, undo;
+function toast(text, back) {
+  const t = $('#toast'); undo = back; t.textContent = text; t.hidden = false;
+  if (back) t.insertAdjacentHTML('beforeend', '<button data-act="undo">Повернути</button>');
+  clearTimeout(timer); timer = setTimeout(() => t.hidden = true, back ? 7000 : 4000);
+}
+
+/* ---------- Telegram: у міні-застосунку прогрес іде ще й у хмару Telegram, тож спільний для телефона й комп’ютера ---------- */
+const inTG = (() => { try { return /tgWebApp/.test(location.hash) || !!sessionStorage.getItem('__telegram__initParams'); } catch { return false; } })();
+let cloud = null, base = 0, slot = 'a', timerC, busy = false, again = false;
+const call = (m, ...a) => new Promise((ok, no) => { const t = setTimeout(() => no(Error('timeout')), 6000); cloud[m](...a, (e, v) => { clearTimeout(t); e ? no(Error(e)) : ok(v); }); });
+// запис: частини по 4000 знаків у вільну «комірку» a або b, і лише потім вказівник meta, щоб збій не зіпсував попередню копію
+async function push() {
+  clearTimeout(timerC);
+  if (!cloud) return;
+  if (busy) { again = true; return; }
+  busy = true; again = false;
+  try {
+    const at = S.at || 0, text = JSON.stringify({ ...S, words: S.words.map(({ img, ...w }) => w) }), to = slot === 'a' ? 'b' : 'a', part = text.match(/[\s\S]{1,4000}/g);
+    if (part.length > 400) throw Error('too big');
+    for (let i = 0; i < part.length; i++) await call('setItem', to + i, part[i]);
+    await call('setItem', 'meta', JSON.stringify({ at, n: part.length, slot: to }));
+    slot = to; base = at;
+  } catch { again = false; toast('Хмара Telegram зараз недоступна. Прогрес збережено на цьому пристрої.'); }
+  busy = false;
+  if (again) push();
+}
+const later = () => { clearTimeout(timerC); timerC = setTimeout(push, 1500); };
+// читання: беремо новішу копію; власні фото лишаються на своєму пристрої
+async function pull() {
+  const m = await call('getItem', 'meta');
+  if (!m) return;
+  const { at, n, slot: from } = JSON.parse(m);
+  slot = from;
+  if (at <= (S.at || 0)) return;
+  const keys = Array.from({ length: n }, (_, i) => from + i), got = await call('getItems', keys), d = JSON.parse(keys.map(k => got[k]).join(''));
+  if (!Array.isArray(d.words) || !d.log) throw Error('bad copy');
+  const img = Object.fromEntries(S.words.filter(w => w.img).map(w => [w.id, w.img]));
+  S = d.set === SET ? d : upgrade(d, JSON.stringify(d)); base = at;
+  S.words.forEach(w => { if (img[w.id]) w.img = img[w.id]; });
+  store();
+}
+async function telegram() {
+  app.innerHTML = '<p class="empty" role="status">Завантажую твій прогрес…</p>';
+  try {
+    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://telegram.org/js/telegram-web-app.js'; s.onload = ok; s.onerror = no; setTimeout(no, 8000); document.head.append(s); });
+    const T = window.Telegram.WebApp;
+    T.ready(); T.expand();
+    if (T.isVersionAtLeast('6.1')) { T.setHeaderColor('#fbf5e7'); T.setBackgroundColor('#fbf5e7'); }
+    if (T.isVersionAtLeast('7.7')) T.disableVerticalSwipes();
+    if (T.isVersionAtLeast('6.9')) { cloud = T.CloudStorage; await pull(); if ((S.at || 0) > base) later(); }
+  } catch { cloud = null; toast('Хмара Telegram зараз недоступна. Прогрес зберігатиметься на цьому пристрої.'); }
+  render();
+}
+
+/* ---------- події ---------- */
+const act = {
+  start, reveal, easy: () => rate(true), hard: () => rate(false),
+  stop() { ses = null; render(); scrollTo(0, 0); },
+  say: id => say(full(find(id || ses.q[0].id))),
+  add: () => openForm(), edit: id => openForm(find(id)), close: () => $('#dlg').close(), noimg() { img = ''; preview(); },
+  del(id) { const i = S.words.findIndex(w => w.id === id), [w] = S.words.splice(i, 1); save(); refresh(); toast(`«${full(w)}» видалено.`, () => { S.words.splice(i, 0, w); save(); refresh(); }); },
+  undo() { undo?.(); undo = null; $('#toast').hidden = true; }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act[b.dataset.act](b.closest('[data-id]')?.dataset.id); });
+document.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; $('#rows').innerHTML = rows(); } });
+document.addEventListener('keydown', e => {
+  if (!ses || view() !== 'learn' || $('#dlg').open || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === ' ' && !ses.open && !e.target.closest('button,a')) { e.preventDefault(); reveal(); }
+  else if (e.key === 'ArrowLeft') rate(false);
+  else if (e.key === 'ArrowRight') rate(true);
+});
+addEventListener('hashchange', () => { if (starting) return; render(); scrollTo(0, 0); });
+addEventListener('storage', e => { if (e.key === KEY && e.newValue) { S = load(); if (!$('#dlg').open) render(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && view() === 'learn' && !ses && !starting) render(); });
+document.addEventListener('visibilitychange', async () => {
+  if (!cloud) return;
+  if (document.hidden) { if ((S.at || 0) > base) push(); }
+  else if (!ses && !busy && !$('#dlg').open && view() !== 'words') try { await pull(); render(); } catch {}
+});
+store();
+let starting = inTG;
+if (inTG) telegram().finally(() => { starting = false; }); else render();
+}
+</script>
+</body>
+</html>
