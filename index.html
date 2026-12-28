@@ -109,6 +109,8 @@ main{max-width:1080px;margin:auto;padding:36px 24px 72px}
 .acts small{display:block;font-size:15px;font-weight:600}
 .acts .btn{flex-direction:column;gap:0;line-height:1.2}
 .tools{display:flex}
+.sort{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--soft);font-weight:700}
+.sort .field{width:auto;min-height:44px;padding:6px 12px;font:inherit;color:var(--ink)}
 .empty{padding:36px 0;text-align:center;color:var(--soft)}
 
 .figs{display:flex;flex-wrap:wrap;gap:24px 56px;margin:28px 0 30px}
@@ -291,6 +293,7 @@ const ico = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</sv
 const SOUND = ico('<path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>');
 const EDIT = ico('<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>');
 const BIN = ico('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>');
+const BACK = ico('<path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/>');
 const PLUS = ico('<path d="M12 5v14M5 12h14"/>');
 
 /* ---------- дані ---------- */
@@ -330,7 +333,7 @@ const today = () => S.log[day()] || { r: 0 };
 const waiting = () => { const t = day(); return S.words.filter(w => !w.n || w.due <= t); };
 
 /* ---------- навчання ---------- */
-let ses = null, query = '', editing = null;
+let ses = null, query = '', sort = '', editing = null;
 const rnd = n => Math.floor(Math.random() * n);
 const mix = (l, k) => l.map(w => [Math.random() + k(w), w]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 function start() {
@@ -355,6 +358,7 @@ function next() {
 }
 function rate(easy) {
   if (!ses?.open) return;
+  const prev = structuredClone({ ses: { ...ses, prev: null }, w: { ...find(ses.q[0].id), img: undefined }, date: day() });
   const { id, d, x } = ses.q.shift(), w = find(id), date = day(), key = id + d, t = ++ses.t;
   ses.seen.push(id);
   S.log[date] = { ...today(), r: today().r + 1 };
@@ -375,8 +379,18 @@ function rate(easy) {
       w.due = day(ses.miss.some(k => k === id + 'a' || k === id + 'b') ? 1 : GAP[Math.floor(pct(w) / 20)]);
     }
   }
-  ses.open = false;
+  ses.open = false; ses.prev = prev;
   next(); save(); render(); focusWord();
+}
+// виправити останню відповідь: слово, лічильник дня й раунд стають такими, як до неї
+function back() {
+  const p = ses?.prev, w = p && find(p.w.id);
+  if (!w) return;
+  const { a, b, n, due, bad } = p.w, l = S.log[p.date];
+  Object.assign(w, { a, b, n, due, bad });
+  if (l && l.r > 1) S.log[p.date] = { ...l, r: l.r - 1 }; else delete S.log[p.date];
+  ses = p.ses;
+  save(); render(); focusWord();
 }
 function reveal() { if (ses && !ses.open) { ses.open = true; render(); $('.ans')?.focus({ preventScroll: true }); } }
 const focusWord = () => { $('#focus')?.focus({ preventScroll: true }); scrollTo(0, 0); };
@@ -507,7 +521,7 @@ function study() {
   const tab = w.art && (a || o) ? `<span class="art ${w.art}" lang="de">${w.art}</span> ` : '';
   const listen = TTS && (a || o) ? `<button class="say" data-act="say">${SOUND}Послухати</button>` : '';
   const ex = (w.ex ? `<p class="ex" lang="de">${esc(w.ex)}</p>` : '') + (w.exUk ? `<p class="soft">${esc(w.exUk)}</p>` : '');
-  return `<section class="study"><div class="top"><div class="track" role="progressbar" aria-label="Пройдено слів" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${ses.ok.length}"><i style="width:${Math.min(100, ses.steps / total * 50)}%"></i></div><span>${ses.ok.length} з ${total}</span><button class="ic" data-act="stop" aria-label="Завершити навчання" title="Завершити">${ico('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>
+  return `<section class="study"><div class="top"><div class="track" role="progressbar" aria-label="Пройдено слів" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${ses.ok.length}"><i style="width:${Math.min(100, ses.steps / total * 50)}%"></i></div><span>${ses.ok.length} з ${total}</span>${ses.prev ? `<button class="ic" data-act="back" aria-label="Виправити останню відповідь" title="Виправити останню відповідь">${BACK}</button>` : ''}<button class="ic" data-act="stop" aria-label="Завершити навчання" title="Завершити">${ico('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>
 <div class="deck"><div class="card ${a ? '' : 'back'} ${o ? '' : 'shut'}" ${o ? '' : 'data-act="reveal"'}><span class="pct">вивчено на ${pct(w)}%</span>
 <div id="focus" tabindex="-1"><p class="ask">${a ? 'Як це українською?' : 'Як це німецькою?'}</p>${a ? tab + big(w.de, 'lang="de"') : pic(w) + big(w.uk, '')}</div>
 ${a ? listen : ''}${o ? `<div class="ans" tabindex="-1">${a ? `${pic(w)}<p class="uk">${esc(w.uk)}</p>` : tab + big(w.de, 'lang="de"') + listen}${ex}</div>` : ''}</div></div>
@@ -519,15 +533,16 @@ function finish() {
   const l = ses.ids.map(find), hard = l.filter(w => ses.miss.some(k => k === w.id + 'a' || k === w.id + 'b')).length;
   return `<section class="end">${scene()}<h1 id="focus" tabindex="-1">Готово!</h1><p class="lead soft" style="margin-top:12px">Пройдено ${words(l.length)} у двох напрямках. ${hard ? `Складних: ${hard}, вони повернуться вже завтра.` : 'Усі дались легко.'}</p>
 <ul class="tough">${l.map(w => `<li><span><strong>${deHtml(w)}</strong><br><span class="soft">${esc(w.uk)}</span></span><span class="diff">${ses.was[w.id]}% → <b>${pct(w)}%</b></span></li>`).join('')}</ul>
-<div class="row"><button class="btn" data-act="start">Наступний раунд</button><button class="btn quiet" data-act="stop">На головну</button></div></section>`;
+<div class="row"><button class="btn" data-act="start">Наступний раунд</button><button class="btn quiet" data-act="stop">На головну</button></div>${ses.prev ? `<button class="say" style="margin-top:14px" data-act="back">${BACK}Виправити останню відповідь</button>` : ''}</section>`;
 }
 function rows() {
   const q = query.trim().toLowerCase(), l = S.words.filter(w => (full(w) + ' ' + w.uk).toLowerCase().includes(q));
+  if (sort) l.sort((a, b) => (pct(a) - pct(b)) * (sort === 'weak' ? 1 : -1));
   return l.length ? `<ul class="list">${l.map(w => { const name = esc(full(w)); return `<li><span class="thumb">${pic(w)}</span><strong>${deHtml(w)}</strong><span class="uk">${esc(w.uk)}</span>${bar(w)}<span class="tools" data-id="${esc(w.id)}">${TTS ? `<button class="ic" data-act="say" aria-label="Послухати ${name}" title="Послухати">${SOUND}</button>` : ''}<button class="ic" data-act="edit" aria-label="Редагувати ${name}" title="Редагувати">${EDIT}</button><button class="ic" data-act="del" aria-label="Видалити ${name}" title="Видалити">${BIN}</button></span></li>`; }).join('')}</ul>`
     : `<p class="empty">${S.words.length ? 'Нічого не знайдено.' : 'Тут поки порожньо. Додай перше слово.'}</p>`;
 }
 const list = () => `<div class="head"><div><h1>Мої слова</h1><p class="soft" id="count">${words(S.words.length)}</p></div><button class="btn" data-act="add">${PLUS}Додати слово</button></div>
-<input class="field" type="search" id="search" aria-label="Пошук слова" placeholder="Знайти слово або переклад" value="${esc(query)}"><div id="rows">${rows()}</div>`;
+<input class="field" type="search" id="search" aria-label="Пошук слова" placeholder="Знайти слово або переклад" value="${esc(query)}"><label class="sort">Порядок: <select class="field" id="sort">${[['', 'як додано'], ['weak', 'спершу найслабші'], ['best', 'спершу найкращі']].map(([v, t]) => `<option value="${v}" ${v === sort ? 'selected' : ''}>${t}</option>`).join('')}</select></label><div id="rows">${rows()}</div>`;
 function progress() {
   const c = [0, 0, 0]; S.words.forEach(w => c[level(w)]++);
   let streak = 0; for (let i = S.log[day()] ? 0 : -1; S.log[day(i)]; i--) streak++;
@@ -700,7 +715,7 @@ async function telegram() {
 
 /* ---------- події ---------- */
 const act = {
-  start, reveal, sync: () => sync(true), easy: () => rate(true), hard: () => rate(false),
+  start, reveal, back, sync: () => sync(true), easy: () => rate(true), hard: () => rate(false),
   stop() { ses = null; render(); scrollTo(0, 0); },
   say: id => say(full(find(id || ses.q[0].id))),
   add: () => openForm(), edit: id => openForm(find(id)), close: () => $('#dlg').close(), noimg() { img = ''; preview(); },
@@ -708,6 +723,7 @@ const act = {
   undo() { undo?.(); undo = null; $('#toast').hidden = true; }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act[b.dataset.act](b.closest('[data-id]')?.dataset.id); });
+document.addEventListener('change', e => { if (e.target.id === 'sort') { sort = e.target.value; $('#rows').innerHTML = rows(); } });
 document.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; $('#rows').innerHTML = rows(); } });
 document.addEventListener('keydown', e => {
   if (!ses || view() !== 'learn' || $('#dlg').open || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
