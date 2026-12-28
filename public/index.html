@@ -148,6 +148,26 @@ dialog .row{justify-content:flex-end;margin-top:6px}
 #toast button{color:#ffc490;font-weight:800;min-height:44px;padding:0 6px}
 #warn{background:var(--peach);color:var(--rust);text-align:center;padding:10px 20px;font-weight:700}
 
+.topics{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;position:relative;padding:4px 2px 6px;margin-bottom:18px}
+.topics::-webkit-scrollbar{display:none}
+.topics button{flex:none;width:104px;padding:10px 8px 8px;border-radius:20px;background:var(--paper);border:2px solid var(--line);font-weight:700;font-size:14px;line-height:1.2;display:grid;justify-items:center;gap:5px}
+.topics button[aria-pressed=true]{border-color:var(--green);background:var(--mint)}
+.topics svg{width:40px;height:40px}
+.topics i{width:64px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.topics i b{display:block;height:100%;background:var(--green)}
+.topics small{font-size:13px;color:var(--soft)}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.modes button{display:grid;justify-items:center;gap:4px;padding:12px 4px 10px;border-radius:20px;background:var(--mint);color:var(--green);font-weight:800}
+.modes button:hover{background:#d2e0ca}.modes svg{width:34px;height:34px;fill:none}
+.filters{display:flex;flex-wrap:wrap;gap:0 20px}
+.word.xl{font-size:clamp(21px,5.9vw,38px)!important}
+.drill #focus .pic{display:block;width:min(100%,220px);height:auto;aspect-ratio:20/13;object-fit:cover;margin:0 auto 12px;border-radius:20px;background:#fdeccb}
+.drill .card{min-height:330px}
+.line{font-size:25px;line-height:1.45;font-weight:700;margin-bottom:12px}
+.hole{border-bottom:4px solid var(--orange);border-radius:4px;background:#fde3c8}.hole.on{color:var(--green);background:var(--mint);border-color:#5c9a68}
+.acts.by-art{grid-template-columns:repeat(3,1fr)}.acts .der,.acts .die,.acts .das{background:var(--c);font-size:24px}
+.acts.by-gap .btn{font-size:18px;overflow-wrap:anywhere;padding-inline:8px;min-height:60px}
+.acts.by-gap{row-gap:10px}.drill .ans .uk{font-size:21px;line-height:1.35}
+.tgbox{display:flex;flex-wrap:wrap;gap:10px;margin-top:44px}.tgbox h2,.tgbox .note{flex:1 1 100%;margin:0}
 /* намальовані деталі */
 .card{background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='%23efe3c6' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M150 150C120 120 96 84 88 34M132 130c-4-20 4-34 16-42M118 112c-20 2-38-4-50-18 20-6 38 0 50 18zM104 86c0-18 10-30 26-36 4 18-6 32-26 36zM98 68c-16 0-28-8-34-22 16-2 30 6 34 22z'/%3E%3C/svg%3E") no-repeat right -14px bottom -14px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .deck{perspective:1100px}
@@ -187,10 +207,14 @@ nav a{flex:1;flex-direction:column;gap:1px;justify-content:center;padding:5px 2p
 main{padding:22px 20px calc(110px + var(--lift))}
 .home{grid-template-columns:minmax(0,1fr);gap:20px}
 .home .pic{order:-1}
-.home .scene{height:min(34vh,320px);border-radius:0 0 34px 34px}
+.home .scene{height:min(27vh,300px);border-radius:0 0 34px 34px}
 .home .pic{margin:-22px -20px 0}
 body.at-home header{padding-top:0}body.at-home .brand{display:none}
-.go .btn{flex:1 1 100%}.go .btn.quiet{min-height:56px;font-size:18px}.go .btn.big:not(.quiet){min-height:62px}
+.go .btn{flex:1 1 100%}.go .btn.big{min-height:60px}
+.home .plan{margin:14px 0 12px}.home .plan b{font-size:34px}.home h1{font-size:30px}
+.topics{margin:0 -20px 14px;padding:2px 20px 4px}.topics button{width:92px;padding:8px 4px 6px;font-size:13px}.topics svg{width:34px;height:34px}.topics small{display:none}
+.filters .sort{flex:1 1 100%}.filters .field{flex:1}
+.drill #focus .pic{width:min(100%,170px)}.drill .card{min-height:300px}.line{font-size:23px}
 .write .card{min-height:0}.write .card.back:not(.shut) #focus .pic{width:112px}
 .write .card:not(.shut) .word{font-size:clamp(26px,7.4vw,34px)}.write .ans .word{font-size:clamp(30px,8.6vw,44px)!important}
 .stamp{top:60px}
@@ -334,10 +358,146 @@ const START = [
 ['','widmen','присвячувати','Sie widmet ihr Leben der Musik.','Вона присвячує своє життя музиці.'],
 ['','neugierig','допитливий, зацікавлений','Katzen sind von Natur aus neugierig.','Коти допитливі від природи.']];
 
-const KEY = 'slivtse-v1', SET = 'b2-50';
+// Теми: по 15 слів. Порядок не міняти й нові додавати лише в кінець: за номером слова зберігається прогрес.
+const THEMES = [
+['work','Робота','#ec8a3c',[
+['die','Bewerbung','заявка на роботу','Meine Bewerbung ist schon abgeschickt.','Мою заявку вже надіслано.','📨'],
+['das','Vorstellungsgespräch','співбесіда','Das Vorstellungsgespräch dauerte eine Stunde.','Співбесіда тривала годину.','🤝'],
+['','kündigen','звільнятися; розривати (договір)','Er will nächsten Monat kündigen.','Він хоче звільнитися наступного місяця.','🚪'],
+['der','Arbeitgeber','роботодавець','Mein Arbeitgeber bezahlt den Sprachkurs.','Мій роботодавець оплачує мовні курси.','🏢'],
+['das','Gehalt','зарплата','Das Gehalt kommt am Monatsende.','Зарплата надходить наприкінці місяця.','💶'],
+['die','Überstunde','понаднормова година','Jede Überstunde wird extra bezahlt.','Кожну понаднормову годину оплачують окремо.','⏰'],
+['','sich bewerben','подавати заявку (на: um + Akk.)','Ich möchte mich um diese Stelle bewerben.','Я хочу податися на цю вакансію.','✍️'],
+['die','Besprechung','нарада, обговорення','Die Besprechung beginnt um zehn Uhr.','Нарада починається о десятій.','🗓️'],
+['','erledigen','виконувати, залагоджувати','Ich muss das heute noch erledigen.','Мені треба зробити це ще сьогодні.','✅'],
+['die','Fähigkeit','здібність, уміння','Diese Fähigkeit ist im Beruf wichtig.','Це вміння важливе в професії.','🧠'],
+['','einstellen','брати на роботу; налаштовувати','Die Firma will zwei Ingenieure einstellen.','Фірма хоче взяти на роботу двох інженерів.','🧑‍💼'],
+['der','Vertrag','договір','Der Vertrag gilt für ein Jahr.','Договір діє один рік.','📄'],
+['','selbstständig','самостійний; самозайнятий','Sie arbeitet sehr selbstständig.','Вона працює дуже самостійно.','💪'],
+['die','Weiterbildung','підвищення кваліфікації','Die Weiterbildung dauert drei Tage.','Підвищення кваліфікації триває три дні.','📈'],
+['','belastbar','стресостійкий, витривалий','Für diesen Job muss man belastbar sein.','Для цієї роботи треба бути стресостійким.','🏋️']]],
+['docs','Документи','#2b6596',[
+['der','Antrag','заява, клопотання','Der Antrag muss schriftlich sein.','Заява має бути письмовою.','📝'],
+['die','Frist','строк, кінцевий термін','Die Frist endet am Freitag.','Строк закінчується в п’ятницю.','⏳'],
+['die','Behörde','державна установа','Die Behörde hat heute geschlossen.','Установа сьогодні зачинена.','🏛️'],
+['','ausfüllen','заповнювати (бланк)','Bitte das Formular vollständig ausfüllen.','Будь ласка, заповніть бланк повністю.','🖊️'],
+['die','Bescheinigung','довідка','Ich brauche eine Bescheinigung vom Arzt.','Мені потрібна довідка від лікаря.','📃'],
+['','gültig','дійсний, чинний','Der Pass ist noch zwei Jahre gültig.','Паспорт дійсний ще два роки.','✔️'],
+['','beantragen','подавати заяву (на щось)','Hier kann man Kindergeld beantragen.','Тут можна подати заяву на дитячі виплати.','📮'],
+['die','Unterlagen','документи, папери (множина)','Alle Unterlagen liegen auf dem Tisch.','Усі документи лежать на столі.','🗂️'],
+['die','Genehmigung','дозвіл','Für den Umbau braucht man eine Genehmigung.','Для перебудови потрібен дозвіл.','🆗'],
+['der','Aufenthaltstitel','посвідка на проживання','Mein Aufenthaltstitel läuft im Mai ab.','Моя посвідка на проживання діє до травня.','🪪'],
+['','zuständig','відповідальний, компетентний (за: für + Akk.)','Wer ist für meinen Antrag zuständig?','Хто відповідає за мою заяву?','🙋'],
+['','einreichen','подавати (документи)','Sie müssen alles bis Montag einreichen.','Ви маєте подати все до понеділка.','📤'],
+['die','Unterschrift','підпис','Hier fehlt noch Ihre Unterschrift.','Тут ще бракує вашого підпису.','🖋️'],
+['','verlängern','продовжувати (строк дії)','Kann man das Visum verlängern?','Чи можна продовжити візу?','🔄'],
+['die','Gebühr','збір, плата за послугу','Die Gebühr beträgt dreißig Euro.','Збір становить тридцять євро.','🪙']]],
+['health','Здоров’я','#b23f3b',[
+['die','Beschwerden','скарги, симптоми (множина)','Seit wann haben Sie diese Beschwerden?','Відколи у вас ці симптоми?','🤒'],
+['','verschreiben','виписувати, призначати (ліки)','Die Ärztin will mir Tabletten verschreiben.','Лікарка хоче виписати мені таблетки.','💊'],
+['das','Rezept','рецепт','Für dieses Medikament braucht man ein Rezept.','На ці ліки потрібен рецепт.','📋'],
+['die','Krankenkasse','лікарняна каса, медична страхова','Die Krankenkasse bezahlt die Untersuchung.','Лікарняна каса оплачує обстеження.','🏥'],
+['die','Behandlung','лікування','Die Behandlung dauert sechs Wochen.','Лікування триває шість тижнів.','🩺'],
+['','sich erholen','відновлюватися, відпочивати','Nach der Operation muss er sich erholen.','Після операції йому треба відновитися.','🛌'],
+['die','Entzündung','запалення','Die Entzündung ist fast weg.','Запалення майже минуло.','🔥'],
+['','ansteckend','заразний','Die Grippe ist sehr ansteckend.','Грип дуже заразний.','🦠'],
+['','untersuchen','обстежувати, оглядати','Der Arzt möchte das Knie untersuchen.','Лікар хоче оглянути коліно.','🔍'],
+['die','Nebenwirkung','побічна дія','Müdigkeit ist eine häufige Nebenwirkung.','Втома – часта побічна дія.','⚠️'],
+['die','Überweisung','направлення (до лікаря); грошовий переказ','Für den Facharzt brauchen Sie eine Überweisung.','Для візиту до спеціаліста вам потрібне направлення.','📑'],
+['der','Schwindel','запаморочення','Der Schwindel kommt meistens morgens.','Запаморочення буває переважно зранку.','😵'],
+['die','Verletzung','травма, поранення','Die Verletzung heilt langsam.','Травма загоюється повільно.','🩹'],
+['','impfen','щеплювати, вакцинувати','Man kann sich gegen Grippe impfen lassen.','Від грипу можна зробити щеплення.','💉'],
+['','nüchtern','натще; тверезий','Bitte kommen Sie morgen nüchtern.','Будь ласка, приходьте завтра натще.','🩸']]],
+['home','Житло','#8a5a34',[
+['die','Miete','орендна плата','Die Miete ist wieder gestiegen.','Орендна плата знову зросла.','🏠'],
+['die','Kaution','застава (за житло)','Die Kaution beträgt zwei Monatsmieten.','Застава становить дві місячні оплати.','💰'],
+['die','Nebenkosten','комунальні витрати (множина)','Die Nebenkosten sind im Winter höher.','Комунальні витрати взимку вищі.','🧾'],
+['der','Vermieter','орендодавець, власник житла','Der Vermieter wohnt im selben Haus.','Власник живе в цьому ж будинку.','🔑'],
+['','umziehen','переїжджати (в інше житло)','Wir wollen im Sommer umziehen.','Ми хочемо переїхати влітку.','🚚'],
+['die','Heizung','опалення','Die Heizung funktioniert nicht.','Опалення не працює.','♨️'],
+['','reparieren','ремонтувати, лагодити','Kannst du das Fahrrad reparieren?','Можеш полагодити велосипед?','🔧'],
+['der','Schaden','шкода, пошкодження','Der Schaden ist zum Glück klein.','На щастя, пошкодження невелике.','💥'],
+['','einrichten','облаштовувати, умебльовувати','Wir wollen das Zimmer gemütlich einrichten.','Ми хочемо затишно облаштувати кімнату.','🛋️'],
+['der','Müll','сміття','Der Müll wird dienstags abgeholt.','Сміття забирають щовівторка.','🗑️'],
+['der','Haushalt','домашнє господарство','Den Haushalt machen wir zusammen.','Домашні справи ми робимо разом.','🧹'],
+['','undicht','негерметичний, що протікає','Das Dach ist leider undicht.','Дах, на жаль, протікає.','💧'],
+['die','Steckdose','розетка','Neben dem Bett ist eine Steckdose.','Біля ліжка є розетка.','🔌'],
+['die','Besichtigung','огляд (житла, міста)','Die Besichtigung ist morgen um vier.','Огляд завтра о четвертій.','👀'],
+['','geräumig','просторий','Die Küche ist hell und geräumig.','Кухня світла й простора.','📐']]],
+['study','Навчання','#3b7a45',[
+['die','Prüfung','іспит','Die Prüfung war leichter als gedacht.','Іспит виявився легшим, ніж здавалося.','🎯'],
+['','bestehen','складати (іспит) успішно; існувати','Ich möchte den Test beim ersten Mal bestehen.','Я хочу скласти тест із першого разу.','🏆'],
+['','sich vorbereiten','готуватися (до: auf + Akk.)','Ich muss mich auf den Test vorbereiten.','Мені треба підготуватися до тесту.','📚'],
+['die','Note','оцінка; нота','Die Note steht im Zeugnis.','Оцінка стоїть у табелі.','💯'],
+['','durchfallen','провалюватися (на іспиті)','Niemand will bei der Prüfung durchfallen.','Ніхто не хоче провалитися на іспиті.','❌'],
+['der','Abschluss','диплом, завершення навчання','Sie hat einen Abschluss in Informatik.','Вона має диплом з інформатики.','🎓'],
+['das','Studium','навчання (в університеті)','Das Studium dauert drei Jahre.','Навчання в університеті триває три роки.','🏫'],
+['die','Vorlesung','лекція','Die Vorlesung fällt heute aus.','Лекції сьогодні не буде.','👩‍🏫'],
+['','sich konzentrieren','зосереджуватися (на: auf + Akk.)','Bei Lärm kann ich mich nicht konzentrieren.','Коли шумно, я не можу зосередитися.','🧘'],
+['','wiederholen','повторювати','Können Sie das bitte wiederholen?','Чи можете ви це повторити?','🔁'],
+['','auswendig','напам’ять','Sie kennt das Gedicht auswendig.','Вона знає вірш напам’ять.','🧠'],
+['die','Fachrichtung','спеціальність, напрям','Welche Fachrichtung interessiert dich?','Який напрям тебе цікавить?','🧭'],
+['die','Zusammenfassung','стислий виклад, підсумок','Schreib bitte eine kurze Zusammenfassung.','Напиши, будь ласка, короткий підсумок.','📑'],
+['das','Stipendium','стипендія','Das Stipendium hilft bei den Kosten.','Стипендія допомагає з витратами.','💸'],
+['die','Kenntnisse','знання (множина)','Gute Kenntnisse in Mathematik sind nötig.','Потрібні добрі знання з математики.','💡']]],
+['feel','Почуття','#c2527a',[
+['','enttäuscht','розчарований','Er war vom Ergebnis enttäuscht.','Він був розчарований результатом.','😞'],
+['','sich verlassen','покладатися (на: auf + Akk.)','Auf sie kann man sich verlassen.','На неї можна покластися.','🫱'],
+['der','Streit','сварка, суперечка','Nach dem Streit war es ganz still.','Після сварки стало зовсім тихо.','😠'],
+['','sich versöhnen','миритися (після сварки)','Die beiden wollen sich endlich versöhnen.','Вони обоє хочуть нарешті помиритися.','🕊️'],
+['','eifersüchtig','ревнивий','Er ist manchmal eifersüchtig.','Він іноді ревнивий.','😒'],
+['die','Sehnsucht','туга (за: nach + Dat.)','Sie hat Sehnsucht nach ihrer Heimat.','Вона тужить за батьківщиною.','🌅'],
+['','peinlich','незручний, ніяковий','Diese Frage war mir peinlich.','Від цього запитання мені стало ніяково.','😳'],
+['','stolz','гордий (за: auf + Akk.)','Wir sind stolz auf dich.','Ми пишаємося тобою.','🦚'],
+['die','Einsamkeit','самотність','Gegen Einsamkeit helfen gute Freunde.','Від самотності допомагають добрі друзі.','🌧️'],
+['','ermutigen','підбадьорювати, заохочувати','Gute Lehrer ermutigen ihre Schüler.','Добрі вчителі заохочують своїх учнів.','📣'],
+['','erleichtert','з полегшенням, заспокоєний','Nach dem Anruf war sie erleichtert.','Після дзвінка їй полегшало.','😌'],
+['die','Rücksicht','зважання на інших (на: auf + Akk.)','Nimm bitte Rücksicht auf die Nachbarn.','Зважай, будь ласка, на сусідів.','🤫'],
+['','schüchtern','сором’язливий','Als Kind war sie sehr schüchtern.','У дитинстві вона була дуже сором’язлива.','🙈'],
+['','verzeihen','пробачати','Das kann ich ihm nicht verzeihen.','Цього я не можу йому пробачити.','💐'],
+['die','Zuneigung','прихильність, симпатія','Er zeigt seine Zuneigung mit kleinen Geschenken.','Він показує свою прихильність маленькими подарунками.','💗']]],
+['news','Суспільство','#5b6f9c',[
+['die','Umwelt','природне довкілля, екологія','Plastik schadet der Umwelt.','Пластик шкодить довкіллю.','🌍'],
+['die','Bevölkerung','населення','Die Bevölkerung wächst langsam.','Населення повільно зростає.','👥'],
+['die','Regierung','уряд','Die Regierung plant eine Reform.','Уряд планує реформу.','🏛️'],
+['die','Wahl','вибори; вибір','Die nächste Wahl ist im Herbst.','Наступні вибори восени.','🗳️'],
+['das','Gesetz','закон','Das Gesetz gilt ab Januar.','Закон діє з січня.','⚖️'],
+['die','Nachricht','новина, повідомлення','Die Nachricht kam völlig überraschend.','Новина була зовсім несподіваною.','📰'],
+['','behaupten','стверджувати','Viele behaupten, das sei falsch.','Багато хто стверджує, що це неправильно.','🗣️'],
+['die','Umfrage','опитування','Laut der Umfrage sind viele zufrieden.','Згідно з опитуванням, багато хто задоволений.','📊'],
+['der','Flüchtling','біженець','Der Flüchtling lernt schnell Deutsch.','Біженець швидко вчить німецьку.','🧳'],
+['die','Gleichberechtigung','рівноправ’я','Gleichberechtigung ist ein wichtiges Ziel.','Рівноправ’я – важлива мета.','🟰'],
+['','unterstützen','підтримувати','Viele Menschen unterstützen das Projekt.','Багато людей підтримують цей проєкт.','🙌'],
+['der','Klimawandel','зміна клімату','Der Klimawandel betrifft uns alle.','Зміна клімату стосується нас усіх.','🌡️'],
+['','öffentlich','громадський, публічний','Das ist ein öffentlicher Park.','Це громадський парк.','⛲'],
+['die','Steuer','податок','Die Steuer wird direkt abgezogen.','Податок вираховують одразу.','🏦'],
+['die','Gesellschaft','суспільство; товариство','Unsere Gesellschaft verändert sich.','Наше суспільство змінюється.','🏙️']]],
+['trip','Подорожі','#2f8a8a',[
+['die','Verspätung','запізнення, затримка','Der Zug hat zehn Minuten Verspätung.','Потяг запізнюється на десять хвилин.','🕒'],
+['','umsteigen','пересідати (на інший транспорт)','Sie müssen in Köln umsteigen.','Вам треба пересісти в Кельні.','🔀'],
+['die','Abfahrt','відправлення, від’їзд','Die Abfahrt ist um acht Uhr.','Відправлення о восьмій.','🚉'],
+['das','Gleis','колія','Der Zug fährt heute von Gleis drei.','Потяг сьогодні відправляється з третьої колії.','🛤️'],
+['die','Unterkunft','місце для ночівлі, житло в подорожі','Wir suchen eine Unterkunft am Meer.','Ми шукаємо житло біля моря.','🏨'],
+['','buchen','бронювати','Ich möchte ein Zimmer buchen.','Я хочу забронювати номер.','🛎️'],
+['der','Ausflug','коротка поїздка, екскурсія','Der Ausflug hat allen gefallen.','Поїздка всім сподобалася.','🥾'],
+['','verpassen','не встигати (на потяг), пропускати','Beeil dich, sonst verpassen wir den Bus!','Поквапся, бо ми не встигнемо на автобус!','🏃'],
+['die','Fahrkarte','квиток (на транспорт)','Die Fahrkarte gilt den ganzen Tag.','Квиток діє цілий день.','🎫'],
+['das','Gepäck','багаж','Das Gepäck ist viel zu schwer.','Багаж занадто важкий.','🧳'],
+['der','Stau','затор (на дорозі)','Wir stehen seit einer Stunde im Stau.','Ми вже годину стоїмо в заторі.','🚗'],
+['','unterwegs','у дорозі','Ich bin schon unterwegs.','Я вже в дорозі.','🛣️'],
+['die','Umleitung','об’їзд','Wegen der Baustelle gibt es eine Umleitung.','Через ремонт дороги є об’їзд.','🚧'],
+['','stornieren','скасовувати (бронювання)','Kann ich das Zimmer kostenlos stornieren?','Чи можу я безкоштовно скасувати бронювання номера?','🚫'],
+['die','Sehenswürdigkeit','визначна пам’ятка','Das Schloss ist eine bekannte Sehenswürdigkeit.','Замок – відома пам’ятка.','🏰']]]];
+const BASE = START.length;
+THEMES.forEach(t => START.push(...t[3]));
+
+const KEY = 'slivtse-v1', SET = 'b2-170';
 const ROUND = 10;                   // слів у раунді
 const MAX = 5;                      // стільки разів треба згадати слово в кожному напрямку для 100%
 const GAP = [1, 1, 2, 3, 7, 14];    // пауза в днях для 0, 20, 40, 60, 80 і 100%
+const LONG = [14, 30, 60, 120];     // паузи для вивчених слів: після кожного вдалого повторення довша
+// переклад і нагадування працюють на Netlify, навіть якщо сама сторінка відкрита з іншого хостингу
+const API = /\.(pages|workers)\.dev$/.test(location.hostname) ? 'https://slivtse.netlify.app' : '';
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const pl = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;
@@ -356,19 +516,21 @@ const PLUS = ico('<path d="M12 5v14M5 12h14"/>');
 
 /* ---------- дані ---------- */
 const full = w => (w.art ? w.art + ' ' : '') + w.de;
-// слово: a – рівень «з німецької», b – «з української» (0..5), n – скільки відповідей, due – день повторення, bad – скільки разів було складним
-const blank = () => ({ a: 0, b: 0, n: 0, due: '', bad: 0 });
-const fresh = () => ({ set: SET, words: START.map(([art, de, uk, ex, exUk], i) => ({ id: 'b' + i, art, de, uk, ex, exUk, ...blank() })), log: {} });
-// перехід зі старіших версій: власні слова, історія й прогрес лишаються
+// слово: a – рівень «з німецької», b – «з української» (0..5), n – скільки відповідей, due – день повторення, bad – скільки разів було складним,
+// ua/ub – коли рівень востаннє зріс (не частіше разу на день), s – скільки разів повторено вже вивченим, g – артикль (0..3)
+const blank = () => ({ a: 0, b: 0, n: 0, due: '', bad: 0, ua: '', ub: '', s: 0, g: 0 });
+const FIELDS = Object.keys(blank());
+const builtin = i => { const [art, de, uk, ex, exUk, emo] = START[i]; return { id: 'b' + i, art, de, uk, ex, exUk, ...(emo && { emo }) }; };
+const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ...blank() })), log: {} });
+// перехід зі старіших версій: власні слова, історія й прогрес лишаються, нові теми додаються
 function upgrade(d, raw) {
-  const f = fresh();
-  let own = d.words, add = f.words.slice(30);
+  let own = d.words, from = { b2: 30, 'b2-50': BASE }[d.set] ?? 0;
   if (!d.set) {                     // перший набір (id s0…s29) замінюємо, його дані лишаємо в копії
     try { localStorage.setItem(KEY + '-a1', raw); } catch {}
-    own = own.filter(w => !/^s\d+$/.test(w.id)); add = f.words;
+    own = own.filter(w => !/^s\d+$/.test(w.id));
   }
-  own = own.map(({ box, ...w }) => ({ ...w, a: Math.min(MAX, box || 0), b: 0 }));
-  return { ...d, set: SET, words: [...own, ...add.filter(w => !own.some(o => full(o) === full(w)))] };
+  own = own.map(({ box, ...w }) => box === undefined ? w : { ...w, a: Math.min(MAX, box), b: 0 }).map(w => ({ ...blank(), ...w }));
+  return { ...d, set: SET, words: [...own, ...fresh().words.slice(from).filter(w => !own.some(o => full(o) === full(w)))] };
 }
 function load() {
   let raw = null;
@@ -385,21 +547,43 @@ function store() { try { localStorage.setItem(KEY, JSON.stringify(S)); $('#warn'
 const find = id => S.words.find(w => w.id === id);
 const pct = w => (w.a + w.b) * 100 / (2 * MAX);
 const level = w => !w.n ? 0 : pct(w) === 100 ? 2 : 1;
-const known = () => S.words.filter(w => level(w) === 2).length;
-const average = () => S.words.length ? Math.round(S.words.reduce((s, w) => s + pct(w), 0) / S.words.length) : 0;
+const known = l => l.filter(w => level(w) === 2).length;
+const average = l => l.length ? Math.round(l.reduce((s, w) => s + pct(w), 0) / l.length) : 0;
 const today = () => S.log[day()] || { r: 0 };
-const waiting = () => { const t = day(); return S.words.filter(w => !w.n || w.due <= t); };
+/* ---------- теми ---------- */
+const topicOf = w => { const i = /^b\d+$/.test(w.id) ? +w.id.slice(1) : -1; return i < 0 ? 'mine' : i < BASE ? 'base' : THEMES[Math.floor((i - BASE) / 15)][0]; };
+const TOPICS = [['all', 'Усі разом', '#1f4d3a'], ['base', 'Загальні', '#5c9a68'], ...THEMES.map(t => t.slice(0, 3)), ['mine', 'Мої', '#e0a03a']];
+const ICON = {
+  all: '<path d="M12 12h7v7h-7zM21 12h7v7h-7zM12 21h7v7h-7zM21 21h7v7h-7z"/>', base: '<path d="M20 14c-3-3-6-3-10-3v15c4 0 7 0 10 3 3-3 6-3 10-3V11c-4 0-7 0-10 3z"/><path d="M20 15v13" stroke="#0004" stroke-width="1.6"/>',
+  work: '<path d="M10 16h20v13H10z"/><path d="M16 16v-4h8v4" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M10 21h20" stroke="#0004" stroke-width="1.8"/>', docs: '<path d="M12 9h11l6 6v16H12z"/><path d="M16 18h9M16 22h9M16 26h5" stroke="#0005" stroke-width="1.8"/>',
+  health: '<path d="M17 10h6v7h7v6h-7v7h-6v-7h-7v-6h7z"/>', home: '<path d="M20 9 8 20h4v10h16V20h4z"/><path d="M17.500 30v-7h5v7z" fill="#0004"/>', study: '<path d="M20 11 6 17l14 6 14-6z"/><path d="M12 21v6c4 4 12 4 16 0v-6l-8 3.500z"/>',
+  feel: '<path d="M20 31C4 21 10 8 20 15c10-7 16 6 0 16z"/>', news: '<path d="M9 17h6l12-6v18l-12-6H9z"/><path d="M13 23l2 8h4l-2-7z"/><path d="M30 16q4 4 0 8" fill="none" stroke="#fff" stroke-width="2.200"/>',
+  trip: '<path d="M11 16h18v14H11z"/><path d="M16 16v-5h8v5" fill="none" stroke="#fff" stroke-width="2.400"/><path d="M15 16v14M25 16v14" stroke="#0004" stroke-width="1.800"/>', mine: '<path d="M20 9l3.400 7.200 7.600 1-5.600 5.400 1.400 7.800L20 26.600l-6.800 3.800 1.400-7.800L9 17.200l7.600-1z"/>'
+};
+const topic = () => S.topic && S.words.some(w => topicOf(w) === S.topic) ? S.topic : 'all';
+const words4 = t => t === 'all' ? S.words : S.words.filter(w => topicOf(w) === t);
+// «загалом» рахуємо за темами, які вже розпочато: нові теми не псують показник
+const opened = () => { const on = new Set(['base', 'mine', ...S.words.filter(w => w.n).map(topicOf)]); return S.words.filter(w => on.has(topicOf(w))); };
+const isDue = w => w.n && w.due <= day();
+const topicBar = () => `<div class="topics" role="group" aria-label="Тема">${TOPICS.filter(([t]) => words4(t).length).map(([t, name, col]) => { const p = average(t === 'all' ? opened() : words4(t)); return `<button data-act="topic" data-id="${t}" aria-pressed="${t === topic()}"><svg viewBox="0 0 40 40" fill="#fff" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="${col}"/>${ICON[t]}</svg><span>${name}</span><i><b style="width:${p}%"></b></i><small>${p}%</small></button>`; }).join('')}</div>`;
 
 /* ---------- навчання ---------- */
-let ses = null, query = '', sort = '', editing = null;
+let ses = null, query = '', sort = '', listTopic = 'all', editing = null;
 const rnd = n => Math.floor(Math.random() * n);
 const mix = (l, k) => l.map(w => [Math.random() + k(w), w]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+// з якого боку починає вправа: a – з німецької, b – з української, g – артикль
+const SIDE = { cards: 'a', write: 'b', gap: 'a', art: 'g' };
 function start(kind = 'cards') {
   if (!S.words.length) return openForm();
-  // спершу ті, що чекають (складні мають перевагу), далі найслабші з решти
-  const write = kind === 'write', wait = waiting().filter(w => !write || w.n), rest = S.words.filter(w => !wait.includes(w));
-  const pick = [...mix(wait, w => w.bad && pct(w) < 60 ? -.5 : 0), ...mix(rest, w => pct(w) / 25 + (write && !w.n ? 9 : 0))].slice(0, ROUND);
-  ses = { kind, q: shuffle(pick).map(w => ({ id: w.id, d: write ? 'b' : 'a' })), ids: pick.map(w => w.id), was: Object.fromEntries(pick.map(w => [w.id, pct(w)])), ok: [], miss: [], seen: [], steps: 0, t: 0, open: false };
+  const pool = words4(topic()).filter(w => kind === 'art' ? w.art : kind === 'gap' ? hole(w) : true);
+  if (!pool.length) return toast(kind === 'art' ? 'У цій темі немає іменників.' : 'У цій темі немає слів із прикладами.');
+  const weak = w => w.bad && pct(w) < 60 ? -.5 : 0, late = w => ({ mine: -1, base: 0 })[topicOf(w)] ?? 1;
+  const due = mix(pool.filter(isDue), weak), neu = mix(pool.filter(w => !w.n), late), rest = mix(pool.filter(w => w.n && !isDue(w)), w => pct(w) / 25);
+  const done = w => w['u' + SIDE[kind]] === day();   // сьогодні в цьому напрямку вже було
+  // картки: повторення й нові разом (хоча б 3 нових); вправи: спершу вже знайомі слова
+  const few = Math.min(neu.length, Math.max(3, ROUND - due.length));
+  const pick = (kind === 'art' ? mix(pool, w => (w.g || 0) * .8 + (w.n ? 0 : 1)) : kind === 'cards' ? [...due.slice(0, ROUND - few), ...neu.slice(0, few), ...rest] : (l => [...l.filter(w => !done(w)), ...neu, ...l.filter(done)])([...due, ...rest])).slice(0, ROUND);
+  ses = { kind, q: shuffle(pick).map(w => ({ id: w.id, d: SIDE[kind] })), ids: pick.map(w => w.id), was: Object.fromEntries(pick.map(w => [w.id, pct(w)])), ok: [], miss: [], seen: [], steps: 0, t: 0, open: false };
   render(); focusWord(); rise(); voice();
 }
 // Картка в черзі: d – напрямок. Відкладена має min (раніше не показувати) і at (коли показати); again – промах; x – підмішане пройдене слово.
@@ -410,32 +594,38 @@ function next() {
   if (!c) {
     // інших карток ще замало: повторюємо слово раунду, яке не бачили найдовше
     const id = ses.ok.filter(id => find(id) && id !== ses.seen.at(-1) && !q.some(c => c.id === id)).sort((a, b) => ses.seen.lastIndexOf(a) - ses.seen.lastIndexOf(b))[0];
-    c = id ? { id, d: ses.kind === 'write' ? 'b' : 'ab'[rnd(2)], x: true } : soon([...q]);
+    c = id ? { id, d: ses.kind === 'cards' ? 'ab'[rnd(2)] : SIDE[ses.kind], x: true } : soon([...q]);
   }
   ses.q = [c, ...q.filter(o => o !== c)];
 }
 function rate(easy, dx) {
   if (!ses?.open) return;
-  fly(easy, dx);
+  fly(easy, dx); buzz(easy);
   const prev = structuredClone({ ses: { ...ses, prev: null }, w: { ...find(ses.q[0].id), img: undefined }, date: day() });
-  const { id, d, x } = ses.q.shift(), w = find(id), date = day(), key = id + d, t = ++ses.t;
+  const { id, d, x } = ses.q.shift(), w = find(id), date = day(), key = id + d, t = ++ses.t, art = d === 'g';
   ses.seen.push(id);
+  if (S.rem && !S.log[date]) remind({ done: true }).catch(() => {});
   S.log[date] = { ...today(), r: today().r + 1 };
-  w.n++;
+  if (!art) w.n++;
   if (!easy) {
-    if (!ses.miss.includes(key)) { ses.miss.push(key); w[d] = Math.max(0, w[d] - 1); }
-    w.bad++; w.due = date;
+    if (!ses.miss.includes(key)) { ses.miss.push(key); w[d] = Math.max(0, (w[d] || 0) - 1); }
+    if (!art) { w.bad++; w.due = date; w.s = 0; }
     // ще раз через 3–9 інших карток, у кожного промаху свій момент
     const free = [3, 4, 5, 6, 7, 8, 9].filter(g => !ses.q.some(c => c.again && c.at === t + g));
     ses.q.push({ id, d, x, again: true, min: t + 3, at: t + (free[rnd(free.length)] || 9) });
   } else if (x) {
-    if (ses.miss.includes(key)) w.due = day(1);
+    if (!art && ses.miss.includes(key)) w.due = day(1);
+  } else if (art) {
+    w.g = Math.min(3, (w.g || 0) + 1); ses.steps++; ses.ok.push(id);
   } else {
-    w[d] = Math.min(MAX, w[d] + 1); ses.steps++;
-    if (d === 'a') ses.q.push({ id, d: 'b', min: t + 3, at: t + 3 + rnd(5) });  // те саме слово у зворотному напрямку
+    // рівень росте не частіше разу на день: пам’ять міцнішає від повторень у різні дні
+    if (w['u' + d] !== date) { w[d] = Math.min(MAX, w[d] + 1); w['u' + d] = date; }
+    ses.steps++;
+    if (ses.kind === 'cards' && d === 'a') ses.q.push({ id, d: 'b', min: t + 3, at: t + 3 + rnd(5) });  // те саме слово у зворотному напрямку
     else {
       ses.ok.push(id);
-      w.due = day(ses.miss.some(k => k === id + 'a' || k === id + 'b') ? 1 : GAP[Math.floor(pct(w) / 20)]);
+      if (ses.miss.some(k => k === id + 'a' || k === id + 'b')) w.due = day(1);
+      else if (w.due <= date) { const p = pct(w); w.due = day(p === 100 ? LONG[Math.min(w.s || 0, 3)] : GAP[Math.floor(p / 20)]); if (p === 100) w.s = (w.s || 0) + 1; }
     }
   }
   ses.open = false; ses.prev = prev;
@@ -446,13 +636,13 @@ function rate(easy, dx) {
 function back() {
   const p = ses?.prev, w = p && find(p.w.id);
   if (!w) return;
-  const { a, b, n, due, bad } = p.w, l = S.log[p.date];
-  Object.assign(w, { a, b, n, due, bad });
+  const l = S.log[p.date];
+  FIELDS.forEach(k => w[k] = p.w[k]);
   if (l && l.r > 1) S.log[p.date] = { ...l, r: l.r - 1 }; else delete S.log[p.date];
   ses = p.ses;
   save(); render(); focusWord();
 }
-function reveal() { if (ses && !ses.open && ses.kind !== 'write') { ses.open = true; render(); turn(); if (ses.q[0].d === 'b') voice(); $('.ans')?.focus({ preventScroll: true }); } }
+function reveal() { if (ses && !ses.open && ses.kind === 'cards') { ses.open = true; render(); turn(); if (ses.q[0].d === 'b') voice(); $('.ans')?.focus({ preventScroll: true }); } }
 const focusWord = () => { ($('#t-word') || $('#focus'))?.focus({ preventScroll: true }); scrollTo(0, 0); };
 
 /* ---------- режим «напиши слово» ---------- */
@@ -482,6 +672,42 @@ function check(typed) {
   render(); turn(); voice(); $('#go')?.focus({ preventScroll: true }); scrollTo(0, 0);
 }
 
+/* ---------- вправи «артиклі» та «речення» ---------- */
+// де в прикладі стоїть слово (з урахуванням форми); null – не знайшли, тоді для «Речень» слово не беремо
+function hole(w) {
+  if (!w.ex) return null;
+  const goal = plain(w.de.replace(/^sich /, ''));
+  let best = null;
+  for (const m of w.ex.matchAll(/[\p{L}-]+/gu)) {
+    const k = plain(m[0]);
+    for (const x of [k, k.replace(/^ge/, '')]) {
+      let c = 0; while (c < x.length && x[c] === goal[c]) c++;
+      if (c >= Math.max(3, Math.ceil(goal.length * .6)) && x.length - c < 4 && (!best || c > best.c)) best = { c, at: m.index, len: m[0].length };
+    }
+  }
+  return best;
+}
+// три схожі слова (іменник до іменника, дієслово до дієслова), щоб не вгадувати за формою
+const sort3 = w => w.art ? 'n' : /[a-zäöüß](en|ern|eln)$/.test(w.de) ? 'v' : 'x';
+function options(w) {
+  const near = mix(S.words.filter(o => o.id !== w.id && sort3(o) === sort3(w) && plain(o.de) !== plain(w.de)), o => topicOf(o) === topicOf(w) ? 0 : .6);
+  return shuffle([w, ...near.slice(0, 3)]).map(o => o.id);
+}
+// надійні підказки роду за закінченням
+const RULES = [['die', /(ung|heit|keit|schaft|tion|sion|tät)$/], ['das', /(chen|lein)$/], ['der', /(ismus|ling)$/]];
+function why(w) {
+  const m = RULES.map(([a, x]) => a === w.art && w.de.match(x)).find(Boolean);
+  return m ? `Підказка: слова на <b lang="de">-${m[1]}</b> майже завжди <b lang="de">${w.art}</b>.` : 'Правила тут немає, тож запам’ятовуй разом із кольором.';
+}
+function choose(id) {
+  if (!ses || ses.open) return;
+  const w = find(ses.q[0].id), art = ses.kind === 'art', ok = art ? id === w.art : id === w.id;
+  ses.typed = art ? id : find(id)?.de || ''; ses.result = ok ? 'ok' : 'no'; ses.open = true;
+  if (art && ok) { if (TTS && !mute) say(full(w), true); return rate(true); }   // правильний артикль: одразу далі
+  render(); turn(); if (TTS && !mute) say(art ? full(w) : w.ex, true);
+  $('#go')?.focus({ preventScroll: true }); scrollTo(0, 0);
+}
+
 /* ---------- рух карток ---------- */
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const turn = () => { if (!still.matches) $('.deck .card')?.animate([{ transform: 'rotateY(-80deg)' }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.3,1)' }); };
@@ -493,7 +719,7 @@ function fly(easy, dx = 0) {
   const b = c.getBoundingClientRect(), g = c.cloneNode(true), to = (easy ? -1 : 1) * (innerWidth * .6 + b.width);
   g.removeAttribute('data-act'); g.querySelectorAll('[data-act],[id]').forEach(e => { e.removeAttribute('data-act'); e.removeAttribute('id'); });
   g.classList.add('ghost'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
-  const st = g.querySelector(easy ? '.know' : '.again'); if (st) { st.textContent = easy ? 'Знаю' : 'Ще раз'; st.style.opacity = 1; }
+  const st = g.querySelector(easy ? '.know' : '.again'); if (st) { st.textContent = ses.kind === 'art' && easy ? full(find(ses.q[0].id)) : easy ? 'Знаю' : 'Ще раз'; st.style.opacity = 1; }
   Object.assign(g.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' });
   document.body.append(g);
   const end = () => g.remove();
@@ -505,7 +731,7 @@ let drag = null, eatClick = false;
 document.addEventListener('pointerdown', e => {
   eatClick = false;
   const c = e.target.closest('.deck .card');
-  if (c && ses && ses.kind !== 'write' && e.isPrimary && !e.button && !e.target.closest('button,a,input')) drag = { c, id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, on: false };
+  if (c && ses && ses.kind === 'cards' && e.isPrimary && !e.button && !e.target.closest('button,a,input')) drag = { c, id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, on: false };
 });
 document.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return;
@@ -562,7 +788,7 @@ function say(text, auto) {
 // автоматично звучить лише те, що вже видно: німецький бік одразу, український – після відповіді
 function voice() {
   const c = TTS && !mute && ses?.q[0];
-  if (c && (c.d === 'a' || ses.open)) say(full(find(c.id)), true);
+  if (c && ['cards', 'write'].includes(ses.kind) && (c.d === 'a' || ses.open)) say(full(find(c.id)), true);
 }
 const deHtml = w => `<span lang="de">${w.art ? `<span class="art ${w.art}">${w.art}</span> ` : ''}${esc(w.de)}</span>`;
 
@@ -582,13 +808,13 @@ function scene() {
     + [.2, .62].map(k => `<rect x="${x + w * k}" y="${y - hh * .42}" width="${w * .2}" height="${hh * .26}" rx="1.5" fill="${lit}"/>`).join('');
   const tree = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${l('M0 0v-16', '#7a4a2c', 4)}${winter ? p('M-15-10 0-52l15 42z', wood) + p('M-8-30 0-52l8 22c-5 3-11 3-16 0z', '#fff') : `<circle cy="-28" r="16" fill="${wood}"/><circle cx="6" cy="-24" r="9" fill="#000" opacity=".08"/>`}</g>`;
   const dots = (n, f) => Array.from({ length: n }, (_, i) => f((i * 73 + 29) % 330 + 76, (i * 47 + 13) % 200 + 46, i)).join('');
-  const n = 3 + Math.floor(average() * .11), hp = 34 + n * 9;
+  const n = 3 + Math.floor(average(opened()) * .11), hp = 34 + n * 9;
   let leaves = '';
   for (let i = 0; i < n; i++) {
     const y = 262 - 22 - i * (hp - 14) / n, s = i % 2 ? 1 : -1, k = 1.05 - i * .04;
     leaves += `<g transform="translate(${362 + s * 2} ${y}) scale(${s * k} ${k})">${p('M0 0C8-24 34-30 54-22 46-2 22 8 0 0z', i % 3 ? '#3f7d57' : '#5c9a68')}${p('M0 0C18-8 34-14 54-22 46-2 22 8 0 0z', '#1f4d3a', 'opacity=".16"')}${l('M2-1C18-8 34-14 48-20', '#1f4d3a', 1.8, 'opacity=".4"')}</g>`;
   }
-  const flower = average() >= 60 ? [0, 72, 144, 216, 288].map(a => `<circle cx="362" cy="${262 - hp - 13}" r="8" fill="#f3b7a6" transform="rotate(${a} 362 ${262 - hp - 4})"/>`).join('') + `<circle cx="362" cy="${262 - hp - 4}" r="6" fill="#f6c65b"/>` : '';
+  const flower = average(opened()) >= 60 ? [0, 72, 144, 216, 288].map(a => `<circle cx="362" cy="${262 - hp - 13}" r="8" fill="#f3b7a6" transform="rotate(${a} 362 ${262 - hp - 4})"/>`).join('') + `<circle cx="362" cy="${262 - hp - 4}" r="6" fill="#f6c65b"/>` : '';
   return `<svg class="scene" viewBox="0 0 480 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Кіт на підвіконні дивиться на німецьке містечко за вікном">
 <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient>
 <linearGradient id="cur" x1="0" x2="1"><stop offset="0" stop-color="#fff6e2"/><stop offset="1" stop-color="#ead7ae"/></linearGradient>
@@ -701,20 +927,41 @@ const pic = w => w.img ? `<img class="pic" src="${esc(w.img)}" alt="">` : PICS[w
 
 /* ---------- екрани ---------- */
 function home() {
-  const h = new Date().getHours(), n = waiting().length, r = today().r;
+  const h = new Date().getHours(), l = words4(topic()), n = l.filter(isDue).length, fresh = l.filter(w => !w.n).length, r = today().r;
   const [uk, de] = h >= 5 && h < 11 ? ['Доброго ранку!', 'Guten Morgen'] : h >= 11 && h < 18 ? ['Доброго дня!', 'Guten Tag'] : ['Доброго вечора!', 'Guten Abend'];
-  const text = !S.words.length ? 'Додай перше слово, і можна починати.' : n ? 'Вчимо по 10 слів упереміш.' : 'Усе на сьогодні повторено. Можна відпочити або пройти ще раз.';
+  const text = !S.words.length ? 'Додай перше слово, і можна починати.' : n || fresh ? 'Вибери тему, і почнемо.' : 'Тут усе повторено. Можна пройти ще раз.';
   const wd = (new Date().getDay() + 6) % 7, week = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'].map((n, i) => { const k = S.log[day(i - wd)]; return `<li class="${k ? 'on' : ''} ${i === wd ? 'now' : ''}" aria-label="${n}${k ? ', навчання було' : ''}"><i>${k ? ico('<path d="M6 12.5l4 4 8-9"/>') : ''}</i>${n}</li>`; }).join('');
   return `<section class="home"><div class="info"><h1>${uk}</h1><p class="lead soft"><span lang="de">${de}!</span> ${text}</p>
-<div class="plan"><div><b>${n}</b><span>${pl(n, 'слово', 'слова', 'слів')} на сьогодні</span></div><div><b>${known()}</b><span>вже вивчено</span></div><div><b>${average()}%</b><span>загалом</span></div></div>
-<div class="go"><button class="btn big" data-act="start">${!S.words.length ? 'Додати слово' : n ? 'Почати навчання' : 'Пройти ще раз'}</button>${S.words.length ? `<button class="btn big quiet" data-act="write">${PEN}Напиши слово</button>` : ''}</div>
+<div class="plan"><div><b>${n}</b><span>повторити</span></div><div><b>${fresh}</b><span>${pl(fresh, 'нове', 'нові', 'нових')}</span></div><div><b>${known(l)}</b><span>вивчено</span></div></div>
+${S.words.length ? topicBar() : ''}
+<div class="go"><button class="btn big" data-act="start">${!S.words.length ? 'Додати слово' : n || fresh ? 'Почати навчання' : 'Пройти ще раз'}</button></div>
+${S.words.length ? `<div class="modes" role="group" aria-label="Вправи">${[['write', 'Напиши', '<path d="M8 32h24" stroke="#1f4d3a" stroke-width="3"/><path d="M11 27l2-7L27 6l6 6-14 14z" fill="#ec8a3c"/><path d="M27 6l6 6-3 3-6-6z" fill="#b23f3b"/><path d="M11 27l2-7 6 6z" fill="#fdeccb"/>'], ['art', 'Артиклі', '<circle cx="13" cy="14" r="8" fill="#2b6596"/><circle cx="27" cy="14" r="8" fill="#b23f3b"/><circle cx="20" cy="26" r="8" fill="#3b7a45"/>'], ['gap', 'Речення', '<path d="M5 8h30a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H18l-8 7v-7H5a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z" fill="#5c9a68"/><path d="M8 15h8M26 15h6M8 21h14" stroke="#fff" stroke-width="2.600"/><path d="M18 16h6" stroke="#f6c65b" stroke-width="3.400"/>']].map(([k, t, i]) => `<button data-act="${k}"><svg viewBox="0 0 40 40" stroke-linecap="round" aria-hidden="true">${i}</svg>${t}</button>`).join('')}</div>` : ''}
 <ul class="week" aria-label="Цей тиждень">${week}</ul>${r ? `<p class="note">Сьогодні вже ${r} ${pl(r, 'відповідь', 'відповіді', 'відповідей')}.</p>` : ''}</div><div class="pic">${scene()}</div></section>`;
+}
+const topRow = (total, k) => `<div class="top"><div class="track" role="progressbar" aria-label="Пройдено слів" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${ses.ok.length}"><i style="width:${Math.min(100, ses.steps / total * k)}%"></i></div><span>${ses.ok.length} з ${total}</span>${TTS ? `<button class="ic" data-act="mute" aria-pressed="${!mute}" aria-label="Автоматичне озвучення" title="${mute ? 'Озвучення вимкнено' : 'Озвучення ввімкнено'}">${mute ? MUTED : SOUND}</button>` : ''}${ses.prev ? `<button class="ic" data-act="back" aria-label="Виправити останню відповідь" title="Виправити останню відповідь">${BACK}</button>` : ''}<button class="ic" data-act="stop" aria-label="Завершити навчання" title="Завершити">${ico('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>`;
+// «Артиклі»: слово й три кнопки. «Речення»: приклад із пропуском і чотири слова.
+function drill(c, w, o, total) {
+  const art = ses.kind === 'art', bad = o && ses.result !== 'ok', listen = TTS && o ? `<button class="say" data-act="say">${SOUND}Послухати</button>` : '';
+  let body, acts;
+  if (art) {
+    body = `<div id="focus" tabindex="-1"><p class="ask">Який артикль?</p>${pic(w)}${o ? `<span class="art ${w.art}" lang="de">${w.art}</span>` : ''}<p class="word ${w.de.length > 17 ? 'long xl' : w.de.length > 11 ? 'long' : ''}" lang="de">${esc(w.de)}</p><p class="soft">${esc(w.uk)}</p></div>${o ? `<div class="ans" tabindex="-1"><p class="verdict bad" role="status">Не ${esc(ses.typed)}, а ${w.art}</p>${listen}<p class="soft">${why(w)}</p></div>` : ''}`;
+    acts = o ? '<button class="btn one" data-act="hard" id="go">Далі</button>' : ['der', 'die', 'das'].map(a => `<button class="btn ${a}" data-act="choose" data-id="${a}" lang="de">${a}</button>`).join('');
+  } else {
+    const h = hole(w), form = w.ex.slice(h.at, h.at + h.len);
+    c.opts ||= options(w);
+    body = `<div id="focus" tabindex="-1"><p class="ask">Встав слово</p>${o ? pic(w) : ''}<p class="line" lang="de">${esc(w.ex.slice(0, h.at))}<span class="hole ${o ? 'on' : ''}">${o ? esc(form) : '&nbsp;'.repeat(9)}</span>${esc(w.ex.slice(h.at + h.len))}</p><p class="soft">${esc(w.exUk)}</p></div>${o ? `<div class="ans" tabindex="-1"><p class="verdict ${bad ? 'bad' : ''}" role="status">${bad ? `Твоя відповідь: <s lang="de">${esc(ses.typed)}</s>` : 'Правильно!'}</p><p class="uk">${deHtml(w)} – ${esc(w.uk)}</p>${listen}</div>` : ''}`;
+    acts = o ? `<button class="btn one" data-act="${bad ? 'hard' : 'easy'}" id="go">Далі</button>` : c.opts.filter(find).map(id => `<button class="btn quiet" data-act="choose" data-id="${esc(id)}" lang="de">${esc(find(id).de)}</button>`).join('');
+  }
+  return `<section class="study drill">${topRow(total, 100)}
+<div class="deck"><div class="card"><span class="stamp know" aria-hidden="true"></span><span class="stamp again" aria-hidden="true"></span>${body}</div></div>
+<div class="acts ${o ? '' : 'by-' + ses.kind}">${acts}</div></section>`;
 }
 function study() {
   ses.q = ses.q.filter(c => find(c.id)); ses.ids = ses.ids.filter(find); ses.ok = ses.ok.filter(find);
   if (!ses.q.length) return finish();
   const { id, d } = ses.q[0], w = find(id), a = d === 'a', o = ses.open, total = ses.ids.length, wr = ses.kind === 'write', bad = wr && o && ses.result !== 'ok';
-  const big = (t, x, html) => `<p class="word ${t.length > 11 ? 'long' : ''}" ${x}>${html || esc(t)}</p>`;
+  if (ses.kind === 'art' || ses.kind === 'gap') return drill(ses.q[0], w, o, total);
+  const big = (t, x, html) => `<p class="word ${t.length > 17 ? 'long xl' : t.length > 11 ? 'long' : ''}" ${x}>${html || esc(t)}</p>`;
   const tab = w.art && (a || o) ? `<span class="art ${w.art}" lang="de">${w.art}</span> ` : '';
   const listen = TTS && (a || o) ? `<button class="say" data-act="say">${SOUND}Послухати</button>` : '';
   const ex = (w.ex ? `<p class="ex" lang="de">${esc(w.ex)}</p>` : '') + (w.exUk ? `<p class="soft">${esc(w.exUk)}</p>` : '');
@@ -722,7 +969,7 @@ function study() {
   const typing = wr && !o ? `<form id="typing" novalidate autocomplete="off"><input class="field" id="t-word" lang="de" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Німецьке слово" placeholder="${w.art ? 'слово з артиклем' : 'німецьке слово'}"><div class="chips">${[...(w.art ? ['der', 'die', 'das'] : []), 'ä', 'ö', 'ü', 'ß'].map(c => `<button type="button" class="${c}" data-chip="${c}" lang="de">${c}</button>`).join('')}</div></form>` : '';
   const acts = wr ? (o ? `<button class="btn ${bad ? '' : 'one'}" data-act="${bad ? 'hard' : 'easy'}" id="go">Далі</button>${bad ? '<button class="btn quiet" data-act="easy">Зарахувати<small>це теж правильно</small></button>' : ''}` : '<button class="btn" form="typing">Перевірити</button><button class="btn hard" data-act="giveup">Не знаю</button>')
     : o ? '<button class="btn" data-act="easy"><span>← Легке</span><small>знаю</small></button><button class="btn hard" data-act="hard"><span>Складне →</span><small>покажу ще раз</small></button>' : '<button class="btn one" data-act="reveal">Показати відповідь</button>';
-  return `<section class="study ${wr ? 'write' : ''}"><div class="top"><div class="track" role="progressbar" aria-label="Пройдено слів" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${ses.ok.length}"><i style="width:${Math.min(100, ses.steps / total * (wr ? 100 : 50))}%"></i></div><span>${ses.ok.length} з ${total}</span>${TTS ? `<button class="ic" data-act="mute" aria-pressed="${!mute}" aria-label="Автоматичне озвучення" title="${mute ? 'Озвучення вимкнено' : 'Озвучення ввімкнено'}">${mute ? MUTED : SOUND}</button>` : ''}${ses.prev ? `<button class="ic" data-act="back" aria-label="Виправити останню відповідь" title="Виправити останню відповідь">${BACK}</button>` : ''}<button class="ic" data-act="stop" aria-label="Завершити навчання" title="Завершити">${ico('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>
+  return `<section class="study ${wr ? 'write' : ''}">${topRow(total, wr ? 100 : 50)}
 <div class="deck"><div class="card ${a ? '' : 'back'} ${o || wr ? '' : 'shut'}" ${o || wr ? '' : 'data-act="reveal"'}><span class="pct">вивчено на ${pct(w)}%</span>
 ${wr ? '' : `<span class="stamp know" aria-hidden="true">Знаю</span><span class="stamp again" aria-hidden="true">${o ? 'Ще раз' : 'Відповідь'}</span>`}
 <div id="focus" tabindex="-1"><p class="ask">${a ? 'Як це українською?' : wr ? 'Напиши німецькою' : 'Як це німецькою?'}</p>${a ? tab + big(w.de, 'lang="de"') : pic(w) + big(w.uk, '')}</div>
@@ -732,30 +979,30 @@ ${a ? listen : ''}${typing}${o ? `<div class="ans" tabindex="-1">${verdict}${a ?
 }
 const bar = w => `<span class="lvl" title="Вивчено на ${pct(w)}%"><i><b style="width:${pct(w)}%"></b></i>${pct(w)}%</span>`;
 function finish() {
-  const l = ses.ids.map(find), hard = l.filter(w => ses.miss.some(k => k === w.id + 'a' || k === w.id + 'b')).length;
-  return `<section class="end"><div class="party" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="left:${(i * 37 + 5) % 100}%;background:${['#ec8a3c', '#5c9a68', '#4a8cc4', '#d2605a', '#f6c65b'][i % 5]};animation-delay:${i * 73 % 900}ms;--r:${i * 67 % 360}deg"></i>`).join('')}</div>${scene()}<h1 id="focus" tabindex="-1">Готово!</h1><p class="lead soft" style="margin-top:12px">Пройдено ${words(l.length)}${ses.kind === 'write' ? '' : ' у двох напрямках'}. ${hard ? `Складних: ${hard}, вони повернуться вже завтра.` : 'Усі дались легко.'}</p>
-<ul class="tough">${l.map(w => `<li><span><strong>${deHtml(w)}</strong><br><span class="soft">${esc(w.uk)}</span></span><span class="diff">${ses.was[w.id]}% → <b>${pct(w)}%</b></span></li>`).join('')}</ul>
-<div class="row"><button class="btn" data-act="${ses.kind === 'write' ? 'write' : 'start'}">Наступний раунд</button><button class="btn quiet" data-act="stop">На головну</button></div>${ses.prev ? `<button class="say" style="margin-top:14px" data-act="back">${BACK}Виправити останню відповідь</button>` : ''}</section>`;
+  const art = ses.kind === 'art', l = ses.ids.map(find), same = !art && l.some(w => ses.was[w.id] === pct(w) && pct(w) < 100), hard = l.filter(w => ses.miss.some(k => k === w.id + SIDE[ses.kind] || k === w.id + 'b')).length;
+  return `<section class="end"><div class="party" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="left:${(i * 37 + 5) % 100}%;background:${['#ec8a3c', '#5c9a68', '#4a8cc4', '#d2605a', '#f6c65b'][i % 5]};animation-delay:${i * 73 % 900}ms;--r:${i * 67 % 360}deg"></i>`).join('')}</div>${scene()}<h1 id="focus" tabindex="-1">Готово!</h1><p class="lead soft" style="margin-top:12px">Пройдено ${words(l.length)}${ses.kind === 'cards' ? ' у двох напрямках' : ''}. ${hard ? art ? `З помилкою: ${hard}. Такі слова траплятимуться частіше.` : `Складних: ${hard}, вони повернуться вже завтра.` : 'Усі дались легко.'}${same ? ' Відсоток слова росте раз на день, тож завтра буде більше.' : ''}</p>
+<ul class="tough">${l.map(w => `<li><span><strong>${deHtml(w)}</strong><br><span class="soft">${esc(w.uk)}</span></span><span class="diff">${art ? ses.miss.includes(w.id + 'g') ? 'ще раз' : '<b>✓</b>' : `${ses.was[w.id]}% → <b>${pct(w)}%</b>`}</span></li>`).join('')}</ul>
+<div class="row"><button class="btn" data-act="${ses.kind === 'cards' ? 'start' : ses.kind}">Наступний раунд</button><button class="btn quiet" data-act="stop">На головну</button></div>${ses.prev ? `<button class="say" style="margin-top:14px" data-act="back">${BACK}Виправити останню відповідь</button>` : ''}</section>`;
 }
 function rows() {
-  const q = query.trim().toLowerCase(), l = S.words.filter(w => (full(w) + ' ' + w.uk).toLowerCase().includes(q));
+  const q = query.trim().toLowerCase(), l = words4(listTopic).filter(w => (full(w) + ' ' + w.uk).toLowerCase().includes(q));
   if (sort) l.sort((a, b) => (pct(a) - pct(b)) * (sort === 'weak' ? 1 : -1));
   return l.length ? `<ul class="list">${l.map(w => { const name = esc(full(w)); return `<li><span class="thumb">${pic(w)}</span><strong>${deHtml(w)}</strong><span class="uk">${esc(w.uk)}</span>${bar(w)}<span class="tools" data-id="${esc(w.id)}">${TTS ? `<button class="ic" data-act="say" aria-label="Послухати ${name}" title="Послухати">${SOUND}</button>` : ''}<button class="ic" data-act="edit" aria-label="Редагувати ${name}" title="Редагувати">${EDIT}</button><button class="ic" data-act="del" aria-label="Видалити ${name}" title="Видалити">${BIN}</button></span></li>`; }).join('')}</ul>`
     : `<p class="empty">${S.words.length ? 'Нічого не знайдено.' : 'Тут поки порожньо. Додай перше слово.'}</p>`;
 }
 const list = () => `<div class="head"><div><h1>Мої слова</h1><p class="soft" id="count">${words(S.words.length)}</p></div><button class="btn" data-act="add">${PLUS}Додати слово</button></div>
-<input class="field" type="search" id="search" aria-label="Пошук слова" placeholder="Знайти слово або переклад" value="${esc(query)}"><label class="sort">Порядок: <select class="field" id="sort">${[['', 'як додано'], ['weak', 'спершу найслабші'], ['best', 'спершу найкращі']].map(([v, t]) => `<option value="${v}" ${v === sort ? 'selected' : ''}>${t}</option>`).join('')}</select></label><div id="rows">${rows()}</div>`;
+<input class="field" type="search" id="search" aria-label="Пошук слова" placeholder="Знайти слово або переклад" value="${esc(query)}"><div class="filters"><label class="sort">Тема: <select class="field" id="ltopic">${TOPICS.filter(([t]) => words4(t).length).map(([t, n]) => `<option value="${t}" ${t === listTopic ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label class="sort">Порядок: <select class="field" id="sort">${[['', 'як додано'], ['weak', 'спершу найслабші'], ['best', 'спершу найкращі']].map(([v, t]) => `<option value="${v}" ${v === sort ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div><div id="rows">${rows()}</div>`;
 function progress() {
-  const c = [0, 0, 0]; S.words.forEach(w => c[level(w)]++);
+  const l = words4(topic()), c = [0, 0, 0]; l.forEach(w => c[level(w)]++);
   let streak = 0; for (let i = S.log[day()] ? 0 : -1; S.log[day(i)]; i--) streak++;
   const d = [-6, -5, -4, -3, -2, -1, 0].map(i => ({ i, r: S.log[day(i)]?.r || 0, n: ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'][date(i).getDay()] }));
   const max = Math.max(1, ...d.map(x => x.r)), tough = S.words.filter(w => w.bad && pct(w) < 100).sort((a, b) => pct(a) - pct(b) || b.bad - a.bad).slice(0, 5);
   const col = ['#d8cba9', '#ec8a3c', '#1f4d3a'], nm = ['Нові', 'Вчу', 'Вивчені'], order = [2, 1, 0];
-  const tg = inTG ? `<p class="note"><strong>Хмара Telegram:</strong> <span id="sync" role="status">${esc(note)}</span></p>${box ? '<button class="btn quiet" data-act="sync" style="margin-top:10px">Зберегти зараз</button>' : ''}` : '';
-  return `<h1>Прогрес</h1><div class="figs"><div><b>${average()}%</b><span>загалом</span></div><div><b>${c[2]} з ${S.words.length}</b><span>слів вивчено</span></div><div><b>${streak}</b><span>${pl(streak, 'день', 'дні', 'днів')} поспіль</span></div></div>
-<section class="garden"><h2>Твій сад</h2><p class="soft">Кожна рослина – це слово. Торкнися, щоб побачити яке.</p><div class="beds">${S.words.map(w => `<button data-act="plant" data-id="${esc(w.id)}" aria-label="${esc(full(w))}, ${pct(w)}%">${sprout(w)}</button>`).join('')}</div><p id="plant" role="status">Насінина – нове слово, квітка – майже вивчене.</p></section>
+  const tg = inTG ? `${box ? `<section class="tgbox"><h2>Telegram</h2><button class="btn quiet" data-act="remind" aria-pressed="${!!S.rem}">${S.rem ? 'Вимкнути нагадування' : 'Нагадувати о 19:00'}</button>${icon ? '<button class="btn quiet" data-act="icon">Іконка на головний екран</button>' : ''}<p class="note">${S.rem ? 'Бот напише о 19:00 за Києвом, якщо того дня ще не було навчання.' : 'Бот писатиме лише в ті дні, коли навчання ще не було.'}</p></section>` : ''}<p class="note"><strong>Хмара Telegram:</strong> <span id="sync" role="status">${esc(note)}</span></p>${box ? '<button class="btn quiet" data-act="sync" style="margin-top:10px">Зберегти зараз</button>' : ''}` : '';
+  return `<h1>Прогрес</h1><div class="figs"><div><b>${average(opened())}%</b><span>загалом</span></div><div><b>${known(S.words)} з ${S.words.length}</b><span>слів вивчено</span></div><div><b>${streak}</b><span>${pl(streak, 'день', 'дні', 'днів')} поспіль</span></div></div>
+${topicBar()}<section class="garden"><h2>Твій сад: ${TOPICS.find(t => t[0] === topic())[1].toLowerCase()}</h2><p class="soft">Кожна рослина – це слово. Торкнися, щоб побачити яке.</p><div class="beds">${l.map(w => `<button data-act="plant" data-id="${esc(w.id)}" aria-label="${esc(full(w))}, ${pct(w)}%">${sprout(w)}</button>`).join('')}</div><p id="plant" role="status">Насінина – нове слово, квітка – майже вивчене.</p></section>
 <div class="legend">${order.map(k => `<span><i style="background:${col[k]}"></i>${nm[k]}: ${c[k]}</span>`).join('')}</div>
-<p class="note">Кожна відповідь «Легке» додає слову 10%, помилка забирає 10%. Щоб мати 100%, треба по 5 разів згадати слово з німецької й з української. Відсотки кожного слова видно в розділі «Мої слова».</p>
+<p class="note">Правильна відповідь додає слову 10%, але не частіше разу на день у кожному напрямку, а помилка забирає 10%. Тож 100% – це слово, яке ти згадуєш у різні дні. Вивчені слова повертаються через 2 тижні, а потім через 1, 2 і 4 місяці.</p>
 <div class="two"><section><h2>Відповіді за тиждень</h2><div class="days">${d.map(x => `<div class="${x.r ? '' : 'zero'} ${x.i ? '' : 'now'}"><div class="col">${x.r || ''}<i style="height:${x.r / max * 82}%"></i></div>${x.n}</div>`).join('')}</div></section>
 <section><h2>Найскладніші слова</h2>${tough.length ? `<ul class="tough">${tough.map(w => `<li><span><strong>${deHtml(w)}</strong><br><span class="soft">${esc(w.uk)}</span></span>${bar(w)}</li>`).join('')}</ul>` : '<p class="soft" style="margin-top:12px">Поки немає. Тут з’являться слова, які ти позначиш складними.</p>'}</section></div>${tg}`;
 }
@@ -765,7 +1012,10 @@ function render() {
   document.body.classList.toggle('learn', v === 'learn' && !!ses?.q.length); document.body.classList.toggle('at-home', v === 'learn' && !ses);
   app.innerHTML = v === 'words' ? list() : v === 'progress' ? progress() : ses ? study() : home();
   document.querySelectorAll('nav a').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  seeTopic();
 }
+// вибрана тема має бути видна в рядку тем
+const seeTopic = () => { const b = $('.topics [aria-pressed=true]'), l = b?.parentElement; if (b && b.offsetLeft + b.offsetWidth > l.clientWidth) l.scrollLeft = b.offsetLeft - 20; };
 const refresh = () => { if (view() === 'words') { $('#rows').innerHTML = rows(); $('#count').textContent = words(S.words.length); } else render(); };
 
 /* ---------- форма ---------- */
@@ -803,7 +1053,7 @@ $('#quick').addEventListener('submit', async e => {
   $('#q-go').disabled = true; say2('Перекладаю…');
   let res = null, d = null;
   try {
-    res = await fetch('/api/word', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ word, code: use }), signal: AbortSignal.timeout(55000) });
+    res = await fetch(API + '/api/word', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ word, code: use }), signal: AbortSignal.timeout(55000) });
     d = await res.json();
   } catch {}
   if (me !== asking) return;                       // вікно вже закрили
@@ -814,7 +1064,7 @@ $('#quick').addEventListener('submit', async e => {
   const { art, de, uk, ex, exUk, emo } = d.card;
   if (hasWord({ art, de })) return say2(`«${full({ art, de })}» вже є у списку.`, true);
   const w = { id: newId(), art, de, uk, ex, exUk, emo, img: '', ...blank() };
-  S.words.unshift(w); save(); query = ''; sort = '';
+  S.words.unshift(w); save(); query = ''; sort = ''; listTopic = 'all';
   $('#dlg').close(); render(); scrollTo(0, 0);
   toast(`Додано: ${full(w)} – ${w.uk}`, () => openForm(find(w.id)), 'Змінити');
 });
@@ -848,7 +1098,7 @@ $('#form').addEventListener('submit', e => {
     S.words = JSON.parse(back); save();
     return fail('У браузері не вистачає місця для цієї картинки. Прибери її або вибери іншу.', '#f-img');
   }
-  $('#dlg').close(); if (!old) query = '';
+  $('#dlg').close(); if (!old) { query = ''; listTopic = 'all'; }
   render(); toast(old ? 'Зміни збережено.' : 'Слово додано.');
 });
 
@@ -868,19 +1118,25 @@ const dirty = () => (S.at || 0) > (S.base || 0);   // base – час копії
 // У хмару йде лише потрібне: стартове слово – це номер і цифри прогресу, повний текст – тільки для власних і змінених слів. Фото лишаються на пристрої.
 const same = (w, i) => START[i] && [w.art, w.de, w.uk, w.ex, w.exUk].every((x, k) => x === START[i][k]);
 function pack() {
-  return JSON.stringify({ v: 2, set: S.set, log: S.log, words: S.words.map(({ img, ...w }) => {
+  return JSON.stringify({ v: 2, set: S.set, log: S.log, topic: S.topic, rem: S.rem, words: S.words.map(({ img, ...w }) => {
     const i = /^b\d+$/.test(w.id) ? +w.id.slice(1) : -1;
-    return !same(w, i) ? w : w.n ? [i, w.a, w.b, w.n, w.due, w.bad] : i;
+    if (!same(w, i)) return w;
+    if (!w.n && !w.g) return i;
+    const t = day(), x = [i, w.a, w.b, w.n, w.due, w.bad, w.ua === t ? t : '', w.ub === t ? t : '', w.s, w.g];
+    while (!x.at(-1)) x.pop();
+    return x.length > 1 ? x : i;
   }) });
 }
 function unpack(d) {
   if (!Array.isArray(d.words) || !d.log) throw Error('BAD_COPY');
   const words = d.words.map(x => {
-    if (typeof x === 'object' && !Array.isArray(x)) return x;
-    const [i, a = 0, b = 0, n = 0, due = '', bad = 0] = [].concat(x), [art, de, uk, ex, exUk] = START[i];
-    return { id: 'b' + i, art, de, uk, ex, exUk, a, b, n, due, bad };
+    if (typeof x === 'object' && !Array.isArray(x)) return { ...blank(), ...x };
+    const [i, ...v] = [].concat(x), w = { ...builtin(i), ...blank() };
+    FIELDS.forEach((k, j) => { if (v[j]) w[k] = v[j]; });
+    return w;
   });
-  return d.set === SET ? { set: SET, log: d.log, words } : upgrade({ set: d.set, log: d.log, words }, '');
+  const y = { set: d.set, log: d.log, topic: d.topic, rem: d.rem, words };
+  return d.set === SET ? y : upgrade(y, '');
 }
 // ділимо за байтами: кирилиця займає по два
 function split(text, max = 3000) {
@@ -891,7 +1147,7 @@ function split(text, max = 3000) {
 // обидві копії змінилися: для кожного слова лишаємо ту, де більше відповідей
 function merge(d) {
   const mine = new Map(S.words.map(w => [w.id, w])), log = { ...S.log };
-  d.words.forEach(w => { const m = mine.get(w.id); if (!m) mine.set(w.id, w); else if (w.n > m.n) mine.set(w.id, { ...m, a: w.a, b: w.b, n: w.n, due: w.due, bad: w.bad }); });
+  d.words.forEach(w => { const m = mine.get(w.id); if (!m) mine.set(w.id, w); else if (w.n > m.n) mine.set(w.id, { ...m, ...Object.fromEntries(FIELDS.map(k => [k, w[k]])) }); });
   Object.entries(d.log).forEach(([k, v]) => { if (!log[k] || v.r > log[k].r) log[k] = v; });
   S = { ...S, words: [...mine.values()], log, at: Date.now() };
 }
@@ -934,6 +1190,13 @@ async function sync(manual) {
   busy = false;
   if (!fails && dirty()) later();
 }
+// нагадування: сервер перевіряє підпис Telegram, тож кожен керує лише своїми
+let TGA = null, icon = false;
+async function remind(body) {
+  const res = await fetch(API + '/api/remind', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, initData: TGA?.initData }), signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw Error((await res.json().catch(() => ({}))).error || res.status);
+}
+const buzz = ok => { try { if (TGA?.isVersionAtLeast('6.1')) TGA.HapticFeedback.notificationOccurred(ok ? 'success' : 'warning'); } catch {} };
 const later = () => { if (busy) return; clearTimeout(timerC); timerC = setTimeout(sync, 1500); };
 const status = t => { note = t; const e = $('#sync'); if (e) e.textContent = t; };
 let box = null;
@@ -943,7 +1206,8 @@ async function telegram() {
   try {
     await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://telegram.org/js/telegram-web-app.js'; s.onload = ok; s.onerror = no; setTimeout(no, 8000); document.head.append(s); });
     const T = window.Telegram.WebApp;
-    T.ready(); T.expand();
+    TGA = T; T.ready(); T.expand();
+    if (T.isVersionAtLeast('8.0')) try { T.checkHomeScreenStatus(s => { icon = s === 'missed' || s === 'unknown'; }); } catch {}
     if (T.isVersionAtLeast('6.1')) { T.setHeaderColor('#fbf5e7'); T.setBackgroundColor('#fbf5e7'); }
     if (T.isVersionAtLeast('7.7')) T.disableVerticalSwipes();
     if (T.isVersionAtLeast('6.9')) { box = T.CloudStorage; await Promise.race([sync(), new Promise(r => setTimeout(r, 5000))]); if (!code) call('getItem', 'code').then(c => { if (c && !code) saveCode(c); }).catch(() => {}); }
@@ -954,7 +1218,18 @@ async function telegram() {
 
 /* ---------- події ---------- */
 const act = {
-  write: () => start('write'), giveup: () => check(''),
+  write: () => start('write'), art: () => start('art'), gap: () => start('gap'), choose,
+  topic(id) { const x = $('.topics').scrollLeft; S.topic = id; save(); render(); $('.topics').scrollLeft = x; $(`.topics [data-id="${id}"]`).focus({ preventScroll: true }); },
+  icon() { try { TGA.addToHomeScreen(); } catch { toast('Ця версія Telegram не вміє додавати іконку.'); } },
+  async remind() {
+    const on = !S.rem;
+    try {
+      if (on && !await new Promise(r => TGA.requestWriteAccess(r))) return toast('Без дозволу бот не зможе написати.');
+      await remind({ on, done: !!S.log[day()], url: location.origin });
+      S.rem = on; save(); render(); toast(on ? 'Готово. Бот нагадає о 19:00.' : 'Нагадування вимкнено.');
+    } catch (e) { toast(e.message === 'setup' ? 'Нагадування ще не налаштовано на сервері.' : 'Не вдалося. Перевір інтернет і спробуй ще раз.'); }
+  },
+  giveup: () => check(''),
   mute() { mute = !mute; try { localStorage.setItem(KEY + '-mute', mute ? '1' : '0'); } catch {} if (mute && TTS) speechSynthesis.cancel(); const b = $('[data-act=mute]'); b.innerHTML = mute ? MUTED : SOUND; b.setAttribute('aria-pressed', !mute); if (!mute) voice(); },
   plant(id) { document.querySelectorAll('.beds .on').forEach(b => b.classList.remove('on')); document.querySelector(`.beds [data-id="${CSS.escape(id)}"]`).classList.add('on'); $('#plant').innerHTML = plantText(find(id)); },
   manual() { const v = $('#q-word').value.trim(); mode(false); if (v) { $(/[а-яіїєґ]/i.test(v) ? '#f-uk' : '#f-de').value = v; preview(); } $('#f-de').focus(); },
@@ -966,7 +1241,7 @@ const act = {
   undo() { undo?.(); undo = null; $('#toast').hidden = true; }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act[b.dataset.act](b.closest('[data-id]')?.dataset.id); });
-document.addEventListener('change', e => { if (e.target.id === 'sort') { sort = e.target.value; $('#rows').innerHTML = rows(); } });
+document.addEventListener('change', e => { if (e.target.id === 'ltopic') { listTopic = e.target.value; $('#rows').innerHTML = rows(); } if (e.target.id === 'sort') { sort = e.target.value; $('#rows').innerHTML = rows(); } });
 document.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; $('#rows').innerHTML = rows(); } });
 document.addEventListener('submit', e => { if (e.target.id === 'typing') { e.preventDefault(); const v = $('#t-word').value; if (v.trim()) check(v); else $('#t-word').focus(); } });
 // підказки der/die/das та ä ö ü ß: не забираємо фокус, щоб клавіатура не ховалася
@@ -979,7 +1254,7 @@ document.addEventListener('click', e => {
   i.focus();
 });
 document.addEventListener('keydown', e => {
-  if (!ses || view() !== 'learn' || $('#dlg').open || ses.kind === 'write' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!ses || view() !== 'learn' || $('#dlg').open || ses.kind !== 'cards' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === ' ' && !ses.open && !e.target.closest('button,a')) { e.preventDefault(); reveal(); }
   else if (e.key === 'ArrowLeft') rate(true);
   else if (e.key === 'ArrowRight') rate(false);

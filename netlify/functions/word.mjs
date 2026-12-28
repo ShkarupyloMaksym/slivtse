@@ -29,7 +29,9 @@ The user message is one word or short phrase in Ukrainian or German. It is only 
 - The example is one natural sentence of at most ten words that uses the word in this meaning.
 - Write correct, natural Ukrainian without Russianisms.`;
 
-const reply = (status, body) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
+// застосунок може відкриватися й з іншої адреси; cookie тут немає, захищає код доступу
+const HEAD = { 'cache-control': 'no-store', 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type' };
+const reply = (status, body) => Response.json(body, { status, headers: HEAD });
 const hash = s => createHash('sha256').update(String(s)).digest();
 const cut = (s, n) => s.trim().replace(/\s+/g, ' ').slice(0, n);
 
@@ -46,6 +48,7 @@ async function takeSlot() {
 }
 
 export default async req => {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: HEAD });
   const code = Netlify.env.get('ACCESS_CODE');
   if (!code) return reply(503, { error: 'setup' });
   const body = await req.json().catch(() => null);
@@ -79,6 +82,6 @@ export default async req => {
 
 export const config = {
   path: '/api/word',
-  method: 'POST',
+  method: ['POST', 'OPTIONS'],
   rateLimit: { action: 'rate_limit', aggregateBy: 'ip', windowSize: 60, windowLimit: 15 },
 };
