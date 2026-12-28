@@ -1,6 +1,6 @@
 // Слово українською або німецькою -> готова картка від Claude.
 // Ключ Claude підставляє Netlify AI Gateway, код доступу лежить у змінній ACCESS_CODE.
-import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { getStore } from '@netlify/blobs';
@@ -33,6 +33,18 @@ const reply = (status, body) => Response.json(body, { status, headers: { 'cache-
 const hash = s => createHash('sha256').update(String(s)).digest();
 const cut = (s, n) => s.trim().replace(/\s+/g, ' ').slice(0, n);
 
+// Місця на місяць пронумеровані, і кожне можна зайняти лише раз (onlyIfNew), тож ліміт діє й для одночасних запитів.
+// Повертає, скільки місць лишилося, або -1.
+async function takeSlot() {
+  const uses = getStore('word-uses'), month = new Date().toISOString().slice(0, 7);
+  const { blobs } = await uses.list({ prefix: month + '-' });
+  for (let i = Math.min(blobs.length, MONTH_LIMIT - 1); i < MONTH_LIMIT; i++) {
+    const { modified } = await uses.set(`${month}-${i}`, 'used', { onlyIfNew: true });
+    if (modified) return MONTH_LIMIT - 1 - i;
+  }
+  return -1;
+}
+
 export default async req => {
   const code = Netlify.env.get('ACCESS_CODE');
   if (!code) return reply(503, { error: 'setup' });
@@ -41,11 +53,8 @@ export default async req => {
   const word = typeof body.word === 'string' ? cut(body.word, 81) : '';
   if (!word || word.length > 80) return reply(400, { error: 'word' });
 
-  // окремий запис на кожен переклад: кількість записів за місяць і є лічильником
-  const uses = getStore('word-uses'), month = new Date().toISOString().slice(0, 7) + '/';
-  const used = (await uses.list({ prefix: month })).blobs.length;
-  if (used >= MONTH_LIMIT) return reply(429, { error: 'limit' });
-  await uses.set(month + randomUUID(), '');
+  const left = await takeSlot();
+  if (left < 0) return reply(429, { error: 'limit' });
 
   try {
     const res = await new Anthropic().messages.parse({
@@ -60,7 +69,7 @@ export default async req => {
     if (!c) return reply(502, { error: 'claude' });
     if (!c.found || !c.de.trim() || !c.uk.trim()) return reply(422, { error: 'unknown' });
     const card = { art: c.art, de: cut(c.de, 80).replace(/^(der|die|das) (?=\S+$)/i, ''), uk: cut(c.uk, 120), ex: cut(c.ex, 200), exUk: cut(c.exUk, 200), emo: cut(c.emoji, 16) };
-    return reply(200, { card, left: MONTH_LIMIT - used - 1 });
+    return reply(200, { card, left });
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) return reply(503, { error: 'busy' });
     console.error(e instanceof Anthropic.APIError ? `Claude ${e.status} ${e.message}` : e);
