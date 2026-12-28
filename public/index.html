@@ -139,6 +139,7 @@ fieldset{border:0;padding:0;margin:0}
 .seg span{display:grid;place-items:center;min-height:46px;border-radius:14px;background:var(--paper);border:2px solid var(--line);color:var(--c,var(--soft))}
 .seg input:checked+span{background:var(--c,var(--soft));border-color:var(--c,var(--soft));color:#fff}
 .seg input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
+#quick .btn{width:100%;margin-top:16px;min-height:56px}#quick .btn:disabled{opacity:.65;cursor:default}#q-msg{min-height:26px;margin:10px 0 4px;font-weight:700;color:var(--soft)}#q-msg.bad{color:var(--die)}
 #err{color:var(--die);font-weight:700;min-height:26px;margin-top:10px}
 dialog .row{justify-content:flex-end;margin-top:6px}
 
@@ -204,8 +205,15 @@ dialog{padding:22px 18px}
 <main id="app"></main>
 
 <dialog id="dlg" aria-labelledby="dt">
-<form id="form" novalidate autocomplete="off">
 <h2 id="dt">Нове слово</h2>
+<form id="quick" novalidate autocomplete="off">
+<label for="q-word">Слово українською або німецькою</label><input class="field" id="q-word" maxlength="80" autocapitalize="off" spellcheck="false" placeholder="наприклад, яблуко або Apfel">
+<div id="q-key" hidden><label for="q-code">Код доступу</label><input class="field" id="q-code" maxlength="60" autocapitalize="off" autocorrect="off" spellcheck="false"><p class="note" style="margin-top:6px">Вводиться один раз. Він захищає твій ліміт перекладів.</p></div>
+<button class="btn" id="q-go">Перекласти й додати</button>
+<p id="q-msg" role="status"></p>
+<button type="button" class="say" data-act="manual" id="q-man">Заповнити вручну</button> <button type="button" class="say" data-act="close">Скасувати</button>
+</form>
+<form id="form" novalidate autocomplete="off">
 <fieldset><legend>Артикль</legend><div class="seg">
 <label class="der"><input type="radio" name="art" value="der" id="a-der"><span>der</span></label>
 <label class="die"><input type="radio" name="art" value="die" id="a-die"><span>die</span></label>
@@ -501,7 +509,7 @@ const PICS = (() => {
     'neugierig': p('M58 88V26l26 18h32l26-18v62z', O) + p('M65 40l12 9-12 8zM135 40l-12 9 12 8z', '#f3b7a6') + c(82, 66, 11, W) + c(118, 66, 11, W) + c(85, 64, 6, K) + c(121, 64, 6, K) + p('M95 78h10l-5 6z', K) + r(0, 88, 200, 42, 0, G) + r(66, 82, 22, 16, 8, O) + r(112, 82, 22, 16, 8, O) + l('M0 108h200M50 108v22M150 108v22M100 90v18', L, 3)
   };
 })();
-const pic = w => w.img ? `<img class="pic" src="${esc(w.img)}" alt="">` : PICS[w.de] ? `<svg class="pic" viewBox="0 0 200 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${PICS[w.de]}</svg>` : '';
+const pic = w => w.img ? `<img class="pic" src="${esc(w.img)}" alt="">` : PICS[w.de] ? `<svg class="pic" viewBox="0 0 200 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${PICS[w.de]}</svg>` : w.emo ? `<svg class="pic" viewBox="0 0 200 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><text x="100" y="94" font-size="82" text-anchor="middle">${esc(w.emo)}</text></svg>` : '';
 
 /* ---------- екрани ---------- */
 function home() {
@@ -568,7 +576,7 @@ const refresh = () => { if (view() === 'words') { $('#rows').innerHTML = rows();
 
 /* ---------- форма ---------- */
 let img = '';
-const preview = () => { $('#prev').innerHTML = pic({ img, de: $('#f-de').value.trim().replace(/^(der|die|das) /i, '') }); $('#noimg').hidden = !img; };
+const preview = () => { $('#prev').innerHTML = pic({ img, emo: editing && find(editing)?.emo, de: $('#f-de').value.trim().replace(/^(der|die|das) /i, '') }); $('#noimg').hidden = !img; };
 // зменшуємо фото до 480 px, щоб у браузері вистачило місця
 function pick(file) {
   const url = URL.createObjectURL(file), i = new Image();
@@ -583,13 +591,50 @@ function pick(file) {
 }
 $('#f-img').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) pick(f); });
 $('#f-de').addEventListener('input', preview);
+// швидке додавання: слово йде до Claude через /api/word і повертається готовою карткою
+let code = ''; try { code = localStorage.getItem(KEY + '-code') || ''; } catch {}
+const hasWord = d => S.words.some(w => full(w).toLowerCase() === full(d).toLowerCase());
+const saveCode = c => { code = c; try { localStorage.setItem(KEY + '-code', c); } catch {} };
+const say2 = (t, bad) => { $('#q-msg').textContent = t; $('#q-msg').classList.toggle('bad', !!bad); };
+const WHY = { unknown: 'Не впізнаю такого слова. Перевір написання.', limit: 'Ліміт перекладів на цей місяць вичерпано. Слово можна додати вручну.', busy: 'Зараз забагато запитів. Спробуй за хвилину.', word: 'Напиши одне слово або коротку фразу.' };
+let asking = 0;
+$('#quick').addEventListener('submit', async e => {
+  e.preventDefault();
+  const word = $('#q-word').value.trim(), typed = $('#q-code').value.trim();
+  if ($('#q-go').disabled) return;
+  if (!word) { say2(WHY.word, true); return $('#q-word').focus(); }
+  if (hasWord({ art: '', de: word }) || S.words.some(w => w.de.toLowerCase() === word.replace(/^(der|die|das) /i, '').toLowerCase())) return say2('Таке слово вже є у списку.', true);
+  if (!code && !typed) { $('#q-key').hidden = false; say2('Введи код доступу.', true); return $('#q-code').focus(); }
+  const me = ++asking, use = typed || code;
+  $('#q-go').disabled = true; say2('Перекладаю…');
+  let res = null, d = null;
+  try {
+    res = await fetch('/api/word', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ word, code: use }), signal: AbortSignal.timeout(55000) });
+    d = await res.json();
+  } catch {}
+  if (me !== asking) return;                       // вікно вже закрили
+  $('#q-go').disabled = false;
+  if (res && res.status !== 401 && typed && d) { saveCode(typed); if (box) call('setItem', 'code', typed).catch(() => {}); }
+  if (res?.status === 401) { saveCode(''); $('#q-key').hidden = false; $('#q-code').value = ''; $('#q-code').focus(); return say2('Код не підходить. Перевір його.', true); }
+  if (!res?.ok || !d?.card) return say2(WHY[d?.error] || (res?.status === 429 ? WHY.busy : 'Не вдалося перекласти. Перевір інтернет і спробуй ще раз.'), true);
+  const { art, de, uk, ex, exUk, emo } = d.card;
+  if (hasWord({ art, de })) return say2(`«${full({ art, de })}» вже є у списку.`, true);
+  const w = { id: newId(), art, de, uk, ex, exUk, emo, img: '', ...blank() };
+  S.words.unshift(w); save(); query = ''; sort = '';
+  $('#dlg').close(); render(); scrollTo(0, 0);
+  toast(`Додано: ${full(w)} – ${w.uk}`, () => openForm(find(w.id)), 'Змінити');
+});
+$('#dlg').addEventListener('close', () => { asking++; $('#q-go').disabled = false; });
+const newId = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const mode = quick => { $('#quick').hidden = !quick; $('#form').hidden = quick; };
 function openForm(w) {
   editing = w?.id || null;
   $('#dt').textContent = w ? 'Редагувати слово' : 'Нове слово';
   $('#a-' + (w?.art || 'none')).checked = true;
   $('#f-de').value = w?.de || ''; $('#f-uk').value = w?.uk || ''; $('#f-ex').value = w?.ex || ''; $('#f-exuk').value = w?.exUk || '';
   $('#err').textContent = ''; img = w?.img || ''; preview();
-  $('#dlg').showModal(); $('#f-de').focus();
+  mode(!w); $('#q-word').value = ''; $('#q-code').value = ''; $('#q-key').hidden = !!code; say2('');
+  $('#dlg').showModal(); $(w ? '#f-de' : '#q-word').focus();
 }
 $('#form').addEventListener('input', () => { $('#err').textContent = ''; });
 $('#form').addEventListener('submit', e => {
@@ -604,7 +649,7 @@ $('#form').addEventListener('submit', e => {
   if (S.words.some(w => w.id !== editing && full(w) === full(d))) return fail('Таке слово вже є у списку.', '#f-de');
   const old = editing && find(editing), back = JSON.stringify(S.words);
   if (old) Object.assign(old, d);
-  else S.words.unshift({ id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...d, ...blank() });
+  else S.words.unshift({ id: newId(), ...d, ...blank() });
   if (!save() && img) {
     S.words = JSON.parse(back); save();
     return fail('У браузері не вистачає місця для цієї картинки. Прибери її або вибери іншу.', '#f-img');
@@ -615,9 +660,9 @@ $('#form').addEventListener('submit', e => {
 
 /* ---------- повідомлення ---------- */
 let timer, undo;
-function toast(text, back) {
+function toast(text, back, label = 'Повернути') {
   const t = $('#toast'); undo = back; t.textContent = text; t.hidden = false;
-  if (back) t.insertAdjacentHTML('beforeend', '<button data-act="undo">Повернути</button>');
+  if (back) t.insertAdjacentHTML('beforeend', '<button data-act="undo"></button>'), t.lastChild.textContent = label;
   clearTimeout(timer); timer = setTimeout(() => t.hidden = true, back ? 7000 : 4000);
 }
 
@@ -707,7 +752,7 @@ async function telegram() {
     T.ready(); T.expand();
     if (T.isVersionAtLeast('6.1')) { T.setHeaderColor('#fbf5e7'); T.setBackgroundColor('#fbf5e7'); }
     if (T.isVersionAtLeast('7.7')) T.disableVerticalSwipes();
-    if (T.isVersionAtLeast('6.9')) { box = T.CloudStorage; await Promise.race([sync(), new Promise(r => setTimeout(r, 5000))]); }
+    if (T.isVersionAtLeast('6.9')) { box = T.CloudStorage; await Promise.race([sync(), new Promise(r => setTimeout(r, 5000))]); if (!code) call('getItem', 'code').then(c => { if (c && !code) saveCode(c); }).catch(() => {}); }
     else status('Ця версія Telegram не підтримує хмару. Прогрес є на цьому пристрої.');
   } catch { status('Telegram не відповів. Прогрес є на цьому пристрої.'); }
   render();
@@ -715,6 +760,7 @@ async function telegram() {
 
 /* ---------- події ---------- */
 const act = {
+  manual() { const v = $('#q-word').value.trim(); mode(false); if (v) { $(/[а-яіїєґ]/i.test(v) ? '#f-uk' : '#f-de').value = v; preview(); } $('#f-de').focus(); },
   start, reveal, back, sync: () => sync(true), easy: () => rate(true), hard: () => rate(false),
   stop() { ses = null; render(); scrollTo(0, 0); },
   say: id => say(full(find(id || ses.q[0].id))),
