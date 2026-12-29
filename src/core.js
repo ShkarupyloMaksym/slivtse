@@ -98,7 +98,8 @@ const hidden = t => opt('off').includes(t);
 const visible = () => S.words.filter(w => !hidden(topicOf(w)));
 const isHard = w => w.bad > 1 && pct(w) < 70;
 const words4 = t => t === 'all' ? visible() : t === 'hard' ? visible().filter(isHard) : S.words.filter(w => topicOf(w) === t);
-const topics = () => TOPICS.filter(([t]) => t === 'all' || !hidden(t) && words4(t).length > (t === 'hard' ? 2 : 0));
+// складні теми людина вмикає сама, тож показуємо їх на початку, одразу після «Усі разом»
+const topics = () => { const l = TOPICS.filter(([t]) => t === 'all' || !hidden(t) && words4(t).length > (t === 'hard' ? 2 : 0)), x = l.filter(([t]) => EXTRA.includes(t)); return [l[0], ...x, ...l.slice(1).filter(t => !x.includes(t))]; };
 const topic = () => topics().some(([t]) => t === S.topic) ? S.topic : 'all';
 // «загалом» рахуємо за темами, які вже розпочато: нові теми не псують показник
 const opened = () => { const l = visible(), on = new Set(['base', 'mine', ...l.filter(w => w.n).map(topicOf)]); return l.filter(w => on.has(topicOf(w))); };

@@ -773,7 +773,8 @@ const hidden = t => opt('off').includes(t);
 const visible = () => S.words.filter(w => !hidden(topicOf(w)));
 const isHard = w => w.bad > 1 && pct(w) < 70;
 const words4 = t => t === 'all' ? visible() : t === 'hard' ? visible().filter(isHard) : S.words.filter(w => topicOf(w) === t);
-const topics = () => TOPICS.filter(([t]) => t === 'all' || !hidden(t) && words4(t).length > (t === 'hard' ? 2 : 0));
+// складні теми людина вмикає сама, тож показуємо їх на початку, одразу після «Усі разом»
+const topics = () => { const l = TOPICS.filter(([t]) => t === 'all' || !hidden(t) && words4(t).length > (t === 'hard' ? 2 : 0)), x = l.filter(([t]) => EXTRA.includes(t)); return [l[0], ...x, ...l.slice(1).filter(t => !x.includes(t))]; };
 const topic = () => topics().some(([t]) => t === S.topic) ? S.topic : 'all';
 // «загалом» рахуємо за темами, які вже розпочато: нові теми не псують показник
 const opened = () => { const l = visible(), on = new Set(['base', 'mine', ...l.filter(w => w.n).map(topicOf)]); return l.filter(w => on.has(topicOf(w))); };
@@ -1536,6 +1537,7 @@ function render() {
   b.toggle('learn', v === 'learn' && !!ses?.q.length); b.toggle('at-home', v === 'learn' && !ses); b.toggle('swipe', v === 'learn' && ses?.kind === 'cards' && !!ses.q.length);
   app.innerHTML = v === 'words' ? list() : v === 'progress' ? progress() : v === 'settings' ? settings() : ses ? study() : home();
   document.querySelectorAll('nav a, .gear').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const g = $('.gear'); g.title = v === 'settings' ? 'На головну' : 'Налаштування'; g.setAttribute('aria-label', g.title);
   fit(); seeTopic(); backButton(v === 'settings' || v === 'learn' && !!ses);
 }
 // вибрана тема має бути видна в рядку тем
@@ -1831,6 +1833,15 @@ const act = {
   reset: () => toast('Скинути весь прогрес? Слова залишаться.', wipe, 'Скинути')
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act[b.dataset.act](b.dataset.id || b.closest('[data-id]')?.dataset.id); });
+// друге натискання на налаштування повертає на головну
+document.addEventListener('click', e => { if (e.target.closest('.gear') && view() === 'settings') { e.preventDefault(); location.hash = '#learn'; } });
+// рядок тем довший за вузьке вікно: коліщатко миші гортає його вбік
+app.addEventListener('wheel', e => {
+  const l = e.target.closest('.topics');
+  if (!l || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  const x = l.scrollLeft; l.scrollLeft += e.deltaY;
+  if (l.scrollLeft !== x) e.preventDefault();
+}, { passive: false });
 document.addEventListener('change', e => {
   const t = e.target, on = t.checked, v = t.value;
   if (t.id === 'ltopic') { listTopic = v; $('#rows').innerHTML = rows(); }

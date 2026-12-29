@@ -173,6 +173,7 @@ function render() {
   b.toggle('learn', v === 'learn' && !!ses?.q.length); b.toggle('at-home', v === 'learn' && !ses); b.toggle('swipe', v === 'learn' && ses?.kind === 'cards' && !!ses.q.length);
   app.innerHTML = v === 'words' ? list() : v === 'progress' ? progress() : v === 'settings' ? settings() : ses ? study() : home();
   document.querySelectorAll('nav a, .gear').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const g = $('.gear'); g.title = v === 'settings' ? 'На головну' : 'Налаштування'; g.setAttribute('aria-label', g.title);
   fit(); seeTopic(); backButton(v === 'settings' || v === 'learn' && !!ses);
 }
 // вибрана тема має бути видна в рядку тем

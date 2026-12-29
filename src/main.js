@@ -24,6 +24,15 @@ const act = {
   reset: () => toast('Скинути весь прогрес? Слова залишаться.', wipe, 'Скинути')
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act[b.dataset.act](b.dataset.id || b.closest('[data-id]')?.dataset.id); });
+// друге натискання на налаштування повертає на головну
+document.addEventListener('click', e => { if (e.target.closest('.gear') && view() === 'settings') { e.preventDefault(); location.hash = '#learn'; } });
+// рядок тем довший за вузьке вікно: коліщатко миші гортає його вбік
+app.addEventListener('wheel', e => {
+  const l = e.target.closest('.topics');
+  if (!l || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  const x = l.scrollLeft; l.scrollLeft += e.deltaY;
+  if (l.scrollLeft !== x) e.preventDefault();
+}, { passive: false });
 document.addEventListener('change', e => {
   const t = e.target, on = t.checked, v = t.value;
   if (t.id === 'ltopic') { listTopic = v; $('#rows').innerHTML = rows(); }
