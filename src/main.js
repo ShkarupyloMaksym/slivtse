@@ -66,11 +66,14 @@ document.addEventListener('keydown', e => {
 addEventListener('hashchange', () => { if (starting) return; render(); scrollTo(0, 0); });
 addEventListener('storage', e => { if (e.key === KEY && e.newValue) { S = load(); applyLook(); if (!$('dialog[open]')) render(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && view() === 'learn' && !ses && !starting) render(); });
-document.addEventListener('visibilitychange', async () => {
+// повернулися до застосунку: забираємо з хмари те, що змінилося на іншому пристрої
+const again = async () => {
   if (!box || document.hidden && !dirty()) return;
+  const was = S.base;
   await sync();
-  if (!document.hidden && !ses && !['words', 'settings'].includes(view()) && !$('dialog[open]')) render();
-});
+  if (S.base !== was && !document.hidden && !ses && !['words', 'settings'].includes(view()) && !$('dialog[open]')) render();
+};
+document.addEventListener('visibilitychange', again); addEventListener('focus', again);
 // безкоштовний хостинг показує внизу свою плашку: піднімаємо меню й кнопки над нею, доки її не закрито
 const lift = new ResizeObserver(([e]) => document.documentElement.style.setProperty('--lift', (e.target.isConnected ? e.target.offsetHeight : 0) + 'px'));
 const badge = new MutationObserver(() => { const f = $('#nl-badge-frame'); if (f) lift.observe(f); });

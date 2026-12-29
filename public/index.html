@@ -750,7 +750,8 @@ const isDue = w => w.n && w.due <= day();
 // rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, off – приховані теми
 const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, off: EXTRA };
 const opt = k => S.opt?.[k] ?? OPT[k];
-const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; save(); };
+// optAt – коли налаштування міняли востаннє: з двох пристроїв діють новіші
+const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; S.optAt = Date.now(); save(); };
 
 /* ---------- рівень слова ---------- */
 // Рівень, який слово матиме після правильної відповіді з k-ї спроби. З першої спроби він росте на 1 (10%),
@@ -1581,7 +1582,7 @@ function pick(file) {
 $('#f-img').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) pick(f); });
 $('#f-de').addEventListener('input', preview);
 const newId = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const added = w => { S.words.unshift(w); query = ''; sort = ''; listTopic = 'all'; if (hidden('mine')) S.opt.off = S.opt.off.filter(t => t !== 'mine'); };
+const added = w => { S.words.unshift(w); query = ''; sort = ''; listTopic = 'all'; if (hidden('mine')) setOpt('off', opt('off').filter(t => t !== 'mine')); };
 
 // швидке додавання: слово йде до Claude через /api/word і повертається готовою карткою
 let code = device('-code');
@@ -1688,7 +1689,7 @@ const dirty = () => (S.at || 0) > (S.base || 0);   // base – час копії
 const same = (w, i) => START[i] && [w.art, w.de, w.uk, w.ex, w.exUk].every((x, k) => x === START[i][k]);
 function pack() {
   const t = day();
-  return JSON.stringify({ v: 2, set: S.set, log: S.log, topic: S.topic, opt: S.opt, hi: S.hi, words: S.words.map(({ img, ...w }) => {
+  return JSON.stringify({ v: 2, set: S.set, log: S.log, topic: S.topic, opt: S.opt, optAt: S.optAt, hi: S.hi, words: S.words.map(({ img, ...w }) => {
     const i = /^b\d+$/.test(w.id) ? +w.id.slice(1) : -1, a = w.ua === t, b = w.ub === t;
     if (!same(w, i)) return w;
     if (!w.n && !w.g) return i;
@@ -1715,7 +1716,7 @@ function unpack(d) {
   const log = Object.fromEntries(Object.entries(d.log).filter(([k]) => dayStr(k)).map(([k, v]) => [k, { r: num(v?.r), ...(v?.f && { f: num(v.f) }) }]));
   const o = Object.fromEntries(Object.entries(d.opt || {}).filter(([k, v]) => k in OPT && typeof v === typeof OPT[k]));
   if (o.off && !Array.isArray(o.off)) delete o.off;
-  const y = { set: d.set, log, topic: str(d.topic, 12), hi: !!d.hi, opt: o, words: list };
+  const y = { set: d.set, log, topic: str(d.topic, 12), hi: !!d.hi, opt: o, optAt: num(d.optAt, 1e15), words: list };
   return d.set === SET ? y : upgrade(y, '');
 }
 // ділимо за байтами: кирилиця займає по два
@@ -1724,12 +1725,13 @@ function split(text, max = 3000) {
   for (const c of text) { const n = c < '\x80' ? 1 : c < '\u0800' ? 2 : c.length > 1 ? 4 : 3; if (size + n > max) { out.push(''); size = 0; } out[out.length - 1] += c; size += n; }
   return out;
 }
-// обидві копії змінилися: для кожного слова лишаємо ту, де більше відповідей
+// обидві копії змінилися: для кожного слова лишаємо ту, де більше відповідей, а налаштування – новіші
 function merge(d) {
   const mine = new Map(S.words.map(w => [w.id, w])), log = { ...S.log };
   d.words.forEach(w => { const m = mine.get(w.id); if (!m) mine.set(w.id, w); else if (w.n > m.n) mine.set(w.id, { ...m, ...Object.fromEntries(FIELDS.map(k => [k, w[k]])) }); });
   Object.entries(d.log).forEach(([k, v]) => { if (!log[k] || v.r > log[k].r) log[k] = v; });
-  S = { ...S, hi: S.hi || d.hi, words: [...mine.values()], log, at: Date.now() };
+  const o = (d.optAt || 0) > (S.optAt || 0) ? { opt: d.opt, optAt: d.optAt } : {};
+  S = { ...S, ...o, hi: S.hi || d.hi, words: [...mine.values()], log, at: Date.now() };
 }
 async function pull() {
   const m = await call('getItem', 'meta');
@@ -1875,11 +1877,14 @@ document.addEventListener('keydown', e => {
 addEventListener('hashchange', () => { if (starting) return; render(); scrollTo(0, 0); });
 addEventListener('storage', e => { if (e.key === KEY && e.newValue) { S = load(); applyLook(); if (!$('dialog[open]')) render(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && view() === 'learn' && !ses && !starting) render(); });
-document.addEventListener('visibilitychange', async () => {
+// повернулися до застосунку: забираємо з хмари те, що змінилося на іншому пристрої
+const again = async () => {
   if (!box || document.hidden && !dirty()) return;
+  const was = S.base;
   await sync();
-  if (!document.hidden && !ses && !['words', 'settings'].includes(view()) && !$('dialog[open]')) render();
-});
+  if (S.base !== was && !document.hidden && !ses && !['words', 'settings'].includes(view()) && !$('dialog[open]')) render();
+};
+document.addEventListener('visibilitychange', again); addEventListener('focus', again);
 // безкоштовний хостинг показує внизу свою плашку: піднімаємо меню й кнопки над нею, доки її не закрито
 const lift = new ResizeObserver(([e]) => document.documentElement.style.setProperty('--lift', (e.target.isConnected ? e.target.offsetHeight : 0) + 'px'));
 const badge = new MutationObserver(() => { const f = $('#nl-badge-frame'); if (f) lift.observe(f); });

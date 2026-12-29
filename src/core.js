@@ -75,7 +75,8 @@ const isDue = w => w.n && w.due <= day();
 // rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, off – приховані теми
 const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, off: EXTRA };
 const opt = k => S.opt?.[k] ?? OPT[k];
-const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; save(); };
+// optAt – коли налаштування міняли востаннє: з двох пристроїв діють новіші
+const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; S.optAt = Date.now(); save(); };
 
 /* ---------- рівень слова ---------- */
 // Рівень, який слово матиме після правильної відповіді з k-ї спроби. З першої спроби він росте на 1 (10%),
