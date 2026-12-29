@@ -1402,10 +1402,16 @@ const FIRST = ['1112112121', '1112111122', '1122222122', '1112110012', '11212122
 // META[номер слова] – тема й рівень
 const META = START.map((_, i) => ({ t: i < BASE ? 'base' : THEMES[Math.floor((i - BASE) / 15)][0], l: +FIRST[i] }));
 PACKS.forEach(([l, t, list]) => list.forEach(w => { START.push(w); META.push({ t, l: LEVELS.indexOf(l) }); }));
+// Слова A2 живуть у власних темах: їх видно на рівні A2, а решті – лише якщо ввімкнути вручну. [тема, назва, обкладинка, звідки слова]
+const SIMPLE = [['a2day', 'Щодня (A2)', 'Gewohnheit', ['base', 'news']], ['a2home', 'Дім (A2)', 'Haushalt', ['home']], ['a2food', 'Їжа й покупки (A2)', '#food', ['food', 'shop']],
+  ['a2road', 'Дорога й природа (A2)', 'Abfahrt', ['trip', 'nature']], ['a2life', 'Люди й дозвілля (A2)', '#people', ['people', 'feel', 'free']],
+  ['a2work', 'Робота й навчання (A2)', 'Prüfung', ['work', 'study', 'tech']], ['a2care', 'Здоров’я й документи (A2)', 'Rezept', ['health', 'docs']]];
+const EASY = SIMPLE.map(([id]) => id);
+META.forEach(m => { if (!m.l) m.t = SIMPLE.find(s => s[3].includes(m.t))[0]; });
 const MORE = [['food', 'Їжа'], ['shop', 'Покупки'], ['tech', 'Техніка'], ['nature', 'Природа'], ['free', 'Дозвілля'], ['people', 'Люди']];   // теми, яких не було серед THEMES
 // навіщо людині німецька: ці теми йдуть першими
-const AIMS = [['work', 'Робота', ['work', 'tech', 'shop']], ['docs', 'Документи й побут', ['docs', 'home', 'health', 'shop']],
-  ['exam', 'Навчання та іспити', ['study', 'news', 'base']], ['life', 'Спілкування й дозвілля', ['people', 'feel', 'food', 'free', 'trip', 'nature']]];
+const AIMS = [['work', 'Робота', ['work', 'tech', 'shop', 'a2work']], ['docs', 'Документи й побут', ['docs', 'home', 'health', 'shop', 'a2care', 'a2home', 'a2food']],
+  ['exam', 'Навчання та іспити', ['study', 'news', 'base', 'a2work', 'a2day']], ['life', 'Спілкування й дозвілля', ['people', 'feel', 'food', 'free', 'trip', 'nature', 'a2life', 'a2food', 'a2road']]];
 // слова тесту: по 16 на рівень, часті й без схожих українських відповідників, щоб не вгадувати за звучанням
 const TEST = ['Schlüssel vergessen Gewitter verdienen Löffel Treppe pünktlich sparen Nachbar umziehen Fehler plötzlich Kreuzung bestellen lustig Rücken',
   'Vorteil vermeiden Ursache zuverlässig Eindruck Voraussetzung Ausnahme verhindern obwohl Behörde Geduld abhängig verbieten Lärm ablehnen Grenze',
@@ -1489,8 +1495,9 @@ const isDue = w => w.n && w.due <= day();
 /* ---------- налаштування ---------- */
 // round – слів у раунді, goal – карток на день, fresh – нових слів на день (0 – без меж),
 // rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, off – приховані теми,
-// lvl – рівень слів ('' – ще не питали), aim – навіщо людині німецька, first – незнайомі слова з тесту, вони йдуть першими
-const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, off: EXTRA, lvl: '', aim: [], first: [] };
+// lvl – рівень слів ('' – ще не питали), aim – навіщо людині німецька, first – незнайомі слова з тесту, вони йдуть першими,
+// add – слова з набору, які людина додала сама, on – теми A2, увімкнені вручну
+const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, off: EXTRA, lvl: '', aim: [], first: [], add: [], on: [] };
 const opt = k => S.opt?.[k] ?? OPT[k];
 // optAt – коли налаштування міняли востаннє: з двох пристроїв діють новіші
 const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; S.optAt = Date.now(); save(); };
@@ -1513,25 +1520,33 @@ const meta = w => metas.get(w.id);
 const topicOf = w => meta(w)?.t || 'mine';
 const rankOf = w => meta(w)?.l ?? -1;           // номер рівня, -1 – власне слово
 const lvl = () => { const i = LEVELS.indexOf(opt('lvl')); return i < 0 ? 1 : i; };
-// Видно слова обраного рівня й наступного. Розпочаті, власні, додані вручну слова та ввімкнені теми C1 лишаються завжди.
-const chosen = w => opt('first').includes(w.id);
-const fits = w => { const r = rankOf(w) - lvl(); return w.n > 0 || r === 0 || r === 1 || !meta(w) || chosen(w) || EXTRA.includes(topicOf(w)); };
+// Видно слова обраного рівня й наступного. Розпочаті, власні, додані вручну слова та ввімкнені теми A2 і C1 лишаються завжди.
+const chosen = w => opt('add').includes(w.id) || opt('first').includes(w.id) && !(EASY.includes(topicOf(w)) && hidden(topicOf(w)));
+const special = t => EXTRA.includes(t) || EASY.includes(t);   // теми одного рівня
+const fits = w => { const r = rankOf(w) - lvl(); return w.n > 0 || r === 0 || r === 1 || !meta(w) || chosen(w) || special(topicOf(w)); };
 const TOPICS = [['all', 'Усі разом', 'Vielfalt'], ['hard', 'Складні', 'Aufwand'], ['mine', 'Мої слова', '#mine'], ['base', 'Загальні', 'Kenntnisse'],
-  ...THEMES.map(([id, name]) => [id, name, { work: 'Besprechung', docs: 'Unterlagen', health: 'untersuchen', home: 'einrichten', study: 'Abschluss', feel: 'Zuneigung', news: 'Regierung', trip: 'Ausflug', c1home: 'Dübel', c1talk: 'Krimskrams', c1char: 'Dickkopf' }[id]]), ...MORE.map(([id, name]) => [id, name, '#' + id])];
+  ...THEMES.map(([id, name]) => [id, name, { work: 'Besprechung', docs: 'Unterlagen', health: 'untersuchen', home: 'einrichten', study: 'Abschluss', feel: 'Zuneigung', news: 'Regierung', trip: 'Ausflug', c1home: 'Dübel', c1talk: 'Krimskrams', c1char: 'Dickkopf' }[id]]), ...MORE.map(([id, name]) => [id, name, '#' + id]), ...SIMPLE];
 const topicName = t => TOPICS.find(x => x[0] === t)[1];
-const hidden = t => opt('off').includes(t);
+const bare = name => name.replace(/ \((A2|C1)\)$/, '');
+// теми A2 вище рівня A2 сховані, доки їх не ввімкнуть
+const hidden = t => opt('off').includes(t) || lvl() > 0 && EASY.includes(t) && !opt('on').includes(t);
+function setTopic(t, on) {
+  const key = lvl() > 0 && EASY.includes(t) ? 'on' : 'off', rest = l => l.filter(x => x !== t);
+  if (key === 'on') { if (on) S.opt = { ...S.opt, off: rest(opt('off')) }; setOpt('on', on ? [...rest(opt('on')), t] : rest(opt('on'))); }
+  else setOpt('off', on ? rest(opt('off')) : [...rest(opt('off')), t]);
+}
 const visible = () => S.words.filter(w => chosen(w) || !hidden(topicOf(w)) && fits(w));
 const isHard = w => w.bad > 1 && pct(w) < 70;
 const words4 = t => t === 'all' ? visible() : t === 'hard' ? visible().filter(isHard) : S.words.filter(w => topicOf(w) === t && fits(w));
 const aims = () => new Set(AIMS.filter(([k]) => opt('aim').includes(k)).flatMap(a => a[2]));
-// після «Усі разом» ідуть складні теми, які людина ввімкнула сама, потім важливі для неї, далі решта
+// після «Усі разом» ідуть теми одного рівня (A2 чи C1), потім важливі для неї, далі решта
 const topics = () => {
-  const l = TOPICS.filter(([t]) => t === 'all' || !hidden(t) && words4(t).length > (t === 'hard' ? 2 : 0)), a = aims(), at = ([t]) => t === 'all' ? 0 : EXTRA.includes(t) ? 1 : a.has(t) ? 2 : 3;
+  const l = TOPICS.filter(([t]) => t === 'all' || !hidden(t) && words4(t).length > (t === 'hard' ? 2 : 0)), a = aims(), at = ([t]) => t === 'all' ? 0 : special(t) ? 1 : a.has(t) ? 2 : 3;
   return l.sort((x, y) => at(x) - at(y));
 };
 const topic = () => topics().some(([t]) => t === S.topic) ? S.topic : 'all';
 // «загалом» рахуємо за темами, які вже розпочато: нові теми не псують показник
-const opened = () => { const l = visible(), on = new Set(['base', 'mine', ...l.filter(w => w.n).map(topicOf)]); return l.filter(w => on.has(topicOf(w))); };
+const opened = () => { const l = visible(), on = new Set([lvl() ? 'base' : 'a2day', 'mine', ...l.filter(w => w.n).map(topicOf)]); return l.filter(w => on.has(topicOf(w))); };
 // скільки нових слів ще можна взяти сьогодні
 const quota = () => opt('fresh') ? Math.max(0, opt('fresh') - (today().f || 0)) : Infinity;
 
@@ -2141,7 +2156,7 @@ const dial = (r, goal) => {
 };
 const topicBar = more => {
   const l = topics(), now = topic();
-  return `<div class="topics" role="group" aria-label="Тема" style="--cols:${Math.min(8, Math.ceil((l.length + !!more) / 2))}">${l.map(([t, name, pic]) => { const p = average(t === 'all' ? opened() : words4(t)); return `<button data-act="topic" data-id="${t}" aria-pressed="${t === now}">${cover(drawn(pic) + (EXTRA.includes(t) ? '<b class="c1">C1</b>' : ''))}<span class="tn"><strong>${name.replace(' (C1)', '')}</strong><span class="tb"><i><b style="width:${p}%"></b></i><small>${p}%</small></span></span></button>`; }).join('')}${more ? `<a class="more" href="#settings"><span>${PLUS}</span>Вибрати теми</a>` : ''}</div>`;
+  return `<div class="topics" role="group" aria-label="Тема" style="--cols:${Math.min(8, Math.ceil((l.length + !!more) / 2))}">${l.map(([t, name, pic]) => { const p = average(t === 'all' ? opened() : words4(t)); return `<button data-act="topic" data-id="${t}" aria-pressed="${t === now}">${cover(drawn(pic) + (special(t) ? `<b class="c1">${EASY.includes(t) ? 'A2' : 'C1'}</b>` : ''))}<span class="tn"><strong>${bare(name)}</strong><span class="tb"><i><b style="width:${p}%"></b></i><small>${p}%</small></span></span></button>`; }).join('')}${more ? `<a class="more" href="#settings"><span>${PLUS}</span>Вибрати теми</a>` : ''}</div>`;
 };
 const MODES = [
   ['write', 'Напиши', 'слово німецькою', '<path d="M8 32h24" stroke="#1f4d3a" stroke-width="3"/><path d="M11 27l2-7L27 6l6 6-14 14z" fill="#ec8a3c"/><path d="M27 6l6 6-3 3-6-6z" fill="#b23f3b"/><path d="M11 27l2-7 6 6z" fill="#fdeccb"/>'],
@@ -2265,7 +2280,7 @@ const nextTime = w => {
   return n === 1 ? 'Повторення завтра' : `Повторення через ${days(n)}`;
 };
 const infoHtml = w => `<button class="ic x" data-act="close-info" aria-label="Закрити">${CROSS}</button>${cover(pic(w), 'wide')}
-${meta(w) ? `<p class="soft where">${LEVELS[rankOf(w)]} · ${topicName(topicOf(w)).replace(' (C1)', '')}</p>` : ''}<h2 id="it">${deHtml(w)}</h2><p class="uk">${esc(w.uk)}</p>${listenBtn()}${exHtml(w)}
+${meta(w) ? `<p class="soft where">${LEVELS[rankOf(w)]} · ${bare(topicName(topicOf(w)))}</p>` : ''}<h2 id="it">${deHtml(w)}</h2><p class="uk">${esc(w.uk)}</p>${listenBtn()}${exHtml(w)}
 <dl><dt>З німецької</dt><dd><i><b style="width:${w.a * 20}%"></b></i>${Math.round(w.a * 20)}%</dd><dt>З української</dt><dd><i><b style="width:${w.b * 20}%"></b></i>${Math.round(w.b * 20)}%</dd></dl>
 <p class="note">${nextTime(w)}.${w.n ? ` Відповідей: ${w.n}, помилок: ${w.bad}.` : ''}</p>
 ${pct(w) < 100 ? `<button class="btn quiet one" data-act="knewInfo" data-id="${esc(w.id)}">${TICK}Вже знаю це слово</button>` : ''}<div class="row"><button class="btn quiet" data-act="edit" data-id="${esc(w.id)}">${EDIT}Змінити</button><button class="btn hard" data-act="del" data-id="${esc(w.id)}">${BIN}Видалити</button></div>${meta(w) ? `<button class="say" data-act="bug" data-id="${esc(w.id)}">${FLAG}Помилка в слові</button>` : ''}`;
@@ -2278,7 +2293,7 @@ function progress() {
   const max = Math.max(1, ...d.map(x => x.r)), tough = visible().filter(w => w.bad && pct(w) < 100).sort((a, b) => pct(a) - pct(b) || b.bad - a.bad).slice(0, 5);
   const wd = (date().getDay() + 6) % 7, goal = opt('goal'), heat = Array.from({ length: 84 }, (_, i) => { const o = i - 77 - wd, r = S.log[day(o)]?.r || 0; return `<i class="${o > 0 ? 'off' : r >= goal ? 'h3' : r >= goal / 2 ? 'h2' : r ? 'h1' : ''} ${o ? '' : 'now'}" title="${date(o).toLocaleDateString('uk', { day: 'numeric', month: 'long' })}: ${r}"></i>`; }).join('');
   return `<h1>Прогрес</h1><div class="figs">${[['Entwicklung', average(opened()) + '%', 'загалом'], ['Erfahrung', `${known(visible())} з ${visible().length}`, 'слів вивчено'], ['', streak, pl(streak, 'день', 'дні', 'днів') + ' поспіль']].map(([k, b, t]) => `<div>${cover(k ? drawn(k) : FLAME)}<p><b>${b}</b><span>${t}</span></p></div>`).join('')}</div>
-${topicBar()}<section class="garden"><div class="gh"><div><h2>Твій сад: ${topicName(topic()).toLowerCase().replace('(c1)', '(C1)')}</h2><p class="soft">Кожна рослина – це слово: від насінини до квітки. Торкнися, щоб побачити яке.</p></div>${gardener()}</div><div class="beds ${l.length > 60 ? 'many' : ''}">${l.map(w => `<button data-act="info" data-id="${esc(w.id)}" aria-label="${esc(full(w))}, ${pct(w)}%">${sprout(w)}</button>`).join('')}</div>
+${topicBar()}<section class="garden"><div class="gh"><div><h2>Твій сад: ${topicName(topic()).toLowerCase().replace(/\((a2|c1)\)/, x => x.toUpperCase())}</h2><p class="soft">Кожна рослина – це слово: від насінини до квітки. Торкнися, щоб побачити яке.</p></div>${gardener()}</div><div class="beds ${l.length > 60 ? 'many' : ''}">${l.map(w => `<button data-act="info" data-id="${esc(w.id)}" aria-label="${esc(full(w))}, ${pct(w)}%">${sprout(w)}</button>`).join('')}</div>
 <p class="legend"><span>Нові: ${c[0]}</span><span>Вчу: ${c[1]}</span><span>Вивчені: ${c[2]}</span></p></section>
 <div class="two"><section class="box"><h2>Відповіді за тиждень</h2><div class="days">${d.map(x => `<div class="${x.r ? '' : 'zero'} ${x.i ? '' : 'now'}"><div class="col">${x.r || ''}<i style="height:${x.r / max * 82}%"></i></div>${x.n}</div>`).join('')}</div></section>
 <section class="box"><h2>Як ростуть відсотки</h2><ul class="gains">${[['1-ша', 10], ['2-га', 7], ['3-тя', 5], ['4-та', 3], ['5-та й далі', 1]].map(([t, v]) => `<li><span>${t} спроба</span><i><b style="width:${v * 10}%"></b></i><strong>+${v}%</strong></li>`).join('')}</ul><p class="note">Якщо забути вже знайоме слово, воно спершу втрачає 10%. За день слово може додати до 10% у кожному напрямку. Вивчені слова повертаються через 2 тижні, а потім через 1, 2 і 4 місяці.</p></section>
@@ -2294,7 +2309,7 @@ function settings() {
 <section class="box">${boxHead(drawn('Kenntnisse'), 'Рівень')}<p class="soft">Нові слова беремо з цього рівня, а коли вони закінчаться, з наступного. Розпочаті слова лишаються в повтореннях.</p>
 ${seg('lvl', LEVELS[lvl()], LEVELS.map(l => [l, l]))}<button class="btn quiet" data-act="test">Пройти тест на рівень</button>
 <h3>Навіщо тобі німецька? Ці теми йдуть першими</h3>${aimChips()}</section>
-<section class="box">${boxHead(drawn('Vielfalt'), 'Теми')}<p class="soft">Вимкнена тема зникає з навчання, списків і саду. Її прогрес зберігається: увімкни тему, і все повернеться. Кількість слів – для твого рівня. Теми з позначкою (C1) вмикаються разом із рівнем B2 або вручну.</p><div class="picks">${topicFlips()}</div></section>
+<section class="box">${boxHead(drawn('Vielfalt'), 'Теми')}<p class="soft">Вимкнена тема зникає з навчання, списків і саду. Її прогрес зберігається: увімкни тему, і все повернеться. Кількість слів – для твого рівня. Теми (A2) самі вмикаються на рівні A2, теми (C1) – з рівня B2; решта може ввімкнути їх тут.</p><div class="picks">${topicFlips()}</div></section>
 <section class="box">${boxHead(drawn('sich vorbereiten'), 'Навчання')}
 <h3>Слів у раунді</h3>${seg('round', opt('round'), [[5, '5'], [10, '10'], [15, '15'], [20, '20']])}
 <h3>Ціль: карток на день</h3>${seg('goal', opt('goal'), [[10, '10'], [20, '20'], [30, '30'], [50, '50']])}
@@ -2328,21 +2343,25 @@ const refresh = () => { if (view() === 'words') { showRows(); $('#count').textCo
 /* ---------- рівень слів ---------- */
 // Зміна рівня. З B2 вмикаємо й складні теми, а якщо людина повертається на простіший рівень, ховаємо їх знову.
 function pickLevel(i) {
-  const was = LEVELS.indexOf(opt('lvl')), off = opt('off').filter(t => !EXTRA.includes(t));
+  const was = LEVELS.indexOf(opt('lvl')), back = !i && was ? EASY : [];   // повернулися на A2: усі його теми знову ввімкнені
+  const off = opt('off').filter(t => !EXTRA.includes(t) && !back.includes(t));
   if (S.words.some(w => w.n)) S.hi = true;      // уже вчиться: знайомитися не треба
-  if (i > 1) S.opt = { ...S.opt, off }; else if (was > 1) S.opt = { ...S.opt, off: [...off, ...EXTRA] };
+  if (i > 1) S.opt = { ...S.opt, off };
+  else if (was > 1) S.opt = { ...S.opt, off: [...off, ...EXTRA] };
+  else if (back.length) S.opt = { ...S.opt, off: opt('off').filter(t => !back.includes(t)) };
   setOpt('lvl', LEVELS[i]);
 }
 // усі слова рівня вже в роботі: беремо наступний
 function climb() {
   const i = lvl();
   if (!opt('lvl') || i === 3 || visible().some(w => !w.n && rankOf(w) === i)) return;
+  if (!i) S.opt = { ...S.opt, on: EASY.filter(t => !hidden(t)) };   // хто виріс із A2, той і далі повторює ці слова
   pickLevel(i + 1); toast(`Усі слова ${LEVELS[i]} вже в роботі. Далі беремо ${LEVELS[i + 1]}.`);
 }
 
 // слово є в наборі, але сховане через рівень або вимкнену тему: додаємо його до навчання
 function bring(w) {
-  setOpt('first', [...opt('first').filter(id => id !== w.id), w.id]);
+  setOpt('add', [...opt('add').filter(id => id !== w.id), w.id]);
   $('#dlg').close(); render(); scrollTo(0, 0);
   toast(`«${full(w)}» уже є в наборі. Додано до твого навчання.`);
 }
@@ -2440,7 +2459,7 @@ ${deck('card', `<div id="focus" tabindex="-1"><p class="ask">Що означає
 <div class="acts by-gap">${opts.map(j => `<button class="btn quiet" data-act="answer" data-id="${j}">${esc(short(START[j][2]))}</button>`).join('')}<button class="btn hard one" data-act="answer" data-id="">Не знаю</button></div></section>`;
 }
 function quizEnd() {
-  const { got, level, right, miss } = quiz, below = level > 0 && got[level - 1][1] > 0, top = level === 3 && got[3][1] && got[3][0] / got[3][1] >= .8;
+  const { got, level } = quiz, mine = l => l.filter(i => META[i].l || !level), right = mine(quiz.right), miss = mine(quiz.miss), below = level > 0 && got[level - 1][1] > 0, top = level === 3 && got[3][1] && got[3][0] / got[3][1] >= .8;
   const lead = top ? 'Ти знаєш майже все, що ми спитали. Лишаються рідкісні слова.' : below ? `Слова ${LEVELS[level - 1]} ти вже добре знаєш.` : level ? 'Саме тут починаються незнайомі слова.' : 'Візьмемо найпотрібніші слова й від них підемо далі.';
   return `<section class="end quizend">${catSit()}<h1 id="focus" tabindex="-1">Починаємо зі слів ${LEVELS[level]}</h1><p class="lead soft">${lead}</p>
 <ul class="gains">${got.map(([ok, all], i) => all ? `<li><span>Слова ${LEVELS[i]}</span><i><b style="width:${ok / all * 100}%"></b></i><strong>${ok} з ${all}</strong></li>` : '').join('')}</ul>
@@ -2662,7 +2681,7 @@ function unpack(d) {
   });
   const log = Object.fromEntries(Object.entries(d.log).filter(([k]) => dayStr(k)).map(([k, v]) => [k, { r: num(v?.r), ...(v?.f && { f: num(v.f) }) }]));
   const o = Object.fromEntries(Object.entries(d.opt || {}).filter(([k, v]) => k in OPT && typeof v === typeof OPT[k]));
-  ['off', 'aim', 'first'].forEach(k => { if (k in o && !Array.isArray(o[k])) delete o[k]; });
+  ['off', 'aim', 'first', 'add', 'on'].forEach(k => { if (k in o && !Array.isArray(o[k])) delete o[k]; });
   const y = { set: d.set, log, topic: str(d.topic, 12), hi: !!d.hi, opt: o, optAt: num(d.optAt, 1e15), words: list };
   return d.set === SET ? y : upgrade(y, '');
 }
@@ -2801,9 +2820,9 @@ document.addEventListener('change', e => {
   else if (t.dataset.aim) { const a = opt('aim').filter(k => k !== t.dataset.aim); setOpt('aim', on ? [...a, t.dataset.aim] : a); }
   else if (t.dataset.opt) { setOpt(t.dataset.opt, t.type === 'checkbox' ? on : isNaN(v) ? v : +v); if (t.dataset.opt === 'look') applyLook(); }
   else if (t.dataset.topic) {
-    const old = opt('off'), off = on ? old.filter(x => x !== t.dataset.topic) : [...old, t.dataset.topic];
-    if (!S.words.some(w => !off.includes(topicOf(w)))) { t.checked = true; return toast('Залиш хоча б одну тему.'); }
-    setOpt('off', off); if (hidden(listTopic)) listTopic = 'all';
+    const id = t.dataset.topic;
+    if (!on && !S.words.some(w => topicOf(w) !== id && !hidden(topicOf(w)))) { t.checked = true; return toast('Залиш хоча б одну тему.'); }
+    setTopic(id, on); if (hidden(listTopic)) listTopic = 'all';
   }
   else if (t.id === 's-voice') { mute = !on; device('-mute', mute ? '1' : '0'); }
   else if (t.id === 's-who') { device('-voice', v); act.demo(); }

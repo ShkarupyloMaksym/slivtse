@@ -43,9 +43,9 @@ document.addEventListener('change', e => {
   else if (t.dataset.aim) { const a = opt('aim').filter(k => k !== t.dataset.aim); setOpt('aim', on ? [...a, t.dataset.aim] : a); }
   else if (t.dataset.opt) { setOpt(t.dataset.opt, t.type === 'checkbox' ? on : isNaN(v) ? v : +v); if (t.dataset.opt === 'look') applyLook(); }
   else if (t.dataset.topic) {
-    const old = opt('off'), off = on ? old.filter(x => x !== t.dataset.topic) : [...old, t.dataset.topic];
-    if (!S.words.some(w => !off.includes(topicOf(w)))) { t.checked = true; return toast('Залиш хоча б одну тему.'); }
-    setOpt('off', off); if (hidden(listTopic)) listTopic = 'all';
+    const id = t.dataset.topic;
+    if (!on && !S.words.some(w => topicOf(w) !== id && !hidden(topicOf(w)))) { t.checked = true; return toast('Залиш хоча б одну тему.'); }
+    setTopic(id, on); if (hidden(listTopic)) listTopic = 'all';
   }
   else if (t.id === 's-voice') { mute = !on; device('-mute', mute ? '1' : '0'); }
   else if (t.id === 's-who') { device('-voice', v); act.demo(); }

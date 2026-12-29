@@ -35,7 +35,7 @@ function unpack(d) {
   });
   const log = Object.fromEntries(Object.entries(d.log).filter(([k]) => dayStr(k)).map(([k, v]) => [k, { r: num(v?.r), ...(v?.f && { f: num(v.f) }) }]));
   const o = Object.fromEntries(Object.entries(d.opt || {}).filter(([k, v]) => k in OPT && typeof v === typeof OPT[k]));
-  ['off', 'aim', 'first'].forEach(k => { if (k in o && !Array.isArray(o[k])) delete o[k]; });
+  ['off', 'aim', 'first', 'add', 'on'].forEach(k => { if (k in o && !Array.isArray(o[k])) delete o[k]; });
   const y = { set: d.set, log, topic: str(d.topic, 12), hi: !!d.hi, opt: o, optAt: num(d.optAt, 1e15), words: list };
   return d.set === SET ? y : upgrade(y, '');
 }

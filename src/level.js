@@ -1,21 +1,25 @@
 /* ---------- рівень слів ---------- */
 // Зміна рівня. З B2 вмикаємо й складні теми, а якщо людина повертається на простіший рівень, ховаємо їх знову.
 function pickLevel(i) {
-  const was = LEVELS.indexOf(opt('lvl')), off = opt('off').filter(t => !EXTRA.includes(t));
+  const was = LEVELS.indexOf(opt('lvl')), back = !i && was ? EASY : [];   // повернулися на A2: усі його теми знову ввімкнені
+  const off = opt('off').filter(t => !EXTRA.includes(t) && !back.includes(t));
   if (S.words.some(w => w.n)) S.hi = true;      // уже вчиться: знайомитися не треба
-  if (i > 1) S.opt = { ...S.opt, off }; else if (was > 1) S.opt = { ...S.opt, off: [...off, ...EXTRA] };
+  if (i > 1) S.opt = { ...S.opt, off };
+  else if (was > 1) S.opt = { ...S.opt, off: [...off, ...EXTRA] };
+  else if (back.length) S.opt = { ...S.opt, off: opt('off').filter(t => !back.includes(t)) };
   setOpt('lvl', LEVELS[i]);
 }
 // усі слова рівня вже в роботі: беремо наступний
 function climb() {
   const i = lvl();
   if (!opt('lvl') || i === 3 || visible().some(w => !w.n && rankOf(w) === i)) return;
+  if (!i) S.opt = { ...S.opt, on: EASY.filter(t => !hidden(t)) };   // хто виріс із A2, той і далі повторює ці слова
   pickLevel(i + 1); toast(`Усі слова ${LEVELS[i]} вже в роботі. Далі беремо ${LEVELS[i + 1]}.`);
 }
 
 // слово є в наборі, але сховане через рівень або вимкнену тему: додаємо його до навчання
 function bring(w) {
-  setOpt('first', [...opt('first').filter(id => id !== w.id), w.id]);
+  setOpt('add', [...opt('add').filter(id => id !== w.id), w.id]);
   $('#dlg').close(); render(); scrollTo(0, 0);
   toast(`«${full(w)}» уже є в наборі. Додано до твого навчання.`);
 }
@@ -113,7 +117,7 @@ ${deck('card', `<div id="focus" tabindex="-1"><p class="ask">Що означає
 <div class="acts by-gap">${opts.map(j => `<button class="btn quiet" data-act="answer" data-id="${j}">${esc(short(START[j][2]))}</button>`).join('')}<button class="btn hard one" data-act="answer" data-id="">Не знаю</button></div></section>`;
 }
 function quizEnd() {
-  const { got, level, right, miss } = quiz, below = level > 0 && got[level - 1][1] > 0, top = level === 3 && got[3][1] && got[3][0] / got[3][1] >= .8;
+  const { got, level } = quiz, mine = l => l.filter(i => META[i].l || !level), right = mine(quiz.right), miss = mine(quiz.miss), below = level > 0 && got[level - 1][1] > 0, top = level === 3 && got[3][1] && got[3][0] / got[3][1] >= .8;
   const lead = top ? 'Ти знаєш майже все, що ми спитали. Лишаються рідкісні слова.' : below ? `Слова ${LEVELS[level - 1]} ти вже добре знаєш.` : level ? 'Саме тут починаються незнайомі слова.' : 'Візьмемо найпотрібніші слова й від них підемо далі.';
   return `<section class="end quizend">${catSit()}<h1 id="focus" tabindex="-1">Починаємо зі слів ${LEVELS[level]}</h1><p class="lead soft">${lead}</p>
 <ul class="gains">${got.map(([ok, all], i) => all ? `<li><span>Слова ${LEVELS[i]}</span><i><b style="width:${ok / all * 100}%"></b></i><strong>${ok} з ${all}</strong></li>` : '').join('')}</ul>
