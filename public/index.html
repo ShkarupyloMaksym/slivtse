@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Слівце</title>
 <meta name="description" content="Німецькі слова на кожен день: картки, вправи й озвучення українською.">
-<meta name="claude:search" content="Застосунок із картками для вивчення німецьких слів з української. 851 слово A2–C1 у темах, малюнки, артиклі, приклади й озвучення; картки в двох напрямках, вправи «Напиши», «Артиклі», «Речення», «Диктант», сад слів і налаштування. Кремовий фон, темно-зелені кнопки, кіт на підвіконні. German flashcards, spaced repetition, similar to DuoCards or Anki.">
+<meta name="claude:search" content="Застосунок із картками для вивчення німецьких слів з української. 1071 слово A1–C1 у темах, малюнки, артиклі, приклади й озвучення; картки в двох напрямках, вправи «Напиши», «Артиклі», «Речення», «Диктант», сад слів і налаштування. Кремовий фон, темно-зелені кнопки, кіт на підвіконні. German flashcards, spaced repetition, similar to DuoCards or Anki.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbf5e7">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -141,7 +141,7 @@ main{max-width:1160px;margin:auto;padding:30px 28px 72px}
 .bubble::before{content:"";position:absolute;left:-9px;top:20px;border:10px solid transparent;border-right-color:var(--paper);border-left:0}
 .levels{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
 .levels button{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:22px;background:var(--paper);border:2px solid var(--line);line-height:1.3}.levels button:hover{border-color:var(--leaf);background:var(--mint)}
-.levels b{font-size:27px;font-weight:800;color:var(--green)}
+.levels button:first-child{grid-column:1/-1}.levels b{font-size:27px;font-weight:800;color:var(--green)}
 .welcome .btn.quiet{margin-top:12px;max-width:none}.welcome .say{margin:10px auto 0;display:flex}
 .seg.aims{grid-template-columns:repeat(4,1fr)}.welcome .seg.aims{max-width:none;margin-top:18px}
 .levels em{display:block;margin-top:2px;font-style:normal;font-weight:700;font-size:14px;color:var(--num)}
@@ -1404,31 +1404,270 @@ const PACKS = [
 ['','eindämmen','стримувати (поширення)','Man muss das Feuer schnell eindämmen.','Вогонь треба швидко стримати.','🧯'],
 ['die','Ausbeutung','експлуатація','Das Gesetz soll Ausbeutung verhindern.','Закон має запобігати експлуатації.','⛓️'],
 ['der','Rückhalt','підтримка, опора','Die Regierung verliert an Rückhalt.','Уряд утрачає підтримку.','🏛️'],
-['die','Entschädigung','компенсація','Die Opfer fordern eine Entschädigung.','Потерпілі вимагають компенсації.','💰']]]
+['die','Entschädigung','компенсація','Die Opfer fordern eine Entschädigung.','Потерпілі вимагають компенсації.','💰']]],
+['A1','base',[
+['','sprechen','говорити, розмовляти','Ich möchte gut Deutsch sprechen.','Я хочу добре говорити німецькою.','🗣️'],
+['','verstehen','розуміти','Ich kann Sie nicht verstehen.','Я не можу вас зрозуміти.','🙉'],
+['','wissen','знати (факт)','Das müssen Sie wissen.','Вам треба це знати.','🧠'],
+['','fragen','питати','Darf ich Sie etwas fragen?','Можна вас щось запитати?','❓'],
+['','antworten','відповідати','Du musst auf die E-Mail antworten.','Ти маєш відповісти на лист.','💬'],
+['','suchen','шукати','Wir suchen eine Wohnung.','Ми шукаємо квартиру.','🔎'],
+['','finden','знаходити; вважати','Ich finde den Weg nicht.','Я не можу знайти дорогу.','🧭'],
+['','brauchen','потребувати','Ich brauche Hilfe.','Мені потрібна допомога.','🆘'],
+['','geben','давати','Können Sie mir bitte das Buch geben?','Можете дати мені книжку?','🤲'],
+['','nehmen','брати','Wir nehmen den Bus.','Ми поїдемо автобусом.','🚌'],
+['','kommen','приходити, приїжджати','Ich komme aus der Ukraine.','Я з України.','🌻'],
+['','bleiben','залишатися','Heute bleiben wir zu Hause.','Сьогодні ми залишаємося вдома.','🏠'],
+['','warten','чекати (auf + Akk.)','Bitte warten Sie hier.','Зачекайте, будь ласка, тут.','⏳'],
+['','heute','сьогодні','Heute habe ich keine Zeit.','Сьогодні я не маю часу.','📅'],
+['','morgen','завтра','Wir sehen uns morgen.','Побачимося завтра.','🌄'],
+['','gestern','учора','Gestern war es kalt.','Учора було холодно.','🔙'],
+['','jetzt','зараз, тепер','Ich muss jetzt gehen.','Мені зараз треба йти.','⏰'],
+['','immer','завжди','Sie ist immer nett.','Вона завжди мила.','♾️'],
+['','manchmal','іноді','Manchmal kochen wir zusammen.','Іноді ми готуємо разом.','🎲'],
+['','nie','ніколи','Er trinkt nie Kaffee.','Він ніколи не п’є кави.','🚫'],
+['','oft','часто','Wir gehen oft spazieren.','Ми часто гуляємо.','🔁'],
+['','viel','багато','Ich habe heute viel Arbeit.','У мене сьогодні багато роботи.','📚'],
+['','wenig','мало','Wir haben wenig Geld.','У нас мало грошей.','🤏'],
+['','groß','великий; високий (про людину)','Die Stadt ist sehr groß.','Місто дуже велике.','🐘'],
+['','klein','маленький','Mein Zimmer ist klein.','Моя кімната маленька.','🐜'],
+['','schlecht','поганий; погано','Das Wetter ist heute schlecht.','Погода сьогодні погана.','👎'],
+['','neu','новий','Das ist mein neues Handy.','Це мій новий телефон.','✨'],
+['','alt','старий','Das Haus ist sehr alt.','Будинок дуже старий.','🏚️'],
+['','schnell','швидкий; швидко','Du sprichst zu schnell.','Ти говориш надто швидко.','🐇'],
+['','langsam','повільний; повільно','Bitte sprechen Sie langsam.','Говоріть, будь ласка, повільно.','🐢'],
+['','richtig','правильний; правильно','Die Antwort ist richtig.','Відповідь правильна.','✅'],
+['','falsch','неправильний, хибний','Das ist leider falsch.','На жаль, це неправильно.','❌'],
+['die','Zeit','час','Hast du morgen Zeit?','Маєш завтра час?','🕒'],
+['die','Woche','тиждень','Eine Woche hat sieben Tage.','У тижні сім днів.','🗓️'],
+['der','Monat','місяць (календарний)','Der Kurs dauert einen Monat.','Курс триває один місяць.','📆'],
+['das','Jahr','рік','Ich bleibe ein Jahr in Berlin.','Я залишуся в Берліні на рік.','🎆']]],
+['A1','docs',[
+['','heißen','називатися, звати','Wie heißen Sie?','Як вас звати?','👋'],
+['der','Brief','лист','Der Brief ist von meiner Mutter.','Лист від моєї мами.','✉️'],
+['der','Geburtstag','день народження','Wann hast du Geburtstag?','Коли в тебе день народження?','🎂']]],
+['A1','home',[
+['','wohnen','жити, мешкати','Wo wohnen Sie?','Де ви живете?','🏘️'],
+['die','Wohnung','квартира','Die Wohnung hat drei Zimmer.','У квартирі три кімнати.','🏢'],
+['das','Zimmer','кімната','Das Zimmer ist hell und warm.','Кімната світла й тепла.','🛋️'],
+['die','Küche','кухня','Meine Mutter ist in der Küche.','Моя мама на кухні.','🍳'],
+['das','Bett','ліжко','Das Kind liegt im Bett.','Дитина лежить у ліжку.','🛏️'],
+['der','Tisch','стіл','Das Buch liegt auf dem Tisch.','Книжка лежить на столі.','📖'],
+['der','Stuhl','стілець','Der Stuhl ist noch frei.','Стілець іще вільний.','🪑'],
+['die','Tür','двері','Mach bitte die Tür zu!','Зачини, будь ласка, двері!','🚪'],
+['das','Fenster','вікно','Das Fenster ist offen.','Вікно відчинене.','🖼️'],
+['der','Schrank','шафа','Die Jacke ist im Schrank.','Куртка в шафі.','👚'],
+['das','Bad','ванна кімната','Das Bad ist links.','Ванна кімната ліворуч.','🛁']]],
+['A1','food',[
+['','essen','їсти','Was möchtest du essen?','Що ти хочеш їсти?','🍽️'],
+['','trinken','пити','Möchten Sie etwas trinken?','Хочете щось випити?','🥤'],
+['','kochen','готувати, варити','Heute koche ich Suppe.','Сьогодні я варю суп.','👩‍🍳'],
+['das','Brot','хліб','Ich kaufe ein Brot.','Я куплю хліб.','🍞'],
+['das','Wasser','вода','Ein Glas Wasser, bitte!','Склянку води, будь ласка!','💧'],
+['die','Milch','молоко','Die Milch ist im Kühlschrank.','Молоко в холодильнику.','🥛'],
+['das','Ei','яйце','Zum Frühstück esse ich ein Ei.','На сніданок я їм яйце.','🥚'],
+['das','Fleisch','м’ясо','Sie isst kein Fleisch.','Вона не їсть м’яса.','🥩'],
+['das','Obst','фрукти','Obst ist gesund.','Фрукти корисні.','🍇'],
+['der','Apfel','яблуко','Der Apfel ist süß.','Яблуко солодке.','🍎'],
+['die','Kartoffel','картопля, картоплина','Die Kartoffel ist noch heiß.','Картопля ще гаряча.','🥔'],
+['der','Käse','сир (твердий)','Ich möchte ein Brot mit Käse.','Я хочу хліб із сиром.','🧀'],
+['der','Fisch','риба','Der Fisch schmeckt gut.','Риба смачна.','🐟'],
+['das','Frühstück','сніданок','Das Frühstück ist fertig.','Сніданок готовий.','🥐'],
+['der','Kuchen','пиріг, торт','Der Kuchen ist von meiner Oma.','Пиріг від моєї бабусі.','🍰'],
+['das','Geld','гроші','Ich habe kein Geld dabei.','Я не маю із собою грошей.','💶'],
+['der','Preis','ціна','Der Preis ist gut.','Ціна хороша.','🏷️'],
+['','teuer','дорогий','Das Auto ist zu teuer.','Машина надто дорога.','💎'],
+['','billig','дешевий','Die Schuhe sind billig.','Взуття дешеве.','👛'],
+['','kaufen','купувати','Wir müssen Milch kaufen.','Нам треба купити молока.','🛒'],
+['','bezahlen','платити, оплачувати','Kann ich mit Karte bezahlen?','Можна оплатити карткою?','💳'],
+['die','Hose','штани','Die Hose ist zu lang.','Штани задовгі.','👖'],
+['der','Schuh','черевик, туфля','Wo ist mein Schuh?','Де мій черевик?','👞'],
+['das','Kleid','сукня','Das Kleid ist sehr schön.','Сукня дуже гарна.','👗'],
+['die','Jacke','куртка','Nimm deine Jacke mit!','Візьми свою куртку!','🧥']]],
+['A1','people',[
+['die','Familie','родина, сім’я','Meine Familie ist groß.','Моя родина велика.','👪'],
+['die','Mutter','мати, мама','Meine Mutter arbeitet heute nicht.','Моя мама сьогодні не працює.','👩'],
+['der','Vater','батько, тато','Mein Vater ist Arzt.','Мій тато – лікар.','👨'],
+['der','Bruder','брат','Mein Bruder wohnt in Köln.','Мій брат живе в Кельні.','👦'],
+['die','Schwester','сестра','Meine Schwester lernt Deutsch.','Моя сестра вчить німецьку.','👧'],
+['das','Kind','дитина','Das Kind spielt im Garten.','Дитина грається в саду.','🧒'],
+['der','Sohn','син','Mein Sohn ist fünf Jahre alt.','Моєму синові п’ять років.','👶'],
+['die','Tochter','донька','Unsere Tochter geht zur Schule.','Наша донька ходить до школи.','🎀'],
+['die','Eltern','батьки','Meine Eltern leben in Kyjiw.','Мої батьки живуть у Києві.','👫'],
+['der','Freund','друг','Mein Freund heißt Paul.','Мого друга звати Пауль.','🤝'],
+['','schön','гарний, красивий','Das Bild ist sehr schön.','Картина дуже гарна.','🌸'],
+['','müde','втомлений, сонний','Das Kind ist müde.','Дитина втомилася.','😴'],
+['','glücklich','щасливий','Wir sind sehr glücklich.','Ми дуже щасливі.','😊'],
+['','lieben','любити, кохати','Ich liebe meine Familie.','Я люблю свою родину.','❤️'],
+['','helfen','допомагати (+ Dat.)','Können Sie mir helfen?','Можете мені допомогти?','⛑️'],
+['','spielen','гратися, грати','Die Kinder spielen Fußball.','Діти грають у футбол.','⚽'],
+['','tanzen','танцювати','Wir tanzen gern.','Ми любимо танцювати.','💃'],
+['','schwimmen','плавати','Im Sommer schwimmen wir im See.','Улітку ми плаваємо в озері.','🏊'],
+['','schlafen','спати','Das Baby muss schlafen.','Малюкові треба спати.','💤']]],
+['A1','trip',[
+['der','Bahnhof','вокзал','Der Bahnhof ist nicht weit.','Вокзал недалеко.','🚉'],
+['der','Zug','потяг','Der Zug fährt um neun Uhr.','Потяг відходить о дев’ятій.','🚆'],
+['das','Auto','автомобіль, машина','Das Auto ist kaputt.','Машина зламалася.','🚗'],
+['das','Fahrrad','велосипед','Mein Fahrrad ist neu.','Мій велосипед новий.','🚲'],
+['die','Straße','вулиця; дорога','Die Straße ist sehr lang.','Вулиця дуже довга.','🛣️'],
+['die','Stadt','місто','Die Stadt gefällt mir.','Місто мені подобається.','🏙️'],
+['','fahren','їхати','Wir fahren nach Hamburg.','Ми їдемо до Гамбурга.','🚙'],
+['','gehen','йти, ходити','Ich muss nach Hause gehen.','Мені треба йти додому.','🚶'],
+['','fliegen','літати, летіти','Wir fliegen nach Spanien.','Ми летимо до Іспанії.','🛫'],
+['der','Flughafen','аеропорт','Der Flughafen ist sehr groß.','Аеропорт дуже великий.','✈️'],
+['','links','ліворуч','Das Bad ist links.','Ванна кімната ліворуч.','⬅️'],
+['','rechts','праворуч','Gehen Sie hier rechts.','Ідіть тут праворуч.','➡️'],
+['das','Wetter','погода','Wie ist das Wetter heute?','Яка сьогодні погода?','🌤️'],
+['die','Sonne','сонце','Heute scheint die Sonne.','Сьогодні світить сонце.','☀️'],
+['der','Regen','дощ','Der Regen ist kalt.','Дощ холодний.','🌧️'],
+['','kalt','холодний','Der Tee ist schon kalt.','Чай уже холодний.','🥶'],
+['','warm','теплий','Das Wasser ist warm.','Вода тепла.','🔥'],
+['der','Hund','собака','Der Hund ist lieb.','Собака лагідний.','🐶'],
+['die','Katze','кішка','Die Katze schläft.','Кішка спить.','🐱'],
+['die','Blume','квітка','Die Blume ist für dich.','Ця квітка для тебе.','🌷'],
+['der','Baum','дерево','Vor dem Haus steht ein Baum.','Перед будинком стоїть дерево.','🌳']]],
+['A1','health',[
+['der','Arzt','лікар','Ich muss zum Arzt gehen.','Мені треба до лікаря.','👨‍⚕️'],
+['','krank','хворий','Mein Sohn ist krank.','Мій син хворий.','🤒'],
+['','gesund','здоровий; корисний','Meine Oma ist wieder gesund.','Моя бабуся знову здорова.','🥦'],
+['der','Kopf','голова','Mir tut der Kopf weh.','У мене болить голова.','🤕'],
+['die','Hand','рука (кисть)','Gib mir bitte die Hand!','Дай мені, будь ласка, руку!','✋'],
+['das','Auge','око','Mein Auge tut weh.','У мене болить око.','👁️'],
+['der','Fuß','стопа, нога','Mein Fuß tut weh.','У мене болить стопа.','🦶'],
+['das','Bein','нога','Das Bein ist wieder gesund.','Нога знову здорова.','🦵'],
+['die','Apotheke','аптека','Wo ist hier eine Apotheke?','Де тут аптека?','💊']]],
+['A1','work',[
+['','arbeiten','працювати','Ich arbeite in einem Hotel.','Я працюю в готелі.','👷'],
+['die','Arbeit','робота','Meine Arbeit macht Spaß.','Моя робота мені подобається.','💼'],
+['der','Beruf','професія','Was sind Sie von Beruf?','Хто ви за професією?','👩‍🔧'],
+['die','Schule','школа','Die Schule beginnt um acht.','Школа починається о восьмій.','🏫'],
+['','lernen','учити, вчитися','Wir lernen zusammen Deutsch.','Ми разом учимо німецьку.','✏️'],
+['das','Buch','книжка','Das Buch ist interessant.','Книжка цікава.','📕'],
+['','lesen','читати','Ich möchte ein Buch lesen.','Я хочу почитати книжку.','👓'],
+['','schreiben','писати','Bitte schreiben Sie Ihren Namen.','Напишіть, будь ласка, своє ім’я.','✍️'],
+['','hören','слухати; чути','Ich höre gern Musik.','Я люблю слухати музику.','🎧'],
+['der','Lehrer','учитель','Der Lehrer ist sehr nett.','Учитель дуже приємний.','👨‍🏫'],
+['die','Sprache','мова','Welche Sprache sprechen Sie?','Якою мовою ви говорите?','🌐']]],
+['A2','base',[
+['','anders','інакше, по-іншому','Heute ist alles anders.','Сьогодні все інакше.','🔀'],
+['','außerdem','крім того','Ich bin müde und außerdem krank.','Я маю втому й, крім того, хворію.','➕'],
+['','besonders','особливо','Das Buch ist besonders gut.','Книжка особливо хороша.','⭐'],
+['','eigentlich','взагалі-то, власне','Eigentlich habe ich keine Zeit.','Взагалі-то я не маю часу.','🤔'],
+['','genug','достатньо, досить','Wir haben genug Brot.','У нас достатньо хліба.','👌'],
+['','niemand','ніхто','Niemand weiß das.','Ніхто цього не знає.','🤷'],
+['','überall','усюди','Überall liegt Papier.','Усюди лежить папір.','🌍'],
+['','wirklich','справді','Das ist wirklich schön.','Це справді гарно.','💯'],
+['','zuerst','спершу','Zuerst trinke ich Kaffee.','Спершу я п’ю каву.','🥇'],
+['','zuletzt','востаннє; наостанок','Wann warst du zuletzt beim Arzt?','Коли ти востаннє відвідував лікаря?','🏁'],
+['','wenigstens','принаймні, хоча б','Ruf wenigstens an!','Хоча б зателефонуй!','📞'],
+['','natürlich','звичайно, природно','Natürlich helfe ich dir.','Звичайно, я тобі допоможу.','🙌'],
+['','meistens','здебільшого','Meistens fahre ich mit dem Rad.','Здебільшого я їжджу велосипедом.','🚲'],
+['die','Sache','річ, справа','Das ist eine wichtige Sache.','Це важлива справа.','📦'],
+['','beschreiben','описувати','Können Sie die Tasche beschreiben?','Можете описати сумку?','👜'],
+['','beenden','закінчувати, завершувати','Wir müssen das Gespräch beenden.','Нам треба закінчити розмову.','🔚'],
+['','wechseln','міняти, змінювати','Ich möchte den Kurs wechseln.','Я хочу змінити курс.','🔄'],
+['','sicher','упевнений; безпечний','Hier ist es sicher.','Тут безпечно.','🔒'],
+['','stark','сильний','Der Wind ist sehr stark.','Вітер дуже сильний.','💪'],
+['','schwach','слабкий','Nach der Grippe ist er noch schwach.','Після грипу він іще слабкий.','🥀'],
+['','dick','товстий, грубий','Das Buch ist sehr dick.','Книжка дуже товста.','📚'],
+['','dünn','тонкий; худий','Die Jacke ist zu dünn.','Куртка надто тонка.','🧥'],
+['','voll','повний','Der Zug ist ganz voll.','Потяг зовсім повний.','🚆'],
+['','leer','порожній','Die Flasche ist leer.','Пляшка порожня.','🍾'],
+['','weich','м’який','Das Bett ist schön weich.','Ліжко приємно м’яке.','🧸'],
+['','hart','твердий','Das Brot ist schon hart.','Хліб уже твердий.','🥖'],
+['','dunkel','темний','Im Winter ist es früh dunkel.','Узимку рано темно.','🌑']]],
+['A2','people',[
+['','arm','бідний','Viele Menschen sind arm.','Багато людей бідні.','🕳️'],
+['','reich','багатий','Sein Onkel ist sehr reich.','Його дядько дуже багатий.','💰'],
+['','berühmt','відомий, славетний','Die Sängerin ist sehr berühmt.','Співачка дуже відома.','🌟'],
+['','beliebt','популярний, улюблений','Das Spiel ist bei Kindern beliebt.','Ця гра популярна серед дітей.','👍'],
+['','klug','розумний','Unsere Tochter ist sehr klug.','Наша донька дуже розумна.','🦉'],
+['','dumm','дурний','Das war ein dummer Fehler.','Це була дурна помилка.','🙈'],
+['','faul','лінивий','Am Sonntag bin ich gern faul.','У неділю я люблю лінуватися.','🦥'],
+['','freundlich','привітний','Die Kollegen sind sehr freundlich.','Колеги дуже привітні.','🙂'],
+['','streng','суворий','Der Lehrer ist streng.','Учитель суворий.','😠'],
+['','streiten','сваритися, сперечатися','Die Kinder streiten oft.','Діти часто сваряться.','😤'],
+['der','Traum','сон; мрія','Das war nur ein Traum.','Це був лише сон.','💭'],
+['','träumen','мріяти; бачити сон (von + Dat.)','Ich träume von einem Haus.','Я мрію про будинок.','🏡'],
+['der','Witz','жарт, анекдот','Der Witz war gut.','Жарт був хороший.','😂'],
+['der','Wunsch','бажання','Hast du einen Wunsch?','Маєш якесь бажання?','🌠'],
+['','schenken','дарувати','Wir schenken ihr Blumen.','Ми подаруємо їй квіти.','💐'],
+['das','Fest','свято','Das Fest beginnt am Abend.','Свято починається ввечері.','🎉'],
+['der','Spaß','задоволення, веселощі','Viel Spaß im Urlaub!','Гарно провести відпустку!','🎡'],
+['','sammeln','збирати, колекціонувати','Mein Opa sammelt alte Münzen.','Мій дідусь збирає старі монети.','🧺'],
+['','zeichnen','малювати (олівцем)','Er kann sehr gut zeichnen.','Він дуже добре малює.','✏️'],
+['','spannend','захопливий','Der Film war sehr spannend.','Фільм був дуже захопливий.','🍿']]],
+['A2','home',[
+['das','Handtuch','рушник','Das Handtuch ist noch nass.','Рушник іще мокрий.','🧖'],
+['die','Wäsche','білизна, прання','Die Wäsche ist noch nicht trocken.','Білизна ще не суха.','👕'],
+['die','Seife','мило','Die Seife liegt im Bad.','Мило лежить у ванній.','🧼'],
+['die','Schere','ножиці','Hast du eine Schere?','Маєш ножиці?','✂️'],
+['','schmutzig','брудний','Deine Schuhe sind schmutzig.','Твоє взуття брудне.','🐽'],
+['','sauber','чистий','Die Küche ist jetzt sauber.','Кухня тепер чиста.','🧽'],
+['','wecken','будити','Kannst du mich um sechs wecken?','Можеш розбудити мене о шостій?','⏰']]],
+['A2','food',[
+['der','Topf','каструля; горщик','Der Topf ist heiß.','Каструля гаряча.','🍲'],
+['','frisch','свіжий','Das Brot ist ganz frisch.','Хліб зовсім свіжий.','🥖'],
+['','schneiden','різати','Soll ich das Fleisch schneiden?','Мені нарізати м’ясо?','🔪'],
+['die','Süßigkeiten','солодощі','Kinder mögen Süßigkeiten.','Діти люблять солодощі.','🍬'],
+['der','Markt','ринок','Am Samstag ist hier Markt.','У суботу тут ринок.','🍅'],
+['der','Mantel','пальто','Der Mantel ist warm und leicht.','Пальто тепле й легке.','🧣'],
+['der','Stiefel','чобіт','Der linke Stiefel ist kaputt.','Лівий чобіт порвався.','👢'],
+['das','Hemd','сорочка','Das weiße Hemd gefällt mir.','Біла сорочка мені подобається.','👔']]],
+['A2','trip',[
+['die','Brücke','міст','Die Brücke ist sehr alt.','Міст дуже старий.','🌉'],
+['das','Schiff','корабель','Das Schiff fährt um zehn Uhr ab.','Корабель відпливає о десятій.','🚢'],
+['der','Rucksack','рюкзак','Mein Rucksack ist zu schwer.','Мій рюкзак заважкий.','🎒'],
+['der','Schirm','парасоля','Nimm einen Schirm mit!','Візьми із собою парасолю!','☂️'],
+['die','Insel','острів','Wir machen Urlaub auf einer Insel.','Ми відпочиваємо на острові.','🏝️'],
+['die','Hauptstadt','столиця','Berlin ist die Hauptstadt von Deutschland.','Берлін – столиця Німеччини.','🏛️'],
+['','gefährlich','небезпечний','Die Kreuzung ist gefährlich.','Це перехрестя небезпечне.','⚠️'],
+['','windig','вітряний','Am Meer ist es oft windig.','На морі часто вітряно.','🌬️'],
+['das','Pferd','кінь','Das Pferd steht auf der Wiese.','Кінь стоїть на лузі.','🐴'],
+['die','Pflanze','рослина','Die Pflanze braucht mehr Wasser.','Рослині потрібно більше води.','🌿'],
+['der','Verkehr','рух (на дорогах), транспорт','Heute ist viel Verkehr.','Сьогодні великий рух.','🚦']]],
+['A2','health',[
+['die','Krankheit','хвороба','Die Krankheit ist nicht gefährlich.','Хвороба не небезпечна.','🦠'],
+['der','Zahn','зуб','Der Zahn tut sehr weh.','Зуб дуже болить.','🦷'],
+['der','Magen','шлунок','Ich habe Probleme mit dem Magen.','У мене проблеми зі шлунком.','🤢'],
+['das','Ohr','вухо','Mein linkes Ohr tut weh.','У мене болить ліве вухо.','👂'],
+['der','Schmerz','біль','Der Schmerz ist sehr stark.','Біль дуже сильний.','😣'],
+['das','Gesicht','обличчя','Wasch dir bitte das Gesicht!','Помий, будь ласка, обличчя!','🙂'],
+['','vorsichtig','обережний','Sei bitte vorsichtig!','Будь обережніше, будь ласка!','🚸']]],
+['A2','work',[
+['der','Vorschlag','пропозиція','Das ist ein guter Vorschlag.','Це добра пропозиція.','💡'],
+['die','Geschichte','історія; оповідання','Erzähl uns eine Geschichte!','Розкажи нам історію!','📜'],
+['der','Zettel','аркушик, записка','Der Zettel liegt auf dem Tisch.','Записка лежить на столі.','🗒️'],
+['','stattfinden','відбуватися','Der Kurs kann heute nicht stattfinden.','Курс сьогодні не може відбутися.','📌'],
+['die','Werkstatt','майстерня','Das Auto ist in der Werkstatt.','Машина в майстерні.','🔧']]]
 ];
-const LEVELS = ['A2', 'B1', 'B2', 'C1'];
-// рівні перших 215 слів за порядком тем: 0 – A2, 1 – B1, 2 – B2, 3 – C1
-const FIRST = ['1112112121', '1112111122', '1122222122', '1112110012', '1121212221', '010101011110012', '111010111212011', '210111220212112', '011000011002112', '000021021022220', '111222112221212', '111110112212111', '000000000011120', '3'.repeat(45)].join('');
+const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'];
+// рівні перших 215 слів за порядком тем: 1 – A2, 2 – B1, 3 – B2, 4 – C1
+const FIRST = ['2223223232', '2223222233', '2233333233', '2223221123', '2232323332', '121212122221123', '222121222323122', '321222331323223', '122111122113223', '111132132133331', '222333223332323', '222221223323222', '111111111122231', '4'.repeat(45)].join('');
 // META[номер слова] – тема й рівень
 const META = START.map((_, i) => ({ t: i < BASE ? 'base' : THEMES[Math.floor((i - BASE) / 15)][0], l: +FIRST[i] }));
 PACKS.forEach(([l, t, list]) => list.forEach(w => { START.push(w); META.push({ t, l: LEVELS.indexOf(l) }); }));
+// ці слова додано з рівнем A2, але в списку Goethe вони належать до A1; місце в наборі не міняємо через прогрес
+const BASIC = new Set('selbstständig, ausfüllen, gültig, Unterschrift, Miete, Vermieter, umziehen, reparieren, Prüfung, Studium, wiederholen, Abfahrt, Gleis, Ausflug, Fahrkarte, Gepäck, Sehenswürdigkeit, erklären, benutzen, dauern, pünktlich, aufhören, sich kümmern, anbieten, empfehlen, Lösung, verdienen, arbeitslos, Stelle, Praktikum, Kunde, Ausweis, Anmeldung, Termin, unterschreiben, abgeben, Fieber, Schlüssel, Treppe, Aufzug, Stock, Kühlschrank, Unterricht, Hausaufgabe, Fehler, leicht, sich freuen, lachen, ruhig, gefallen, zufrieden, Haltestelle, aussteigen, Ankunft, Koffer, übernachten, Ausgang, Anschluss, Speisekarte, bestellen, Rechnung, schmecken, Gemüse, Getränk, Durst, Angebot, günstig, Größe, bar, Konto, Laden, überweisen, Drucker, Anruf, schicken, See, wandern, Verein, Geschenk, einladen, feiern, gewinnen, Lied, sich treffen, heiraten, Hochzeit, kennenlernen, lustig'.split(', '));
+META.forEach((m, i) => { if (m.l === 1 && BASIC.has(START[i][1])) m.l = 0; });
 // Теми однакові на всіх рівнях, «Розмовне» й «Характер» є лише на C1. [тема, назва, обкладинка, з яких наборів слова]
 const GROUPS = [['base', 'Загальні', 'Kenntnisse', ['base']], ['work', 'Робота й навчання', 'Besprechung', ['work', 'study', 'tech']], ['health', 'Здоров’я й документи', 'Unterlagen', ['health', 'docs']],
   ['home', 'Дім', 'einrichten', ['home', 'c1home']], ['food', 'Їжа й покупки', '#food', ['food', 'shop']], ['trip', 'Дорога й природа', 'Ausflug', ['trip', 'nature']],
   ['people', 'Люди й дозвілля', '#people', ['people', 'feel', 'free']], ['news', 'Суспільство', 'Regierung', ['news']], ['c1talk', 'Розмовне', 'Krimskrams', ['c1talk']], ['c1char', 'Характер', 'Dickkopf', ['c1char']]];
-META.forEach(m => { m.t = !m.l && m.t === 'news' ? 'base' : GROUPS.find(g => g[3].includes(m.t))[0]; });
+META.forEach(m => { m.t = m.l < 2 && m.t === 'news' ? 'base' : GROUPS.find(g => g[3].includes(m.t))[0]; });
 // навіщо людині німецька: ці теми йдуть першими
 const AIMS = [['work', 'Робота', ['work']], ['docs', 'Документи й побут', ['health', 'home', 'food']],
   ['exam', 'Навчання та іспити', ['base', 'news', 'work']], ['life', 'Спілкування й дозвілля', ['people', 'food', 'trip', 'c1talk', 'c1char']]];
 // слова тесту: по 16 на рівень, часті й без схожих українських відповідників, щоб не вгадувати за звучанням
-const TEST = ['Schlüssel vergessen Gewitter verdienen Löffel Treppe pünktlich sparen Nachbar umziehen Fehler plötzlich Kreuzung bestellen lustig Rücken',
+const TEST = ['Schlüssel suchen brauchen Wohnung teuer bezahlen Schwester Arzt Fehler gestern müde Hund Fenster schreiben Rechnung Bahnhof',
+  'vergessen Gewitter Löffel sparen Nachbar plötzlich Kreuzung Rücken Brücke gefährlich aufräumen traurig Vertrag versuchen Unterschied schmutzig',
   'Vorteil vermeiden Ursache zuverlässig Eindruck Voraussetzung Ausnahme verhindern obwohl Behörde Geduld abhängig verbieten Lärm ablehnen Grenze',
   'berücksichtigen Aufwand scheitern angemessen Zuschuss erheblich Umgang gewährleisten misstrauisch umstritten Nachweis verzweifelt Ausmaß bewältigen verdorben vorübergehend',
   'abwägen Tragweite hinfällig Vorbehalt lindern maßgeblich Kluft unverzüglich feilschen wankelmütig Engpass beiläufig verlegen sich_sträuben unabdingbar stichhaltig']
   .map(s => s.split(' ').map(w => START.findIndex(x => x[1] === w.replace('_', ' '))));
 
 /* ---------- основа ---------- */
-const KEY = 'slivtse-v1', SET = 'lv-851';
+const KEY = 'slivtse-v1', SET = 'lv-a1';
 const MAX = 5;                      // рівень 5 в обох напрямках – це 100%
 const GAIN = [1, .7, .5, .3, .1];   // рівень за правильну відповідь: з першої спроби +10%, з другої 7, далі 5, 3 і 1%
 const GAP = [1, 1, 2, 3, 7, 14];    // пауза в днях для 0, 20, 40, 60, 80 і 100%
@@ -1467,7 +1706,7 @@ const builtin = i => { const [art, de, uk, ex, exUk, emo] = START[i]; return { i
 const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ...blank() })), log: {} });
 // перехід зі старіших версій: власні слова, історія й прогрес лишаються, нові теми додаються
 function upgrade(d, raw) {
-  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215 }[d.set] ?? 0;
+  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215, 'lv-851': 851 }[d.set] ?? 0;
   if (!d.set) {                     // перший набір (id s0…s29) замінюємо, його дані лишаємо в копії
     try { localStorage.setItem(KEY + '-a1', raw); } catch {}
     own = own.filter(w => !/^s\d+$/.test(w.id));
@@ -1510,7 +1749,7 @@ const isDue = w => w.n && w.due <= day();
 // round – слів у раунді, goal – карток на день, fresh – нових слів на день (0 – без меж),
 // rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, hide – приховані теми,
 // lvl – слова якого рівня вчимо ('' – ще не питали), aim – навіщо людині німецька, first – незнайомі слова з тесту, вони йдуть першими,
-// add – слова з набору, які людина додала сама, low – чи повторювати вивчене з попереднього рівня: 'on', 'off' або '' (типово: так, але слова A2 – ні)
+// add – слова з набору, які людина додала сама, low – чи повторювати вивчене з попереднього рівня: 'on', 'off' або '' (типово: так, починаючи з рівня B2)
 const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, hide: [], lvl: '', aim: [], first: [], add: [], low: '' };
 const opt = k => S.opt?.[k] ?? OPT[k];
 // optAt – коли налаштування міняли востаннє: з двох пристроїв діють новіші
@@ -1533,8 +1772,8 @@ const metas = new Map(META.map((m, i) => ['b' + i, m]));
 const meta = w => metas.get(w.id);
 const topicOf = w => meta(w)?.t || 'mine';
 const rankOf = w => meta(w)?.l ?? -1;           // номер рівня, -1 – власне слово
-const lvl = () => { const i = LEVELS.indexOf(opt('lvl')); return i < 0 ? 1 : i; };
-const low = () => lvl() > 0 && (opt('low') ? opt('low') === 'on' : lvl() > 1);
+const lvl = () => { const i = LEVELS.indexOf(opt('lvl')); return i < 0 ? 2 : i; };
+const low = () => lvl() > 0 && (opt('low') ? opt('low') === 'on' : lvl() > 2);
 // Видно слова обраного рівня, а з попереднього – лише вже почате (і пропущене в тесті), щоб не забувалося. Інші рівні чекають, їхній прогрес цілий.
 const near = w => { const r = rankOf(w) - lvl(); return r === 0 || r === -1 && low(); };
 const chosen = w => opt('add').includes(w.id) || opt('first').includes(w.id) && near(w);
@@ -2395,7 +2634,7 @@ function pickLevel(i) {
   setOpt('lvl', LEVELS[i]);
 }
 // усі слова рівня вже почато: час запропонувати наступний
-const ready = () => { const l = S.words.filter(w => rankOf(w) === lvl() && !hidden(topicOf(w))); return lvl() < 3 && l.length > 0 && l.every(w => w.n); };
+const ready = () => { const l = S.words.filter(w => rankOf(w) === lvl() && !hidden(topicOf(w))); return lvl() < 4 && l.length > 0 && l.every(w => w.n); };
 
 // слово є в наборі, але сховане через рівень або вимкнену тему: додаємо його до навчання
 function bring(w) {
@@ -2455,7 +2694,7 @@ function askNext() {
 }
 function test() {
   ses = null; quiz = { at: lvl(), got: LEVELS.map(() => [0, 0]), used: [], right: [], miss: [], done: false };
-  if (!opt('lvl')) quiz.at = 1;
+  if (!opt('lvl')) quiz.at = 2;
   askNext();
   if (view() !== 'learn') location.hash = '#learn';
   render(); scrollTo(0, 0);
@@ -2473,11 +2712,11 @@ function step() {
   const { got, used } = quiz, part = i => got[i][0] / got[i][1], ok = i => got[i][1] > 0 && part(i) >= .8;
   const bad = LEVELS.findIndex((_, i) => got[i][1] > 0 && !ok(i)), top = LEVELS.findLastIndex((_, i) => ok(i));
   let to = -1;
-  if (bad < 0) to = top < 3 ? top + 1 : -1;                 // досі все знає: вище
+  if (bad < 0) to = top < 4 ? top + 1 : -1;                 // досі все знає: вище
   else if (bad > 0 && !got[bad - 1][1]) to = bad - 1;       // забагато незнайомих: нижче
   else if (bad > 0) to = [bad - 1, bad].filter(i => got[i][1] < 2 * BLOCK && part(i) > .5 && part(i) < 1).sort((x, y) => Math.abs(part(x) - .8) - Math.abs(part(y) - .8))[0] ?? -1;
   if (to >= 0 && used.length + BLOCK <= LIMIT) quiz.at = to;
-  else Object.assign(quiz, { done: true, level: bad >= 0 ? bad : Math.min(3, top + 1) });
+  else Object.assign(quiz, { done: true, level: bad >= 0 ? bad : Math.min(4, top + 1) });
 }
 // знайомі слова одразу стають на 80% і за тиждень прийдуть на перевірку, незнайомі підуть у перші раунди
 function take() {
@@ -2496,7 +2735,7 @@ ${deck('card', `<div id="focus" tabindex="-1"><p class="ask">Що означає
 <div class="acts by-gap">${opts.map(j => `<button class="btn quiet" data-act="answer" data-id="${j}">${esc(short(START[j][2]))}</button>`).join('')}<button class="btn hard one" data-act="answer" data-id="">Не знаю</button></div></section>`;
 }
 function quizEnd() {
-  const { got, level } = quiz, below1 = level > 1 || opt('low') === 'on' || !S.hi && !S.words.some(w => w.n), mine = l => l.filter(i => META[i].l === level || META[i].l === level - 1 && below1), right = mine(quiz.right), miss = mine(quiz.miss), below = level > 0 && got[level - 1][1] > 0, top = level === 3 && got[3][1] && got[3][0] / got[3][1] >= .8;
+  const { got, level } = quiz, below1 = level > 2 || opt('low') === 'on' || !S.hi && !S.words.some(w => w.n), mine = l => l.filter(i => META[i].l === level || META[i].l === level - 1 && below1), right = mine(quiz.right), miss = mine(quiz.miss), below = level > 0 && got[level - 1][1] > 0, top = level === 4 && got[4][1] && got[4][0] / got[4][1] >= .8;
   const lead = top ? 'Ти знаєш майже все, що ми спитали. Лишаються рідкісні слова.' : below ? `Слова ${LEVELS[level - 1]} ти вже добре знаєш.` : level ? 'Саме тут починаються незнайомі слова.' : 'Візьмемо найпотрібніші слова й від них підемо далі.';
   return `<section class="end quizend">${catSit()}<h1 id="focus" tabindex="-1">Починаємо зі слів ${LEVELS[level]}</h1><p class="lead soft">${lead}</p>
 <ul class="gains">${got.map(([ok, all], i) => all ? `<li><span>Слова ${LEVELS[i]}</span><i><b style="width:${ok / all * 100}%"></b></i><strong>${ok} з ${all}</strong></li>` : '').join('')}</ul>
@@ -2506,14 +2745,14 @@ function quizEnd() {
 
 /* ---------- перший запуск ---------- */
 // людина каже, який рівень уже має, а вчить слова наступного
-const ASK = [['A1', 'починаю або знаю основи'], ['A2', 'розумію прості фрази'], ['B1', 'порозуміюся в щоденних справах'], ['B2 і вище', 'говорю вільно, але бракує слів']];
+const ASK = [['З нуля', 'ще майже нічого не знаю'], ['A1', 'знаю основи'], ['A2', 'розумію прості фрази'], ['B1', 'порозуміюся в щоденних справах'], ['B2 і вище', 'говорю вільно, але бракує слів']];
 // новій людині – вітання, а тим, хто вже вчиться, – коротке пояснення, що змінилося
 const askLevel = () => {
   const old = S.hi || S.words.some(w => w.n);
   return `<section class="welcome"><div class="hello">${catSit()}<p class="bubble" lang="de">${old ? 'Neu!' : 'Hallo!'}</p></div>
-<h1>${old ? 'Який у тебе рівень?' : 'Привіт! Який у тебе рівень німецької?'}</h1><p class="lead soft">${old ? `Слів стало ${START.length}, від A2 до C1. Вкажи рівень, і нові слова будуть саме для тебе. Твій прогрес лишається.` : 'Це «Слівце»: німецькі слова на кожен день. Під твій рівень підберемо, з чого почати.'}</p>
+<h1>${old ? 'Який у тебе рівень?' : 'Привіт! Який у тебе рівень німецької?'}</h1><p class="lead soft">${old ? `Слів стало ${START.length}, від A1 до C1. Вкажи рівень, і нові слова будуть саме для тебе. Твій прогрес лишається.` : 'Це «Слівце»: німецькі слова на кожен день. Під твій рівень підберемо, з чого почати.'}</p>
 <div class="levels">${ASK.map(([l, t], i) => `<button data-act="level" data-id="${i}"><b>${l}</b><span>${t}<em>вчитимеш слова ${LEVELS[i]}</em></span></button>`).join('')}</div>
-<button class="btn big quiet" data-act="test">Не знаю – пройти тест на 2&nbsp;хвилини</button>${old ? '<button class="say" data-act="level" data-id="1">Пізніше</button>' : ''}</section>`;
+<button class="btn big quiet" data-act="test">Не знаю – пройти тест на 2&nbsp;хвилини</button>${old ? '<button class="say" data-act="level" data-id="2">Пізніше</button>' : ''}</section>`;
 };
 const aimChips = () => `<div class="seg aims">${AIMS.map(([k, t]) => `<label><input type="checkbox" data-aim="${k}" id="aim-${k}" ${opt('aim').includes(k) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
 const welcome = () => `<section class="welcome"><div class="hello">${catSit()}<p class="bubble" lang="de">Super!</p></div>

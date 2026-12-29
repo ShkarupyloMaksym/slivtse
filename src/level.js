@@ -6,7 +6,7 @@ function pickLevel(i) {
   setOpt('lvl', LEVELS[i]);
 }
 // усі слова рівня вже почато: час запропонувати наступний
-const ready = () => { const l = S.words.filter(w => rankOf(w) === lvl() && !hidden(topicOf(w))); return lvl() < 3 && l.length > 0 && l.every(w => w.n); };
+const ready = () => { const l = S.words.filter(w => rankOf(w) === lvl() && !hidden(topicOf(w))); return lvl() < 4 && l.length > 0 && l.every(w => w.n); };
 
 // слово є в наборі, але сховане через рівень або вимкнену тему: додаємо його до навчання
 function bring(w) {
@@ -66,7 +66,7 @@ function askNext() {
 }
 function test() {
   ses = null; quiz = { at: lvl(), got: LEVELS.map(() => [0, 0]), used: [], right: [], miss: [], done: false };
-  if (!opt('lvl')) quiz.at = 1;
+  if (!opt('lvl')) quiz.at = 2;
   askNext();
   if (view() !== 'learn') location.hash = '#learn';
   render(); scrollTo(0, 0);
@@ -84,11 +84,11 @@ function step() {
   const { got, used } = quiz, part = i => got[i][0] / got[i][1], ok = i => got[i][1] > 0 && part(i) >= .8;
   const bad = LEVELS.findIndex((_, i) => got[i][1] > 0 && !ok(i)), top = LEVELS.findLastIndex((_, i) => ok(i));
   let to = -1;
-  if (bad < 0) to = top < 3 ? top + 1 : -1;                 // досі все знає: вище
+  if (bad < 0) to = top < 4 ? top + 1 : -1;                 // досі все знає: вище
   else if (bad > 0 && !got[bad - 1][1]) to = bad - 1;       // забагато незнайомих: нижче
   else if (bad > 0) to = [bad - 1, bad].filter(i => got[i][1] < 2 * BLOCK && part(i) > .5 && part(i) < 1).sort((x, y) => Math.abs(part(x) - .8) - Math.abs(part(y) - .8))[0] ?? -1;
   if (to >= 0 && used.length + BLOCK <= LIMIT) quiz.at = to;
-  else Object.assign(quiz, { done: true, level: bad >= 0 ? bad : Math.min(3, top + 1) });
+  else Object.assign(quiz, { done: true, level: bad >= 0 ? bad : Math.min(4, top + 1) });
 }
 // знайомі слова одразу стають на 80% і за тиждень прийдуть на перевірку, незнайомі підуть у перші раунди
 function take() {
@@ -107,7 +107,7 @@ ${deck('card', `<div id="focus" tabindex="-1"><p class="ask">Що означає
 <div class="acts by-gap">${opts.map(j => `<button class="btn quiet" data-act="answer" data-id="${j}">${esc(short(START[j][2]))}</button>`).join('')}<button class="btn hard one" data-act="answer" data-id="">Не знаю</button></div></section>`;
 }
 function quizEnd() {
-  const { got, level } = quiz, below1 = level > 1 || opt('low') === 'on' || !S.hi && !S.words.some(w => w.n), mine = l => l.filter(i => META[i].l === level || META[i].l === level - 1 && below1), right = mine(quiz.right), miss = mine(quiz.miss), below = level > 0 && got[level - 1][1] > 0, top = level === 3 && got[3][1] && got[3][0] / got[3][1] >= .8;
+  const { got, level } = quiz, below1 = level > 2 || opt('low') === 'on' || !S.hi && !S.words.some(w => w.n), mine = l => l.filter(i => META[i].l === level || META[i].l === level - 1 && below1), right = mine(quiz.right), miss = mine(quiz.miss), below = level > 0 && got[level - 1][1] > 0, top = level === 4 && got[4][1] && got[4][0] / got[4][1] >= .8;
   const lead = top ? 'Ти знаєш майже все, що ми спитали. Лишаються рідкісні слова.' : below ? `Слова ${LEVELS[level - 1]} ти вже добре знаєш.` : level ? 'Саме тут починаються незнайомі слова.' : 'Візьмемо найпотрібніші слова й від них підемо далі.';
   return `<section class="end quizend">${catSit()}<h1 id="focus" tabindex="-1">Починаємо зі слів ${LEVELS[level]}</h1><p class="lead soft">${lead}</p>
 <ul class="gains">${got.map(([ok, all], i) => all ? `<li><span>Слова ${LEVELS[i]}</span><i><b style="width:${ok / all * 100}%"></b></i><strong>${ok} з ${all}</strong></li>` : '').join('')}</ul>
@@ -117,14 +117,14 @@ function quizEnd() {
 
 /* ---------- перший запуск ---------- */
 // людина каже, який рівень уже має, а вчить слова наступного
-const ASK = [['A1', 'починаю або знаю основи'], ['A2', 'розумію прості фрази'], ['B1', 'порозуміюся в щоденних справах'], ['B2 і вище', 'говорю вільно, але бракує слів']];
+const ASK = [['З нуля', 'ще майже нічого не знаю'], ['A1', 'знаю основи'], ['A2', 'розумію прості фрази'], ['B1', 'порозуміюся в щоденних справах'], ['B2 і вище', 'говорю вільно, але бракує слів']];
 // новій людині – вітання, а тим, хто вже вчиться, – коротке пояснення, що змінилося
 const askLevel = () => {
   const old = S.hi || S.words.some(w => w.n);
   return `<section class="welcome"><div class="hello">${catSit()}<p class="bubble" lang="de">${old ? 'Neu!' : 'Hallo!'}</p></div>
-<h1>${old ? 'Який у тебе рівень?' : 'Привіт! Який у тебе рівень німецької?'}</h1><p class="lead soft">${old ? `Слів стало ${START.length}, від A2 до C1. Вкажи рівень, і нові слова будуть саме для тебе. Твій прогрес лишається.` : 'Це «Слівце»: німецькі слова на кожен день. Під твій рівень підберемо, з чого почати.'}</p>
+<h1>${old ? 'Який у тебе рівень?' : 'Привіт! Який у тебе рівень німецької?'}</h1><p class="lead soft">${old ? `Слів стало ${START.length}, від A1 до C1. Вкажи рівень, і нові слова будуть саме для тебе. Твій прогрес лишається.` : 'Це «Слівце»: німецькі слова на кожен день. Під твій рівень підберемо, з чого почати.'}</p>
 <div class="levels">${ASK.map(([l, t], i) => `<button data-act="level" data-id="${i}"><b>${l}</b><span>${t}<em>вчитимеш слова ${LEVELS[i]}</em></span></button>`).join('')}</div>
-<button class="btn big quiet" data-act="test">Не знаю – пройти тест на 2&nbsp;хвилини</button>${old ? '<button class="say" data-act="level" data-id="1">Пізніше</button>' : ''}</section>`;
+<button class="btn big quiet" data-act="test">Не знаю – пройти тест на 2&nbsp;хвилини</button>${old ? '<button class="say" data-act="level" data-id="2">Пізніше</button>' : ''}</section>`;
 };
 const aimChips = () => `<div class="seg aims">${AIMS.map(([k, t]) => `<label><input type="checkbox" data-aim="${k}" id="aim-${k}" ${opt('aim').includes(k) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
 const welcome = () => `<section class="welcome"><div class="hello">${catSit()}<p class="bubble" lang="de">Super!</p></div>
