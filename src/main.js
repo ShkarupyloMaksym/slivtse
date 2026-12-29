@@ -2,7 +2,7 @@
 const act = {
   start: () => start(ses?.kind || 'cards'), write: () => start('write'), art: () => start('art'), gap: () => start('gap'), hear: () => start('hear'),
   hardest() { S.topic = 'hard'; save(); start('cards'); },
-  reveal, choose, back, yes: () => claim(true), no: () => claim(false), easy: () => rate(true), hard: () => rate(false), giveup: () => check(''),
+  reveal: () => reveal(), choose, back, easy: () => rate(true), hard: () => rate(false), giveup: () => check(''),
   stop() { ses = null; if (TTS) speechSynthesis.cancel(); render(); scrollTo(0, 0); },
   say: id => say(full(find(id || ses.q[0].id))), slow: id => say(full(find(id || ses.q[0].id)), false, true),
   demo: () => say('Guten Tag! Schön, dass du da bist.'),
@@ -51,12 +51,12 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (!ses || view() !== 'learn' || $('dialog[open]') || ses.kind !== 'cards' || !ses.q.length || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === ' ' && !ses.open && !e.target.closest('button,a')) { e.preventDefault(); reveal(); }
-  else if (e.key === 'ArrowLeft') ses.open ? rate(true) : claim(true);
-  else if (e.key === 'ArrowRight') ses.open ? rate(false) : claim(false);
+  else if (e.key === 'ArrowLeft') ses.open ? rate(true) : reveal();
+  else if (e.key === 'ArrowRight') ses.open ? rate(false) : reveal();
 });
 addEventListener('hashchange', () => { if (starting) return; render(); scrollTo(0, 0); });
 addEventListener('storage', e => { if (e.key === KEY && e.newValue) { S = load(); applyLook(); if (!$('dialog[open]')) render(); } });
-document.addEventListener('visibilitychange', () => { if (document.hidden) hold(); else if (view() === 'learn' && !ses && !starting) render(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && view() === 'learn' && !ses && !starting) render(); });
 document.addEventListener('visibilitychange', async () => {
   if (!box || document.hidden && !dirty()) return;
   await sync();

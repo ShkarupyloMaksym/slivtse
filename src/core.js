@@ -69,9 +69,9 @@ const today = () => S.log[day()] || { r: 0 };
 const isDue = w => w.n && w.due <= day();
 
 /* ---------- налаштування ---------- */
-// round – слів у раунді, goal – карток на день, fresh – нових слів на день (0 – без меж), peek – скільки секунд видно переклад після «Знаю» (0 – до натискання),
+// round – слів у раунді, goal – карток на день, fresh – нових слів на день (0 – без меж),
 // rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, off – приховані теми
-const OPT = { round: 10, goal: 20, fresh: 0, peek: 3, rate: .9, buzz: true, look: 'light', cat: true, off: [] };
+const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, off: [] };
 const opt = k => S.opt?.[k] ?? OPT[k];
 const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; save(); };
 

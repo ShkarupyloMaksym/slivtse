@@ -1,5 +1,5 @@
 /* ---------- раунд ---------- */
-let ses = null, query = '', sort = '', listTopic = 'all', editing = null, peekT = 0;
+let ses = null, query = '', sort = '', listTopic = 'all', editing = null;
 // з якого боку починає вправа: a – з німецької, b – з української, g – артикль, h – на слух
 const SIDE = { cards: 'a', write: 'b', gap: 'a', art: 'g', hear: 'h' };
 const FREE = d => d === 'g' || d === 'h';      // артиклі й диктант відсотків не змінюють
@@ -17,7 +17,7 @@ function start(kind = 'cards') {
     : (l => [...l.filter(w => !done(w)), ...neu, ...l.filter(done)])([...due, ...rest])).slice(0, size);
   if (!pick.length) pick = neu.slice(0, size);
   ses = { kind, q: shuffle(pick).map(w => ({ id: w.id, d: SIDE[kind] })), ids: pick.map(w => w.id), was: Object.fromEntries(pick.map(w => [w.id, pct(w)])),
-    ok: [], miss: [], tries: {}, seen: [], steps: 0, t: 0, open: false, claim: '', mood: '' };
+    ok: [], miss: [], tries: {}, seen: [], steps: 0, t: 0, open: false, mood: '' };
   if (view() !== 'learn') location.hash = '#learn';
   render(); focusWord(); rise(); voice();
 }
@@ -36,7 +36,7 @@ function next() {
 const tryNo = c => (ses.tries[c.id + c.d] || 0) + 1;
 function rate(easy, dx) {
   if (!ses?.open) return;
-  hold(); fly(easy, dx); buzz(easy);
+  fly(easy, dx); buzz(easy);
   const date = day(), prev = structuredClone({ ses: { ...ses, prev: null }, w: { ...find(ses.q[0].id), img: undefined }, date, log: S.log[date] });
   const c = ses.q.shift(), { id, d, x } = c, w = find(id), key = id + d, t = ++ses.t, free = FREE(d), l = today();
   ses.seen.push(id);
@@ -64,7 +64,7 @@ function rate(easy, dx) {
       }
     }
   }
-  ses.open = false; ses.claim = ''; ses.mood = easy ? 'yes' : 'no'; ses.prev = prev;
+  ses.open = false; ses.mood = easy ? 'yes' : 'no'; ses.prev = prev;
   next(); save(); render(); focusWord();
   if (ses.q.length) { rise(); voice(); }
 }
@@ -75,23 +75,13 @@ function back() {
   if (!w) return;
   FIELDS.forEach(k => w[k] = p.w[k]);
   if (p.log) S.log[p.date] = p.log; else delete S.log[p.date];
-  ses = { ...p.ses, claim: '' };
+  ses = p.ses;
   save(); render(); focusWord();
 }
-// торкнулися картки: показуємо переклад, оцінка буде потім
-function reveal() { if (ses && !ses.open && ses.kind === 'cards') { ses.open = true; render(); turn(); if (ses.q[0].d === 'b') voice(); $('.ans')?.focus({ preventScroll: true }); whole(); } }
+// торкнулися картки чи посунули її в будь-який бік: показуємо переклад, оцінка буде потім
+function reveal(dx, dy) { if (ses && !ses.open && ses.kind === 'cards') { ses.open = true; render(); turn(dx, dy); if (ses.q[0].d === 'b') voice(); $('.ans')?.focus({ preventScroll: true }); whole(); } }
 // довгий приклад на малому екрані: підсуваємо сторінку, щоб переклад було видно повністю
 const whole = () => { const o = $('.ans').getBoundingClientRect().bottom - $('.acts').getBoundingClientRect().top + 10; if (o > 0) scrollBy(0, o); };
-// відповіли «знаю» чи «не знаю» ще до перекладу: картка все одно перегортається, щоб можна було себе перевірити
-function claim(yes, dx) {
-  if (!ses || ses.open || ses.kind !== 'cards') return;
-  ses.open = true; ses.claim = yes ? 'yes' : 'no';
-  render(); turn(dx); if (ses.q[0].d === 'b') voice();
-  $('#go')?.focus({ preventScroll: true }); whole();
-  if (yes && opt('peek') && !still.matches) peekT = setTimeout(() => rate(true), opt('peek') * 1000);
-}
-// хтось роздивляється картку – не поспішаємо
-function hold() { clearTimeout(peekT); peekT = 0; $('.count')?.classList.remove('count'); }
 const focusWord = () => { ($('#t-word') || $('#focus'))?.focus({ preventScroll: true }); scrollTo(0, 0); };
 
 /* ---------- «напиши слово» й диктант ---------- */
@@ -159,7 +149,7 @@ function choose(id) {
 
 /* ---------- рух карток ---------- */
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-const turn = (dx = 0) => { if (!still.matches) $('.deck .card')?.animate([{ transform: `translateX(${dx}px) rotate(${dx / 22}deg) rotateY(-80deg)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' }); };
+const turn = (dx = 0, dy = 0) => { if (!still.matches) $('.deck .card')?.animate([{ transform: `translate(${dx}px,${dy}px) rotate(${dx / 22}deg) rotateY(${dx > 0 ? 80 : -80}deg)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' }); };
 // копія картки відлітає вбік, а справжня наступна вже на екрані: рух нічого не затримує
 function fly(easy, dx = 0) {
   const c = $('.deck .card');
@@ -177,35 +167,40 @@ function fly(easy, dx = 0) {
 }
 const rise = () => { if (!still.matches) $('.deck .card')?.animate([{ transform: 'translateY(10px) scale(.94) rotate(-1.2deg)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.9,.3,1.2)' }); };
 let drag = null, eatClick = false;
+const SURE = 56;   // стільки пікселів убік – і відповідь зараховано; тоді ж напис «Знаю» чи «Не знаю» стає повністю видимим
+// якщо сторінка вміщається на екран, прокручувати нічого: браузер не перехоплює рух, і навскісний жест теж рахується
+const fit = () => document.body.classList.toggle('fit', document.documentElement.scrollHeight <= innerHeight + 1);
+addEventListener('resize', fit); document.fonts?.ready.then(fit);
+// пальцем картку можна тягнути з будь-якого місця екрана, навіть із кнопок унизу; мишкою – лише саму картку
 document.addEventListener('pointerdown', e => {
   eatClick = false;
-  const c = e.target.closest('.deck .card');
-  if (c) hold();
-  if (c && ses && ses.kind === 'cards' && e.isPrimary && !e.button && !e.target.closest('.say,a,input')) drag = { c, id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, on: false };
+  const c = $('.deck .card'), from = e.target.closest(e.pointerType === 'mouse' ? '.deck .card' : '#app');
+  if (c && from && ses?.kind === 'cards' && e.isPrimary && !e.button) drag = { c, id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, dy: 0, on: false, min: e.target.closest('button') ? 16 : 8 };
 });
 document.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return;
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  const { c, min } = drag, free = document.body.classList.contains('fit'), dx = e.clientX - drag.x, dy = !ses.open && free ? e.clientY - drag.y : 0;
   if (!drag.on) {
-    if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
-    if (Math.abs(dx) < 10) return;
-    drag.on = true; try { drag.c.setPointerCapture(drag.id); } catch {}
+    if (!free && Math.abs(e.clientY - drag.y) > Math.max(12, Math.abs(dx))) { drag = null; return; }
+    if (Math.hypot(dx, dy) < min) return;
+    drag.on = true; c.getAnimations().forEach(a => a.cancel()); try { c.setPointerCapture(drag.id); } catch {}
   }
-  drag.dx = dx;
-  drag.c.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`;
-  const k = Math.min(1, Math.abs(dx) / 90);
-  drag.c.querySelector('.know').style.opacity = dx < 0 ? k : 0; drag.c.querySelector('.again').style.opacity = dx > 0 ? k : 0;
+  drag.dx = dx; drag.dy = dy;
+  c.style.transform = `translate(${dx}px,${dy}px) rotate(${dx / 22}deg)`;
+  if (!ses.open) return;
+  const k = Math.min(1, Math.abs(dx) / SURE);
+  c.querySelector('.know').style.opacity = dx < 0 ? k : 0; c.querySelector('.again').style.opacity = dx > 0 ? k : 0;
 });
 const drop = e => {
   if (!drag || e.pointerId !== drag.id) return;
-  const { c, dx, on, t } = drag; drag = null;
+  const { c, dx, dy, on, t } = drag, up = e.type === 'pointerup'; drag = null;
   if (!on) return;
   eatClick = true;
-  const go = e.type === 'pointerup' && (Math.abs(dx) > Math.min(110, c.offsetWidth * .3) || Math.abs(dx) > 40 && Math.abs(dx) / (e.timeStamp - t) > .6);
-  // вліво – знаю, вправо – не знаю; закрита картка спершу показує переклад
-  if (go) return ses.open ? rate(dx < 0, dx) : claim(dx < 0, dx);
+  // закрита картка від будь-якого руху показує переклад; відкрита: вліво – знаю, вправо – не знаю
+  if (up && !ses.open) return reveal(dx, dy);
+  if (up && (Math.abs(dx) >= SURE || Math.abs(dx) > 24 && Math.abs(dx) / (e.timeStamp - t) > .35)) return rate(dx < 0, dx);
   c.style.transform = ''; c.querySelectorAll('.stamp').forEach(s => s.style.opacity = 0);
-  if (!still.matches) c.animate([{ transform: `translateX(${dx}px) rotate(${dx / 22}deg)` }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
+  if (!still.matches) c.animate([{ transform: `translate(${dx}px,${dy}px) rotate(${dx / 22}deg)` }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
 };
 document.addEventListener('pointerup', drop); document.addEventListener('pointercancel', drop);
 document.addEventListener('click', e => { if (eatClick) { eatClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
