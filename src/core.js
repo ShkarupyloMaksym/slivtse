@@ -1,5 +1,5 @@
 /* ---------- основа ---------- */
-const KEY = 'slivtse-v1', SET = 'b2-170';
+const KEY = 'slivtse-v1', SET = 'b2-c1-215';
 const MAX = 5;                      // рівень 5 в обох напрямках – це 100%
 const GAIN = [1, .7, .5, .3, .1];   // рівень за правильну відповідь: з першої спроби +10%, з другої 7, далі 5, 3 і 1%
 const GAP = [1, 1, 2, 3, 7, 14];    // пауза в днях для 0, 20, 40, 60, 80 і 100%
@@ -37,13 +37,15 @@ const builtin = i => { const [art, de, uk, ex, exUk, emo] = START[i]; return { i
 const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ...blank() })), log: {} });
 // перехід зі старіших версій: власні слова, історія й прогрес лишаються, нові теми додаються
 function upgrade(d, raw) {
-  let own = d.words, from = { b2: 30, 'b2-50': BASE }[d.set] ?? 0;
+  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170 }[d.set] ?? 0;
   if (!d.set) {                     // перший набір (id s0…s29) замінюємо, його дані лишаємо в копії
     try { localStorage.setItem(KEY + '-a1', raw); } catch {}
     own = own.filter(w => !/^s\d+$/.test(w.id));
   }
   own = own.map(({ box, ...w }) => box === undefined ? w : { ...w, a: Math.min(MAX, box), b: 0 });
-  return { ...d, set: SET, words: [...own, ...fresh().words.slice(from).filter(w => !own.some(o => full(o) === full(w)))] };
+  // теми вже вибирали: складні додаємо до вимкнених, інакше це зробить OPT
+  const o = d.opt?.off ? { ...d.opt, off: [...new Set([...d.opt.off, ...EXTRA])] } : d.opt;
+  return { ...d, set: SET, opt: o, words: [...own, ...fresh().words.slice(from).filter(w => !own.some(o => full(o) === full(w)))] };
 }
 function load() {
   let raw = null;
@@ -71,7 +73,7 @@ const isDue = w => w.n && w.due <= day();
 /* ---------- налаштування ---------- */
 // round – слів у раунді, goal – карток на день, fresh – нових слів на день (0 – без меж),
 // rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, off – приховані теми
-const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, off: [] };
+const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, off: EXTRA };
 const opt = k => S.opt?.[k] ?? OPT[k];
 const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; save(); };
 
@@ -90,7 +92,7 @@ const slip = (w, d) => { if (touch(w, d)) w[d] = r1(Math.max(0, w[d] - 1)); };
 /* ---------- теми ---------- */
 const topicOf = w => { const i = /^b\d+$/.test(w.id) ? +w.id.slice(1) : -1; return i < 0 ? 'mine' : i < BASE ? 'base' : THEMES[Math.floor((i - BASE) / 15)][0]; };
 const TOPICS = [['all', 'Усі разом', 'Vielfalt'], ['hard', 'Складні', 'Aufwand'], ['mine', 'Мої слова', '#mine'], ['base', 'Загальні', 'Kenntnisse'],
-  ...THEMES.map(([id, name]) => [id, name, { work: 'Besprechung', docs: 'Unterlagen', health: 'untersuchen', home: 'einrichten', study: 'Abschluss', feel: 'Zuneigung', news: 'Regierung', trip: 'Ausflug' }[id]])];
+  ...THEMES.map(([id, name]) => [id, name, { work: 'Besprechung', docs: 'Unterlagen', health: 'untersuchen', home: 'einrichten', study: 'Abschluss', feel: 'Zuneigung', news: 'Regierung', trip: 'Ausflug', c1home: 'Dübel', c1talk: 'Krimskrams', c1char: 'Dickkopf' }[id]])];
 const topicName = t => TOPICS.find(x => x[0] === t)[1];
 const hidden = t => opt('off').includes(t);
 const visible = () => S.words.filter(w => !hidden(topicOf(w)));

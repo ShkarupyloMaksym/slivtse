@@ -12,7 +12,7 @@
 
 ## Що де лежить
 
-- `src/` – застосунок частинами: `words.js` (170 слів у темах), `core.js` (дані, налаштування, відсотки), `learn.js` (раунди, рух карток, голос), `pics.js` і `art.js` (малюнки), `views.js` (екрани), `dialogs.js`, `telegram.js`, `main.js`, `style.css`.
+- `src/` – застосунок частинами: `words.js` (215 слів у темах; теми з `EXTRA` – рівень C1, спершу вимкнені), `core.js` (дані, налаштування, відсотки), `learn.js` (раунди, рух карток, голос), `pics.js` і `art.js` (малюнки), `views.js` (екрани), `dialogs.js`, `telegram.js`, `main.js`, `style.css`.
 - `scripts/build.mjs` – складає `src/` в одну сторінку `public/index.html`. Після змін у `src/` її треба запустити.
 - `scripts/icons.mjs` – малює іконки, `scripts/cloudflare.mjs` – викладає `public/` на Cloudflare Pages.
 - `netlify/functions/word.mjs` – перекладає нове слово через Claude (Netlify AI Gateway), на місяць дозволено 80 перекладів.

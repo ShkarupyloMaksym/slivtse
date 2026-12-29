@@ -9,7 +9,7 @@ const dial = (r, goal) => {
 };
 const topicBar = more => {
   const l = topics();
-  return `<div class="topics" role="group" aria-label="Тема" style="--cols:${Math.ceil((l.length + !!more) / 2)}">${l.map(([t, name, pic]) => { const p = average(t === 'all' ? opened() : words4(t)); return `<button data-act="topic" data-id="${t}" aria-pressed="${t === topic()}">${cover(drawn(pic))}<span class="tn"><strong>${name}</strong><span class="tb"><i><b style="width:${p}%"></b></i><small>${p}%</small></span></span></button>`; }).join('')}${more ? `<a class="more" href="#settings"><span>${PLUS}</span>Вибрати теми</a>` : ''}</div>`;
+  return `<div class="topics" role="group" aria-label="Тема" style="--cols:${Math.ceil((l.length + !!more) / 2)}">${l.map(([t, name, pic]) => { const p = average(t === 'all' ? opened() : words4(t)); return `<button data-act="topic" data-id="${t}" aria-pressed="${t === topic()}">${cover(drawn(pic) + (EXTRA.includes(t) ? '<b class="c1">C1</b>' : ''))}<span class="tn"><strong>${name.replace(' (C1)', '')}</strong><span class="tb"><i><b style="width:${p}%"></b></i><small>${p}%</small></span></span></button>`; }).join('')}${more ? `<a class="more" href="#settings"><span>${PLUS}</span>Вибрати теми</a>` : ''}</div>`;
 };
 const MODES = [
   ['write', 'Напиши', 'слово німецькою', '<path d="M8 32h24" stroke="#1f4d3a" stroke-width="3"/><path d="M11 27l2-7L27 6l6 6-14 14z" fill="#ec8a3c"/><path d="M27 6l6 6-3 3-6-6z" fill="#b23f3b"/><path d="M11 27l2-7 6 6z" fill="#fdeccb"/>'],
@@ -43,7 +43,7 @@ ${S.words.length ? `<div class="modes" role="group" aria-label="Вправи">${
 }
 // перший запуск: людина обирає, що їй потрібно
 const welcome = () => `<section class="welcome"><div class="hello">${catSit()}<p class="bubble" lang="de">Hallo!</p></div>
-<h1>Привіт! Що хочеш учити?</h1><p class="lead soft">Це «Слівце»: німецькі слова на кожен день, рівень B1–B2. Залиш увімкненими теми, які тобі потрібні. Змінити вибір можна будь-коли в налаштуваннях.</p>
+<h1>Привіт! Що хочеш учити?</h1><p class="lead soft">Це «Слівце»: німецькі слова на кожен день, рівень B1–B2, а для охочих є й теми C1. Залиш увімкненими теми, які тобі потрібні. Змінити вибір можна будь-коли в налаштуваннях.</p>
 <div class="picks">${topicFlips()}</div>
 <h2>Скільки карток на день?</h2>${seg('goal', opt('goal'), [[10, '10'], [20, '20'], [30, '30'], [50, '50']])}
 <button class="btn big" data-act="hello">Почати</button></section>`;
@@ -137,7 +137,7 @@ function progress() {
   const max = Math.max(1, ...d.map(x => x.r)), tough = visible().filter(w => w.bad && pct(w) < 100).sort((a, b) => pct(a) - pct(b) || b.bad - a.bad).slice(0, 5);
   const wd = (date().getDay() + 6) % 7, goal = opt('goal'), heat = Array.from({ length: 84 }, (_, i) => { const o = i - 77 - wd, r = S.log[day(o)]?.r || 0; return `<i class="${o > 0 ? 'off' : r >= goal ? 'h3' : r >= goal / 2 ? 'h2' : r ? 'h1' : ''} ${o ? '' : 'now'}" title="${date(o).toLocaleDateString('uk', { day: 'numeric', month: 'long' })}: ${r}"></i>`; }).join('');
   return `<h1>Прогрес</h1><div class="figs">${[['Entwicklung', average(opened()) + '%', 'загалом'], ['Erfahrung', `${known(visible())} з ${visible().length}`, 'слів вивчено'], ['', streak, pl(streak, 'день', 'дні', 'днів') + ' поспіль']].map(([k, b, t]) => `<div>${cover(k ? drawn(k) : FLAME)}<p><b>${b}</b><span>${t}</span></p></div>`).join('')}</div>
-${topicBar()}<section class="garden"><div class="gh"><div><h2>Твій сад: ${topicName(topic()).toLowerCase()}</h2><p class="soft">Кожна рослина – це слово: від насінини до квітки. Торкнися, щоб побачити яке.</p></div>${gardener()}</div><div class="beds ${l.length > 60 ? 'many' : ''}">${l.map(w => `<button data-act="info" data-id="${esc(w.id)}" aria-label="${esc(full(w))}, ${pct(w)}%">${sprout(w)}</button>`).join('')}</div>
+${topicBar()}<section class="garden"><div class="gh"><div><h2>Твій сад: ${topicName(topic()).toLowerCase().replace('(c1)', '(C1)')}</h2><p class="soft">Кожна рослина – це слово: від насінини до квітки. Торкнися, щоб побачити яке.</p></div>${gardener()}</div><div class="beds ${l.length > 60 ? 'many' : ''}">${l.map(w => `<button data-act="info" data-id="${esc(w.id)}" aria-label="${esc(full(w))}, ${pct(w)}%">${sprout(w)}</button>`).join('')}</div>
 <p class="legend"><span>Нові: ${c[0]}</span><span>Вчу: ${c[1]}</span><span>Вивчені: ${c[2]}</span></p></section>
 <div class="two"><section class="box"><h2>Відповіді за тиждень</h2><div class="days">${d.map(x => `<div class="${x.r ? '' : 'zero'} ${x.i ? '' : 'now'}"><div class="col">${x.r || ''}<i style="height:${x.r / max * 82}%"></i></div>${x.n}</div>`).join('')}</div></section>
 <section class="box"><h2>Як ростуть відсотки</h2><ul class="gains">${[['1-ша', 10], ['2-га', 7], ['3-тя', 5], ['4-та', 3], ['5-та й далі', 1]].map(([t, v]) => `<li><span>${t} спроба</span><i><b style="width:${v * 10}%"></b></i><strong>+${v}%</strong></li>`).join('')}</ul><p class="note">Якщо забути вже знайоме слово, воно спершу втрачає 10%. За день слово може додати до 10% у кожному напрямку. Вивчені слова повертаються через 2 тижні, а потім через 1, 2 і 4 місяці.</p></section>
@@ -150,7 +150,7 @@ const boxHead = (art, t) => `<div class="bh">${cover(art)}<h2>${t}</h2></div>`;
 function settings() {
   const v = voices();
   return `<div class="sets"><h1>Налаштування</h1>
-<section class="box">${boxHead(drawn('Vielfalt'), 'Теми')}<p class="soft">Вимкнена тема зникає з навчання, списків і саду. Її прогрес зберігається: увімкни тему, і все повернеться.</p><div class="picks">${topicFlips()}</div></section>
+<section class="box">${boxHead(drawn('Vielfalt'), 'Теми')}<p class="soft">Вимкнена тема зникає з навчання, списків і саду. Її прогрес зберігається: увімкни тему, і все повернеться. Теми з позначкою (C1) складніші, тому спершу вони вимкнені.</p><div class="picks">${topicFlips()}</div></section>
 <section class="box">${boxHead(drawn('sich vorbereiten'), 'Навчання')}
 <h3>Слів у раунді</h3>${seg('round', opt('round'), [[5, '5'], [10, '10'], [15, '15'], [20, '20']])}
 <h3>Ціль: карток на день</h3>${seg('goal', opt('goal'), [[10, '10'], [20, '20'], [30, '30'], [50, '50']])}

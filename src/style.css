@@ -154,6 +154,7 @@ main{max-width:1160px;margin:auto;padding:30px 28px 72px}
 .ask{color:var(--soft);margin-bottom:6px}
 .word{font-size:clamp(42px,11.5vw,62px);line-height:1.12;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere;margin-bottom:8px}
 .word.long{font-size:clamp(30px,8vw,46px)}.word.xl{font-size:clamp(24px,7.4vw,38px)!important}
+.cover{position:relative}.c1{position:absolute;right:5px;top:5px;padding:1px 7px;border-radius:9px;background:#1f4d3a;color:#fff;font-size:13px;line-height:1.4;font-weight:800}
 .tip{margin-top:18px;padding:8px 14px;color:var(--soft);font-size:15px}
 .ans{width:100%;margin-top:14px;padding-top:16px;border-top:2px dashed var(--line);overflow-wrap:anywhere}
 .ans .pic,.card.back #focus .pic,.drill #focus .pic{width:min(100%,250px);height:auto;aspect-ratio:20/13;margin:0 auto 12px;border-radius:20px}

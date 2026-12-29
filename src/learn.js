@@ -129,7 +129,7 @@ function hole(w) {
 // три схожі слова (іменник до іменника, дієслово до дієслова), щоб не вгадувати за формою
 const sort3 = w => w.art ? 'n' : /[a-zäöüß](en|ern|eln)$/.test(w.de) ? 'v' : 'x';
 function options(w) {
-  const near = mix(S.words.filter(o => o.id !== w.id && sort3(o) === sort3(w) && plain(o.de) !== plain(w.de)), o => topicOf(o) === topicOf(w) ? 0 : .6);
+  const near = mix(S.words.filter(o => o.id !== w.id && sort3(o) === sort3(w) && plain(o.de) !== plain(w.de)), o => topicOf(o) === topicOf(w) ? 0 : hidden(topicOf(o)) ? 2 : .6);
   return shuffle([w, ...near.slice(0, 3)]).map(o => o.id);
 }
 // надійні підказки роду за закінченням

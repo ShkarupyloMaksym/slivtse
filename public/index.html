@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Слівце</title>
 <meta name="description" content="Німецькі слова на кожен день: картки, вправи й озвучення українською.">
-<meta name="claude:search" content="Застосунок із картками для вивчення німецьких слів з української. 170 слів B1–B2 у темах, малюнки, артиклі, приклади й озвучення; картки в двох напрямках, вправи «Напиши», «Артиклі», «Речення», «Диктант», сад слів і налаштування. Кремовий фон, темно-зелені кнопки, кіт на підвіконні. German flashcards, spaced repetition, similar to DuoCards or Anki.">
+<meta name="claude:search" content="Застосунок із картками для вивчення німецьких слів з української. 215 слів B1–C1 у темах, малюнки, артиклі, приклади й озвучення; картки в двох напрямках, вправи «Напиши», «Артиклі», «Речення», «Диктант», сад слів і налаштування. Кремовий фон, темно-зелені кнопки, кіт на підвіконні. German flashcards, spaced repetition, similar to DuoCards or Anki.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbf5e7">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -168,6 +168,7 @@ main{max-width:1160px;margin:auto;padding:30px 28px 72px}
 .ask{color:var(--soft);margin-bottom:6px}
 .word{font-size:clamp(42px,11.5vw,62px);line-height:1.12;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere;margin-bottom:8px}
 .word.long{font-size:clamp(30px,8vw,46px)}.word.xl{font-size:clamp(24px,7.4vw,38px)!important}
+.cover{position:relative}.c1{position:absolute;right:5px;top:5px;padding:1px 7px;border-radius:9px;background:#1f4d3a;color:#fff;font-size:13px;line-height:1.4;font-weight:800}
 .tip{margin-top:18px;padding:8px 14px;color:var(--soft);font-size:15px}
 .ans{width:100%;margin-top:14px;padding-top:16px;border-top:2px dashed var(--line);overflow-wrap:anywhere}
 .ans .pic,.card.back #focus .pic,.drill #focus .pic{width:min(100%,250px);height:auto;aspect-ratio:20/13;margin:0 auto 12px;border-radius:20px}
@@ -619,12 +620,61 @@ const THEMES = [
 ['','unterwegs','у дорозі','Ich bin schon unterwegs.','Я вже в дорозі.','🛣️'],
 ['die','Umleitung','об’їзд','Wegen der Baustelle gibt es eine Umleitung.','Через ремонт дороги є об’їзд.','🚧'],
 ['','stornieren','скасовувати (бронювання)','Kann ich das Zimmer kostenlos stornieren?','Чи можу я безкоштовно скасувати бронювання номера?','🚫'],
-['die','Sehenswürdigkeit','визначна пам’ятка','Das Schloss ist eine bekannte Sehenswürdigkeit.','Замок – відома пам’ятка.','🏰']]]];
+['die','Sehenswürdigkeit','визначна пам’ятка','Das Schloss ist eine bekannte Sehenswürdigkeit.','Замок – відома пам’ятка.','🏰']]],
+['c1home','Побут (C1)','#7a6a3a',[
+['der','Dübel','дюбель','Ohne Dübel hält die Schraube nicht in der Wand.','Без дюбеля шуруп не триматиметься в стіні.','🔩'],
+['das','Scharnier','дверна завіса, петля','Das Scharnier der Schranktür quietscht.','Завіса дверцят шафи скрипить.','🚪'],
+['das','Sieb','сито, друшляк','Gieß die Nudeln bitte in ein Sieb.','Вилий макарони, будь ласка, у друшляк.','🍝'],
+['die','Schöpfkelle','черпак, ополоник','Nimm die Schöpfkelle für die Suppe.','Візьми для супу черпак.','🥣'],
+['der','Fussel','ворсинка, пушинка (на одязі)','An deinem Pullover hängt ein Fussel.','На твоєму светрі висить ворсинка.','🧶'],
+['der','Krümel','крихта','Auf dem Sofa liegen überall Krümel.','На дивані всюди крихти.','🍪'],
+['','entkalken','очищати від накипу','Der Wasserkocher muss entkalkt werden.','Чайник треба очистити від накипу.','☕'],
+['der','Abfluss','злив, стік (у ванні, раковині)','Der Abfluss in der Dusche ist verstopft.','Злив у душі забився.','🚿'],
+['die','Dichtung','прокладка, ущільнювач','Die Dichtung am Wasserhahn ist kaputt.','Прокладка в крані зіпсувалася.','💧'],
+['die','Steckdosenleiste','подовжувач із кількома розетками','Die Steckdosenleiste ist schon voll.','У подовжувачі вже немає вільних розеток.','🔌'],
+['die','Fuge','шов (між плитками)','Die Fugen im Bad sind schmutzig.','Шви між плитками у ванній брудні.','🧱'],
+['die','Wäscheklammer','прищіпка','Mir fehlt noch eine Wäscheklammer.','Мені бракує ще однієї прищіпки.','👕'],
+['','sich verheddern','заплутуватися (про нитки, кабелі)','Die Kabel haben sich verheddert.','Кабелі заплуталися.','🎧'],
+['der','Untersetzer','підставка (під склянку, чашку)','Stell das Glas bitte auf einen Untersetzer.','Постав склянку, будь ласка, на підставку.','🥤'],
+['der','Zollstock','складаний метр','Hast du einen Zollstock zum Messen?','Маєш складаний метр, щоб поміряти?','📏']]],
+['c1talk','Розмовне (C1)','#a0559a',[
+['','trödeln','баритися, марнувати час','Trödel nicht, wir kommen zu spät!','Не барися, бо запізнимося!','🐌'],
+['','schummeln','шахраювати (у грі), списувати','Er schummelt immer beim Kartenspielen.','Він завжди шахраює в картах.','🃏'],
+['','flunkern','прибріхувати','Ich glaube, du flunkerst ein bisschen.','Здається, ти трохи прибріхуєш.','🤥'],
+['','petzen','ябедничати','Meine kleine Schwester petzt ständig.','Моя молодша сестра постійно ябедничає.','🤫'],
+['','mulmig','тривожно, не по собі','Mir ist bei dem Gedanken mulmig.','Мені від цієї думки не по собі.','😬'],
+['der','Krimskrams','усяка всячина, дрібний мотлох','Die Schublade ist voller Krimskrams.','Шухляда повна всякого мотлоху.','🧸'],
+['der','Bammel','страх, мандраж (перед: vor + Dat.)','Ich habe Bammel vor der Prüfung.','У мене мандраж перед іспитом.','😰'],
+['','schnorren','випрошувати, «стріляти»','Er schnorrt ständig Zigaretten bei Kollegen.','Він постійно «стріляє» цигарки в колег.','🚬'],
+['','vergeigen','провалити, завалити','Wir haben das Spiel total vergeigt.','Ми геть провалили гру.','🎻'],
+['','verdattert','спантеличений, ошелешений','Sie sah mich völlig verdattert an.','Вона подивилася на мене геть спантеличено.','😳'],
+['','hibbelig','непосидючий, як на голках','Die Kinder sind vor Weihnachten ganz hibbelig.','Перед Різдвом діти всі як на голках.','🎄'],
+['','sich verzetteln','розпорошуватися (на дрібниці)','Ich verzettle mich oft in Kleinigkeiten.','Я часто розпорошуюся на дрібниці.','📝'],
+['das','Fettnäpfchen','ляп, незручна ситуація (ins … treten)','Er tritt in jedes Fettnäpfchen.','Він постійно втрапляє в незручні ситуації.','🙈'],
+['der','Katzensprung','рукою подати, зовсім близько','Bis zum Strand ist es nur ein Katzensprung.','До пляжу рукою подати.','🐈'],
+['','mopsen','поцупити (дрібницю)','Wer hat meinen Kuli gemopst?','Хто поцупив мою ручку?','🖊️']]],
+['c1char','Характер (C1)','#4f7f9f',[
+['','nachtragend','злопам’ятний','Keine Sorge, ich bin nicht nachtragend.','Не хвилюйся, я людина не злопам’ятна.','😒'],
+['','wankelmütig','непостійний, мінливий','Er ist wankelmütig und ändert ständig seine Meinung.','Він непостійний і весь час змінює думку.','🎭'],
+['','hochnäsig','пихатий, зарозумілий','Die neue Nachbarin wirkt etwas hochnäsig.','Нова сусідка здається трохи пихатою.','👃'],
+['','zimperlich','надто ніжний, вразливий','Sei nicht so zimperlich, das tut nicht weh!','Не будь таким ніжним, це не боляче!','🩹'],
+['','leichtgläubig','довірливий, легковірний','Betrüger suchen sich leichtgläubige Menschen.','Шахраї шукають довірливих людей.','🎣'],
+['','redselig','балакучий','Nach einem Glas Wein wird er redselig.','Після келиха вина він стає балакучим.','🍷'],
+['','jähzornig','запальний, гнівливий','Sein jähzorniger Chef schreit oft.','Його запальний начальник часто кричить.','🌋'],
+['','pingelig','прискіпливий, педантичний','Beim Putzen ist sie sehr pingelig.','У прибиранні вона дуже прискіплива.','🧽'],
+['','verschmitzt','лукавий, хитруватий (про усмішку)','Der Opa lächelte verschmitzt.','Дідусь лукаво всміхнувся.','😏'],
+['','kleinkariert','дріб’язковий, обмежений','Das ist doch kleinkariertes Denken.','Це ж дріб’язкове мислення.','📐'],
+['','unbeholfen','незграбний, невмілий','Er tanzt etwas unbeholfen.','Він танцює трохи незграбно.','🕺'],
+['der','Dickkopf','упертюх','Mein Bruder ist ein richtiger Dickkopf.','Мій брат – справжній упертюх.','🐏'],
+['die','Nervensäge','надокучлива людина','Der Kleine ist heute eine echte Nervensäge.','Малий сьогодні страшенно надокучливий.','📢'],
+['der','Draufgänger','шибайголова','Früher war mein Vater ein Draufgänger.','Колись мій тато був шибайголовою.','🏍️'],
+['der','Angsthase','боягуз','Sei kein Angsthase und spring!','Не будь боягузом, стрибай!','🐰']]]];
 const BASE = START.length;
 THEMES.forEach(t => START.push(...t[3]));
+const EXTRA = ['c1home', 'c1talk', 'c1char'];   // складні теми: вимкнені, доки людина не ввімкне їх сама
 
 /* ---------- основа ---------- */
-const KEY = 'slivtse-v1', SET = 'b2-170';
+const KEY = 'slivtse-v1', SET = 'b2-c1-215';
 const MAX = 5;                      // рівень 5 в обох напрямках – це 100%
 const GAIN = [1, .7, .5, .3, .1];   // рівень за правильну відповідь: з першої спроби +10%, з другої 7, далі 5, 3 і 1%
 const GAP = [1, 1, 2, 3, 7, 14];    // пауза в днях для 0, 20, 40, 60, 80 і 100%
@@ -662,13 +712,15 @@ const builtin = i => { const [art, de, uk, ex, exUk, emo] = START[i]; return { i
 const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ...blank() })), log: {} });
 // перехід зі старіших версій: власні слова, історія й прогрес лишаються, нові теми додаються
 function upgrade(d, raw) {
-  let own = d.words, from = { b2: 30, 'b2-50': BASE }[d.set] ?? 0;
+  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170 }[d.set] ?? 0;
   if (!d.set) {                     // перший набір (id s0…s29) замінюємо, його дані лишаємо в копії
     try { localStorage.setItem(KEY + '-a1', raw); } catch {}
     own = own.filter(w => !/^s\d+$/.test(w.id));
   }
   own = own.map(({ box, ...w }) => box === undefined ? w : { ...w, a: Math.min(MAX, box), b: 0 });
-  return { ...d, set: SET, words: [...own, ...fresh().words.slice(from).filter(w => !own.some(o => full(o) === full(w)))] };
+  // теми вже вибирали: складні додаємо до вимкнених, інакше це зробить OPT
+  const o = d.opt?.off ? { ...d.opt, off: [...new Set([...d.opt.off, ...EXTRA])] } : d.opt;
+  return { ...d, set: SET, opt: o, words: [...own, ...fresh().words.slice(from).filter(w => !own.some(o => full(o) === full(w)))] };
 }
 function load() {
   let raw = null;
@@ -696,7 +748,7 @@ const isDue = w => w.n && w.due <= day();
 /* ---------- налаштування ---------- */
 // round – слів у раунді, goal – карток на день, fresh – нових слів на день (0 – без меж),
 // rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, off – приховані теми
-const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, off: [] };
+const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, off: EXTRA };
 const opt = k => S.opt?.[k] ?? OPT[k];
 const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; save(); };
 
@@ -715,7 +767,7 @@ const slip = (w, d) => { if (touch(w, d)) w[d] = r1(Math.max(0, w[d] - 1)); };
 /* ---------- теми ---------- */
 const topicOf = w => { const i = /^b\d+$/.test(w.id) ? +w.id.slice(1) : -1; return i < 0 ? 'mine' : i < BASE ? 'base' : THEMES[Math.floor((i - BASE) / 15)][0]; };
 const TOPICS = [['all', 'Усі разом', 'Vielfalt'], ['hard', 'Складні', 'Aufwand'], ['mine', 'Мої слова', '#mine'], ['base', 'Загальні', 'Kenntnisse'],
-  ...THEMES.map(([id, name]) => [id, name, { work: 'Besprechung', docs: 'Unterlagen', health: 'untersuchen', home: 'einrichten', study: 'Abschluss', feel: 'Zuneigung', news: 'Regierung', trip: 'Ausflug' }[id]])];
+  ...THEMES.map(([id, name]) => [id, name, { work: 'Besprechung', docs: 'Unterlagen', health: 'untersuchen', home: 'einrichten', study: 'Abschluss', feel: 'Zuneigung', news: 'Regierung', trip: 'Ausflug', c1home: 'Dübel', c1talk: 'Krimskrams', c1char: 'Dickkopf' }[id]])];
 const topicName = t => TOPICS.find(x => x[0] === t)[1];
 const hidden = t => opt('off').includes(t);
 const visible = () => S.words.filter(w => !hidden(topicOf(w)));
@@ -859,7 +911,7 @@ function hole(w) {
 // три схожі слова (іменник до іменника, дієслово до дієслова), щоб не вгадувати за формою
 const sort3 = w => w.art ? 'n' : /[a-zäöüß](en|ern|eln)$/.test(w.de) ? 'v' : 'x';
 function options(w) {
-  const near = mix(S.words.filter(o => o.id !== w.id && sort3(o) === sort3(w) && plain(o.de) !== plain(w.de)), o => topicOf(o) === topicOf(w) ? 0 : .6);
+  const near = mix(S.words.filter(o => o.id !== w.id && sort3(o) === sort3(w) && plain(o.de) !== plain(w.de)), o => topicOf(o) === topicOf(w) ? 0 : hidden(topicOf(o)) ? 2 : .6);
   return shuffle([w, ...near.slice(0, 3)]).map(o => o.id);
 }
 // надійні підказки роду за закінченням
@@ -1298,6 +1350,10 @@ const PICS = (() => {
     'stornieren': r(36, 14, 104, 106, 9, W) + p('M36 38V23a9 9 0 0 1 9-9h86a9 9 0 0 1 9 9v15z', B) + l('M62 6v16M114 6v16', K, 5) + [46, 68, 90, 112].flatMap(x => [50, 72, 94].map(y => r(x, y, 15, 14, 3, '#ece3cf'))).join('') + r(68, 72, 37, 14, 3, L) + c(146, 90, 30, R) + no(146, 90, W, 9),
     'Sehenswürdigkeit': r(0, 0, 200, 130, 0, '#d8ebee') + cloud(34, 28, .700) + p('M0 130q40-34 100-30t100 14v16z', L) + r(66, 56, 70, 52, 1, '#fdf3dc') + r(48, 36, 24, 72, 1, '#f3e6c8') + r(128, 28, 24, 80, 1, '#f3e6c8') + r(88, 34, 26, 40, 1, '#f3e6c8') + p('M44 38l16-28 16 28z', B) + p('M124 30l16-28 16 28z', B) + p('M84 36l17-30 17 30z', '#3b79ae') + p('M92 108V90a9 9 0 0 1 18 0v18z', N2) + [[56, 52], [136, 46], [136, 68], [97, 48], [74, 68], [118, 68]].map(([x, y]) => r(x, y, 8, 11, 4, '#54697a')).join('') + l('M60 10V2M140 2v-6', K, 2) + r(154, 92, 40, 28, 6, K) + r(164, 86, 14, 8, 2, K) + c(174, 106, 9, A) + ring(174, 106, 9, S, 3)
   });
+  // обкладинки складних тем
+  ALL['Dübel'] = r(0, 0, 104, 130, 0, '#d98b6a') + [0, 34, 68, 102].map((y, i) => l(`M0 ${y + 30}h104M${i % 2 ? 30 : 62} ${y}v28`, '#f0d3bd', 4)).join('') + r(24, 50, 80, 30, 3, '#5a3a2c') + r(28, 53, 82, 24, 5, B) + l('M44 53v8M58 53v8M72 53v8M44 77v-8M58 77v-8M72 77v-8', '#1c4a70', 4) + r(108, 48, 7, 34, 3, B) + p('M96 65l18-7h52v14h-52z', S) + l('M122 57l-5 16M134 57l-5 16M146 57l-5 16M158 57l-5 16', K, 3) + p('M164 58l12-12v38l-12-12z', K);
+  ALL['Krimskrams'] = ground + g('rotate(-16 62 44)', r(54, 12, 16, 56, 3, Y) + p('M54 12l8-12 8 12z', H)) + c(96, 42, 20, R) + l('M80 34q16 10 32 0M79 48q17-10 34 0', W, 3) + g('rotate(14 134 44)', r(122, 18, 26, 44, 5, K) + r(126, 23, 18, 26, 2, A)) + star(158, 48, 1.4, O) + star(38, 54, 1, L) + p('M26 60h148l-12 58H38z', '#c98f55') + r(20, 54, 160, 15, 4, '#b57b43') + r(78, 82, 44, 18, 4, W) + l('M87 91h26', T, 4);
+  ALL['Dickkopf'] = ground + [0, 1, 2, 3, 4].map(i => r(152, 22 + i * 18, 34, 15, 2, i % 2 ? '#d98b6a' : R)).join('') + p('M40 130c0-30 14-42 44-42s44 12 44 42z', B) + c(86, 58, 38, H) + p('M46 58c-6-52 84-54 80-4-18 0-30-6-38-14-8 10-22 18-42 18z', K) + l('M62 60l16 6M110 60l-16 6', K, 5) + c(73, 72, 4, K) + c(100, 72, 4, K) + l('M76 87q10-7 20 0', K, 4) + l('M138 44l8-6M140 62h9M138 80l8 6', O, 5);
   ALL['#mine'] = r(50, 8, 92, 114, 7, R) + r(50, 8, 14, 114, 6, '#8f2f2c') + r(80, 24, 48, 28, 5, W) + l('M88 34h32M88 43h20', T, 4) + star(104, 84, 2.300) + pen(156, 116, 24, O);
   return ALL;
 })();
@@ -1316,7 +1372,7 @@ const dial = (r, goal) => {
 };
 const topicBar = more => {
   const l = topics();
-  return `<div class="topics" role="group" aria-label="Тема" style="--cols:${Math.ceil((l.length + !!more) / 2)}">${l.map(([t, name, pic]) => { const p = average(t === 'all' ? opened() : words4(t)); return `<button data-act="topic" data-id="${t}" aria-pressed="${t === topic()}">${cover(drawn(pic))}<span class="tn"><strong>${name}</strong><span class="tb"><i><b style="width:${p}%"></b></i><small>${p}%</small></span></span></button>`; }).join('')}${more ? `<a class="more" href="#settings"><span>${PLUS}</span>Вибрати теми</a>` : ''}</div>`;
+  return `<div class="topics" role="group" aria-label="Тема" style="--cols:${Math.ceil((l.length + !!more) / 2)}">${l.map(([t, name, pic]) => { const p = average(t === 'all' ? opened() : words4(t)); return `<button data-act="topic" data-id="${t}" aria-pressed="${t === topic()}">${cover(drawn(pic) + (EXTRA.includes(t) ? '<b class="c1">C1</b>' : ''))}<span class="tn"><strong>${name.replace(' (C1)', '')}</strong><span class="tb"><i><b style="width:${p}%"></b></i><small>${p}%</small></span></span></button>`; }).join('')}${more ? `<a class="more" href="#settings"><span>${PLUS}</span>Вибрати теми</a>` : ''}</div>`;
 };
 const MODES = [
   ['write', 'Напиши', 'слово німецькою', '<path d="M8 32h24" stroke="#1f4d3a" stroke-width="3"/><path d="M11 27l2-7L27 6l6 6-14 14z" fill="#ec8a3c"/><path d="M27 6l6 6-3 3-6-6z" fill="#b23f3b"/><path d="M11 27l2-7 6 6z" fill="#fdeccb"/>'],
@@ -1350,7 +1406,7 @@ ${S.words.length ? `<div class="modes" role="group" aria-label="Вправи">${
 }
 // перший запуск: людина обирає, що їй потрібно
 const welcome = () => `<section class="welcome"><div class="hello">${catSit()}<p class="bubble" lang="de">Hallo!</p></div>
-<h1>Привіт! Що хочеш учити?</h1><p class="lead soft">Це «Слівце»: німецькі слова на кожен день, рівень B1–B2. Залиш увімкненими теми, які тобі потрібні. Змінити вибір можна будь-коли в налаштуваннях.</p>
+<h1>Привіт! Що хочеш учити?</h1><p class="lead soft">Це «Слівце»: німецькі слова на кожен день, рівень B1–B2, а для охочих є й теми C1. Залиш увімкненими теми, які тобі потрібні. Змінити вибір можна будь-коли в налаштуваннях.</p>
 <div class="picks">${topicFlips()}</div>
 <h2>Скільки карток на день?</h2>${seg('goal', opt('goal'), [[10, '10'], [20, '20'], [30, '30'], [50, '50']])}
 <button class="btn big" data-act="hello">Почати</button></section>`;
@@ -1444,7 +1500,7 @@ function progress() {
   const max = Math.max(1, ...d.map(x => x.r)), tough = visible().filter(w => w.bad && pct(w) < 100).sort((a, b) => pct(a) - pct(b) || b.bad - a.bad).slice(0, 5);
   const wd = (date().getDay() + 6) % 7, goal = opt('goal'), heat = Array.from({ length: 84 }, (_, i) => { const o = i - 77 - wd, r = S.log[day(o)]?.r || 0; return `<i class="${o > 0 ? 'off' : r >= goal ? 'h3' : r >= goal / 2 ? 'h2' : r ? 'h1' : ''} ${o ? '' : 'now'}" title="${date(o).toLocaleDateString('uk', { day: 'numeric', month: 'long' })}: ${r}"></i>`; }).join('');
   return `<h1>Прогрес</h1><div class="figs">${[['Entwicklung', average(opened()) + '%', 'загалом'], ['Erfahrung', `${known(visible())} з ${visible().length}`, 'слів вивчено'], ['', streak, pl(streak, 'день', 'дні', 'днів') + ' поспіль']].map(([k, b, t]) => `<div>${cover(k ? drawn(k) : FLAME)}<p><b>${b}</b><span>${t}</span></p></div>`).join('')}</div>
-${topicBar()}<section class="garden"><div class="gh"><div><h2>Твій сад: ${topicName(topic()).toLowerCase()}</h2><p class="soft">Кожна рослина – це слово: від насінини до квітки. Торкнися, щоб побачити яке.</p></div>${gardener()}</div><div class="beds ${l.length > 60 ? 'many' : ''}">${l.map(w => `<button data-act="info" data-id="${esc(w.id)}" aria-label="${esc(full(w))}, ${pct(w)}%">${sprout(w)}</button>`).join('')}</div>
+${topicBar()}<section class="garden"><div class="gh"><div><h2>Твій сад: ${topicName(topic()).toLowerCase().replace('(c1)', '(C1)')}</h2><p class="soft">Кожна рослина – це слово: від насінини до квітки. Торкнися, щоб побачити яке.</p></div>${gardener()}</div><div class="beds ${l.length > 60 ? 'many' : ''}">${l.map(w => `<button data-act="info" data-id="${esc(w.id)}" aria-label="${esc(full(w))}, ${pct(w)}%">${sprout(w)}</button>`).join('')}</div>
 <p class="legend"><span>Нові: ${c[0]}</span><span>Вчу: ${c[1]}</span><span>Вивчені: ${c[2]}</span></p></section>
 <div class="two"><section class="box"><h2>Відповіді за тиждень</h2><div class="days">${d.map(x => `<div class="${x.r ? '' : 'zero'} ${x.i ? '' : 'now'}"><div class="col">${x.r || ''}<i style="height:${x.r / max * 82}%"></i></div>${x.n}</div>`).join('')}</div></section>
 <section class="box"><h2>Як ростуть відсотки</h2><ul class="gains">${[['1-ша', 10], ['2-га', 7], ['3-тя', 5], ['4-та', 3], ['5-та й далі', 1]].map(([t, v]) => `<li><span>${t} спроба</span><i><b style="width:${v * 10}%"></b></i><strong>+${v}%</strong></li>`).join('')}</ul><p class="note">Якщо забути вже знайоме слово, воно спершу втрачає 10%. За день слово може додати до 10% у кожному напрямку. Вивчені слова повертаються через 2 тижні, а потім через 1, 2 і 4 місяці.</p></section>
@@ -1457,7 +1513,7 @@ const boxHead = (art, t) => `<div class="bh">${cover(art)}<h2>${t}</h2></div>`;
 function settings() {
   const v = voices();
   return `<div class="sets"><h1>Налаштування</h1>
-<section class="box">${boxHead(drawn('Vielfalt'), 'Теми')}<p class="soft">Вимкнена тема зникає з навчання, списків і саду. Її прогрес зберігається: увімкни тему, і все повернеться.</p><div class="picks">${topicFlips()}</div></section>
+<section class="box">${boxHead(drawn('Vielfalt'), 'Теми')}<p class="soft">Вимкнена тема зникає з навчання, списків і саду. Її прогрес зберігається: увімкни тему, і все повернеться. Теми з позначкою (C1) складніші, тому спершу вони вимкнені.</p><div class="picks">${topicFlips()}</div></section>
 <section class="box">${boxHead(drawn('sich vorbereiten'), 'Навчання')}
 <h3>Слів у раунді</h3>${seg('round', opt('round'), [[5, '5'], [10, '10'], [15, '15'], [20, '20']])}
 <h3>Ціль: карток на день</h3>${seg('goal', opt('goal'), [[10, '10'], [20, '20'], [30, '30'], [50, '50']])}
