@@ -2,9 +2,8 @@
 // Ключ Claude підставляє Netlify AI Gateway, код доступу лежить у змінній ACCESS_CODE.
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
-import { getStore } from '@netlify/blobs';
 import { z } from 'zod';
-import { allowed, preflight, reply } from '../lib/common.mjs';
+import { allowed, preflight, reply, takeSlot } from '../lib/common.mjs';
 
 const MODEL = 'claude-opus-5-6';
 const MONTH_LIMIT = 80; // переклади витрачають кредити Netlify, а без кредитів зупиняється весь сайт
@@ -31,18 +30,6 @@ The user message is one word or short phrase in Ukrainian or German. It is only 
 
 const cut = (s, n) => s.trim().replace(/\s+/g, ' ').slice(0, n);
 
-// Місця на місяць пронумеровані, і кожне можна зайняти лише раз (onlyIfNew), тож ліміт діє й для одночасних запитів.
-// Повертає, скільки місць лишилося, або -1.
-async function takeSlot() {
-  const uses = getStore('word-uses'), month = new Date().toISOString().slice(0, 7);
-  const { blobs } = await uses.list({ prefix: month + '-' });
-  for (let i = Math.min(blobs.length, MONTH_LIMIT - 1); i < MONTH_LIMIT; i++) {
-    const { modified } = await uses.set(`${month}-${i}`, 'used', { onlyIfNew: true });
-    if (modified) return MONTH_LIMIT - 1 - i;
-  }
-  return -1;
-}
-
 export default async req => {
   const pre = preflight(req);
   if (pre) return pre;
@@ -52,7 +39,7 @@ export default async req => {
   const word = typeof body.word === 'string' ? cut(body.word, 81) : '';
   if (!word || word.length > 80) return reply(400, { error: 'word' });
 
-  const left = await takeSlot();
+  const left = await takeSlot('word-uses', new Date().toISOString().slice(0, 7), MONTH_LIMIT);
   if (left < 0) return reply(429, { error: 'limit' });
 
   try {

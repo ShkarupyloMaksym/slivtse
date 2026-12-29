@@ -8,8 +8,8 @@ const dial = (r, goal) => {
   return `<div class="dial ${k === 1 ? 'full' : ''}" role="img" aria-label="Сьогодні ${r} з ${goal} карток"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"/><circle class="fg" cx="32" cy="32" r="27" stroke-dasharray="${(k * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/></svg><b>${k === 1 ? TICK : r}</b><span>${k === 1 ? 'ціль є!' : `з ${goal} карток`}</span></div>`;
 };
 const topicBar = more => {
-  const l = topics();
-  return `<div class="topics" role="group" aria-label="Тема" style="--cols:${Math.ceil((l.length + !!more) / 2)}">${l.map(([t, name, pic]) => { const p = average(t === 'all' ? opened() : words4(t)); return `<button data-act="topic" data-id="${t}" aria-pressed="${t === topic()}">${cover(drawn(pic) + (EXTRA.includes(t) ? '<b class="c1">C1</b>' : ''))}<span class="tn"><strong>${name.replace(' (C1)', '')}</strong><span class="tb"><i><b style="width:${p}%"></b></i><small>${p}%</small></span></span></button>`; }).join('')}${more ? `<a class="more" href="#settings"><span>${PLUS}</span>Вибрати теми</a>` : ''}</div>`;
+  const l = topics(), now = topic();
+  return `<div class="topics" role="group" aria-label="Тема" style="--cols:${Math.min(8, Math.ceil((l.length + !!more) / 2))}">${l.map(([t, name, pic]) => { const p = average(t === 'all' ? opened() : words4(t)); return `<button data-act="topic" data-id="${t}" aria-pressed="${t === now}">${cover(drawn(pic) + (EXTRA.includes(t) ? '<b class="c1">C1</b>' : ''))}<span class="tn"><strong>${name.replace(' (C1)', '')}</strong><span class="tb"><i><b style="width:${p}%"></b></i><small>${p}%</small></span></span></button>`; }).join('')}${more ? `<a class="more" href="#settings"><span>${PLUS}</span>Вибрати теми</a>` : ''}</div>`;
 };
 const MODES = [
   ['write', 'Напиши', 'слово німецькою', '<path d="M8 32h24" stroke="#1f4d3a" stroke-width="3"/><path d="M11 27l2-7L27 6l6 6-14 14z" fill="#ec8a3c"/><path d="M27 6l6 6-3 3-6-6z" fill="#b23f3b"/><path d="M11 27l2-7 6 6z" fill="#fdeccb"/>'],
@@ -28,7 +28,8 @@ function wordOfDay() {
   return `<button class="wod" data-act="info" data-id="${esc(w.id)}">${cover(pic(w))}<span><small>Слово дня</small><strong>${deHtml(w)}</strong><span>${esc(w.uk)}</span><em lang="de">${esc(w.ex)}</em></span></button>`;
 }
 function home() {
-  if (!S.hi && !S.words.some(w => w.n)) return welcome();
+  if (!opt('lvl')) return askLevel();
+  if (!S.hi) return welcome();
   const h = new Date().getHours(), l = words4(topic()), n = l.filter(isDue).length, neu = Math.min(l.filter(w => !w.n).length, quota()), r = today().r, goal = opt('goal');
   const [uk, de] = h >= 5 && h < 11 ? ['Доброго ранку!', 'Guten Morgen'] : h >= 11 && h < 18 ? ['Доброго дня!', 'Guten Tag'] : ['Доброго вечора!', 'Guten Abend'];
   const text = !S.words.length ? 'Додай перше слово, і можна починати.' : r >= goal ? 'Ціль на сьогодні виконано.' : n || neu ? 'Вибери тему, і почнемо.' : 'Тут усе повторено. Можна пройти ще раз.';
@@ -36,24 +37,18 @@ function home() {
   return `<section class="home"><div class="pic">${scene()}</div>
 <div class="hi"><h1>${uk}</h1><p class="lead soft"><span lang="de">${de}!</span> ${text}</p>
 <div class="plan">${dial(r, goal)}<div class="num"><b>${n}</b><span>повторити</span></div><div class="num"><b>${neu}</b><span>${pl(neu, 'нове', 'нові', 'нових')}</span></div><div class="num"><b>${known(l)}</b><span>вивчено</span></div></div></div>
-${S.words.length ? `<div class="tops"><h2>Теми</h2>${topicBar(true)}</div>` : ''}
+${S.words.length ? `<div class="tops"><h2>Теми <a class="chip" href="#settings">рівень ${LEVELS[lvl()]}</a></h2>${topicBar(true)}</div>` : ''}
 <div class="do"><button class="btn big" data-act="start">${!S.words.length ? 'Додати слово' : n || neu ? 'Почати навчання' : 'Пройти ще раз'}</button>
 ${S.words.length ? `<div class="modes" role="group" aria-label="Вправи">${MODES.filter(([k]) => k !== 'hear' || TTS).map(([k, t, s, i]) => `<button data-act="${k}"><svg viewBox="0 0 40 40" stroke-linecap="round" aria-hidden="true">${i}</svg><strong>${t}</strong><small>${s}</small></button>`).join('')}</div>` : ''}</div>
 <div class="low"><div class="wk"><h2>Твій тиждень</h2><ul class="week">${week}</ul></div>${wordOfDay()}</div></section>`;
 }
-// перший запуск: людина обирає, що їй потрібно
-const welcome = () => `<section class="welcome"><div class="hello">${catSit()}<p class="bubble" lang="de">Hallo!</p></div>
-<h1>Привіт! Що хочеш учити?</h1><p class="lead soft">Це «Слівце»: німецькі слова на кожен день, рівень B1–B2, а для охочих є й теми C1. Залиш увімкненими теми, які тобі потрібні. Змінити вибір можна будь-коли в налаштуваннях.</p>
-<div class="picks">${topicFlips()}</div>
-<h2>Скільки карток на день?</h2>${seg('goal', opt('goal'), [[10, '10'], [20, '20'], [30, '30'], [50, '50']])}
-<button class="btn big" data-act="hello">Почати</button></section>`;
 
 /* ---------- навчання ---------- */
 const topRow = (total, k) => `<div class="top"><div class="track" role="progressbar" aria-label="Пройдено слів" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${ses.ok.length}"><i style="width:${Math.min(100, ses.steps / total * k)}%"></i></div><span>${ses.ok.length} з ${total}</span>${TTS && ses.kind !== 'hear' ? `<button class="ic" data-act="mute" aria-pressed="${!mute}" aria-label="Автоматичне озвучення" title="${mute ? 'Озвучення вимкнено' : 'Озвучення ввімкнено'}">${mute ? MUTED : SOUND}</button>` : ''}${ses.prev ? `<button class="ic" data-act="back" aria-label="Виправити останню відповідь" title="Виправити останню відповідь">${BACK}</button>` : ''}<button class="ic" data-act="stop" aria-label="Завершити навчання" title="Завершити">${CROSS}</button></div>`;
 const wordP = (t, x = '', html) => `<p class="word ${t.length > 17 ? 'long xl' : t.length > 11 ? 'long' : ''}" ${x}>${html || esc(t)}</p>`;
 const listenBtn = (slow = true) => TTS ? `<div class="says"><button class="say" data-act="say">${SOUND}Послухати</button>${slow ? '<button class="say" data-act="slow">Повільно</button>' : ''}</div>` : '';
 const exHtml = w => (w.ex ? `<p class="ex" lang="de">${esc(w.ex)}</p>` : '') + (w.exUk ? `<p class="soft">${esc(w.exUk)}</p>` : '');
-const deck = (c, body, attr = '') => `<div class="deck ${opt('cat') ? 'with-cat' : ''}">${opt('cat') ? catPeek(ses.mood) : ''}<div class="${c}" ${attr}>${body}</div></div>`;
+const deck = (c, body, attr = '') => `<div class="deck ${opt('cat') ? 'with-cat' : ''}">${opt('cat') ? catPeek(ses?.mood || '') : ''}<div class="${c}" ${attr}>${body}</div></div>`;
 // «Артиклі»: слово й три кнопки. «Речення»: приклад із пропуском і чотири слова.
 function drill(c, w, o, total) {
   const art = ses.kind === 'art', bad = o && ses.result !== 'ok';
@@ -89,7 +84,7 @@ function study() {
     : o ? `<button class="btn" data-act="easy"><span>← Знаю</span><small>${gain}</small></button><button class="btn hard" data-act="hard"><span>Не знаю →</span><small>покажу ще раз</small></button>`
     : '<button class="btn one" data-act="reveal">Показати переклад</button>';
   return `<section class="study ${wr ? 'write' : ''}">${topRow(total, ses.kind === 'cards' ? 50 : 100)}
-${deck(`card ${a ? '' : 'back'} ${o || wr ? '' : 'shut'}`, `<span class="pct">${pct(w)}%${k > 1 ? ` · спроба ${k}` : ''}</span>
+${deck(`card ${a ? '' : 'back'} ${o || wr ? '' : 'shut'}`, `<div class="corner">${ses.kind === 'cards' && !w.n ? `<button class="knew" data-act="knew">${TICK}Вже знаю</button>` : `<span class="pct">${pct(w)}%${k > 1 ? ` · спроба ${k}` : ''}</span>`}${o && meta(w) ? `<button class="ic flag" data-act="bug" data-id="${esc(id)}" aria-label="Помилка в слові" title="Помилка в слові">${FLAG}</button>` : ''}</div>
 ${wr ? '' : '<span class="stamp know" aria-hidden="true">Знаю</span><span class="stamp again" aria-hidden="true">Не знаю</span>'}
 <div id="focus" tabindex="-1" class="${o && !a ? 'side' : ''}"><p class="ask">${hear ? 'Напиши, що чуєш' : a ? 'Як це українською?' : wr ? 'Напиши німецькою' : 'Як це німецькою?'}</p>${face}</div>
 ${a ? listenBtn(!o) : ''}${typing}${o ? `<div class="ans" tabindex="-1">${answer}</div>` : wr ? '' : '<p class="tip">Торкнися або змахни в будь-який бік</p>'}`, o || wr ? '' : 'data-act="reveal"')}
@@ -108,12 +103,26 @@ function finish() {
 }
 
 /* ---------- мої слова ---------- */
+const PAGE = 60;                                 // довгий список показуємо частинами, поки його гортають
+let shown = PAGE;
+function found() {
+  const q = query.trim().toLowerCase(), l = (q && listTopic === 'all' ? S.words : words4(listTopic)).filter(w => (full(w) + ' ' + w.uk).toLowerCase().includes(q));   // пошук бачить і слова інших рівнів
+  return sort ? l.sort((a, b) => (pct(a) - pct(b)) * (sort === 'weak' ? 1 : -1)) : l;
+}
+const rowLi = w => `<li>${rowBtn(w)}${TTS ? `<button class="ic" data-act="say" data-id="${esc(w.id)}" aria-label="Послухати ${esc(full(w))}" title="Послухати">${SOUND}</button>` : ''}</li>`;
 function rows() {
-  const q = query.trim().toLowerCase(), l = words4(listTopic).filter(w => (full(w) + ' ' + w.uk).toLowerCase().includes(q));
-  if (sort) l.sort((a, b) => (pct(a) - pct(b)) * (sort === 'weak' ? 1 : -1));
-  return l.length ? `<ul class="list">${l.map(w => `<li>${rowBtn(w)}${TTS ? `<button class="ic" data-act="say" data-id="${esc(w.id)}" aria-label="Послухати ${esc(full(w))}" title="Послухати">${SOUND}</button>` : ''}</li>`).join('')}</ul>`
+  const l = found(); shown = PAGE;
+  return l.length ? `<ul class="list">${l.slice(0, PAGE).map(rowLi).join('')}</ul>${l.length > PAGE ? '<div id="more"></div>' : ''}`
     : `<div class="empty">${catSit('no')}<p>${S.words.length ? 'Нічого не знайдено.' : 'Тут поки порожньо. Додай перше слово.'}</p></div>`;
 }
+const moreRows = new IntersectionObserver(([e]) => {
+  if (!e.isIntersecting) return;
+  const l = found();
+  $('.list').insertAdjacentHTML('beforeend', l.slice(shown, shown += PAGE).map(rowLi).join(''));
+  if (shown >= l.length) e.target.remove(); else { moreRows.unobserve(e.target); moreRows.observe(e.target); }
+}, { rootMargin: '600px' });
+const watchRows = () => { moreRows.disconnect(); if ($('#more')) moreRows.observe($('#more')); };
+const showRows = () => { $('#rows').innerHTML = rows(); watchRows(); };
 const list = () => `<div class="head"><div><h1>Мої слова</h1><p class="soft" id="count">${words(visible().length)}</p></div><button class="btn" data-act="add">${PLUS}Додати слово</button></div>
 <div class="filters"><input class="field" type="search" id="search" aria-label="Пошук слова" placeholder="Знайти слово або переклад" value="${esc(query)}"><label class="sort"><span>Тема:</span><select class="field" id="ltopic">${topics().map(([t, n]) => `<option value="${t}" ${t === listTopic ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label class="sort"><span>Порядок:</span><select class="field" id="sort">${[['', 'як додано'], ['weak', 'спершу найслабші'], ['best', 'спершу найкращі']].map(([v, t]) => `<option value="${v}" ${v === sort ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div><div id="rows">${rows()}</div>`;
 // усе про одне слово
@@ -124,10 +133,10 @@ const nextTime = w => {
   return n === 1 ? 'Повторення завтра' : `Повторення через ${days(n)}`;
 };
 const infoHtml = w => `<button class="ic x" data-act="close-info" aria-label="Закрити">${CROSS}</button>${cover(pic(w), 'wide')}
-<h2 id="it">${deHtml(w)}</h2><p class="uk">${esc(w.uk)}</p>${listenBtn()}${exHtml(w)}
+${meta(w) ? `<p class="soft where">${LEVELS[rankOf(w)]} · ${topicName(topicOf(w)).replace(' (C1)', '')}</p>` : ''}<h2 id="it">${deHtml(w)}</h2><p class="uk">${esc(w.uk)}</p>${listenBtn()}${exHtml(w)}
 <dl><dt>З німецької</dt><dd><i><b style="width:${w.a * 20}%"></b></i>${Math.round(w.a * 20)}%</dd><dt>З української</dt><dd><i><b style="width:${w.b * 20}%"></b></i>${Math.round(w.b * 20)}%</dd></dl>
 <p class="note">${nextTime(w)}.${w.n ? ` Відповідей: ${w.n}, помилок: ${w.bad}.` : ''}</p>
-<div class="row"><button class="btn quiet" data-act="edit" data-id="${esc(w.id)}">${EDIT}Змінити</button><button class="btn hard" data-act="del" data-id="${esc(w.id)}">${BIN}Видалити</button></div>`;
+${pct(w) < 100 ? `<button class="btn quiet one" data-act="knewInfo" data-id="${esc(w.id)}">${TICK}Вже знаю це слово</button>` : ''}<div class="row"><button class="btn quiet" data-act="edit" data-id="${esc(w.id)}">${EDIT}Змінити</button><button class="btn hard" data-act="del" data-id="${esc(w.id)}">${BIN}Видалити</button></div>${meta(w) ? `<button class="say" data-act="bug" data-id="${esc(w.id)}">${FLAG}Помилка в слові</button>` : ''}`;
 
 /* ---------- прогрес ---------- */
 function progress() {
@@ -150,7 +159,10 @@ const boxHead = (art, t) => `<div class="bh">${cover(art)}<h2>${t}</h2></div>`;
 function settings() {
   const v = voices();
   return `<div class="sets"><h1>Налаштування</h1>
-<section class="box">${boxHead(drawn('Vielfalt'), 'Теми')}<p class="soft">Вимкнена тема зникає з навчання, списків і саду. Її прогрес зберігається: увімкни тему, і все повернеться. Теми з позначкою (C1) складніші, тому спершу вони вимкнені.</p><div class="picks">${topicFlips()}</div></section>
+<section class="box">${boxHead(drawn('Kenntnisse'), 'Рівень')}<p class="soft">Нові слова беремо з цього рівня, а коли вони закінчаться, з наступного. Розпочаті слова лишаються в повтореннях.</p>
+${seg('lvl', LEVELS[lvl()], LEVELS.map(l => [l, l]))}<button class="btn quiet" data-act="test">Пройти тест на рівень</button>
+<h3>Навіщо тобі німецька? Ці теми йдуть першими</h3>${aimChips()}</section>
+<section class="box">${boxHead(drawn('Vielfalt'), 'Теми')}<p class="soft">Вимкнена тема зникає з навчання, списків і саду. Її прогрес зберігається: увімкни тему, і все повернеться. Кількість слів – для твого рівня. Теми з позначкою (C1) вмикаються разом із рівнем B2 або вручну.</p><div class="picks">${topicFlips()}</div></section>
 <section class="box">${boxHead(drawn('sich vorbereiten'), 'Навчання')}
 <h3>Слів у раунді</h3>${seg('round', opt('round'), [[5, '5'], [10, '10'], [15, '15'], [20, '20']])}
 <h3>Ціль: карток на день</h3>${seg('goal', opt('goal'), [[10, '10'], [20, '20'], [30, '30'], [50, '50']])}
@@ -170,12 +182,13 @@ ${box ? `<section class="box">${boxHead(drawn('Nachricht'), 'Telegram')}${icon ?
 const view = () => ['words', 'progress', 'settings'].find(v => '#' + v === location.hash) || 'learn';
 function render() {
   const v = view(), b = document.body.classList;
-  b.toggle('learn', v === 'learn' && !!ses?.q.length); b.toggle('at-home', v === 'learn' && !ses); b.toggle('swipe', v === 'learn' && ses?.kind === 'cards' && !!ses.q.length);
-  app.innerHTML = v === 'words' ? list() : v === 'progress' ? progress() : v === 'settings' ? settings() : ses ? study() : home();
+  b.toggle('learn', v === 'learn' && (quiz ? !quiz.done : !!ses?.q.length)); b.toggle('at-home', v === 'learn' && !ses && !quiz); b.toggle('swipe', v === 'learn' && ses?.kind === 'cards' && !!ses.q.length);
+  app.innerHTML = v === 'words' ? list() : v === 'progress' ? progress() : v === 'settings' ? settings() : quiz ? quizView() : ses ? study() : home();
+  if (v === 'words') watchRows();
   document.querySelectorAll('nav a, .gear').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const g = $('.gear'); g.title = v === 'settings' ? 'На головну' : 'Налаштування'; g.setAttribute('aria-label', g.title);
-  fit(); seeTopic(); backButton(v === 'settings' || v === 'learn' && !!ses);
+  fit(); seeTopic(); backButton(v === 'settings' || v === 'learn' && !!(ses || quiz));
 }
 // вибрана тема має бути видна в рядку тем
 const seeTopic = () => { const b = $('.topics [aria-pressed=true]'), l = b?.parentElement; if (b && b.offsetLeft + b.offsetWidth > l.clientWidth) l.scrollLeft = b.offsetLeft - 20; };
-const refresh = () => { if (view() === 'words') { $('#rows').innerHTML = rows(); $('#count').textContent = words(visible().length); } else render(); };
+const refresh = () => { if (view() === 'words') { showRows(); $('#count').textContent = words(visible().length); } else render(); };

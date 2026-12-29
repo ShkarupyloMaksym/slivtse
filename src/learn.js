@@ -4,16 +4,23 @@ let ses = null, query = '', sort = '', listTopic = 'all', editing = null;
 const SIDE = { cards: 'a', write: 'b', gap: 'a', art: 'g', hear: 'h' };
 const FREE = d => d === 'g' || d === 'h';      // артиклі й диктант відсотків не змінюють
 const TYPED = k => k === 'write' || k === 'hear';
+// Черга нових слів (менше – раніше): власні, незнайомі з тесту, далі обраний рівень і лише потім наступний. Важливі для людини теми раніше за інші.
+function turnOf() {
+  const aim = aims(), up = lvl();
+  return w => { const t = topicOf(w); return t === 'mine' ? -3 : chosen(w) ? -2 : (rankOf(w) > up && !EXTRA.includes(t) ? 2 : 0) + (aim.size && !aim.has(t) ? .7 : 0); };
+}
+const newbies = pool => mix(pool.filter(w => !w.n), turnOf());
 function start(kind = 'cards') {
   if (!S.words.length) return openForm();
+  climb();
   const size = opt('round'), pool = words4(topic()).filter(kind === 'art' ? w => w.art : kind === 'gap' ? hole : () => true);
   if (!pool.length) return toast(kind === 'art' ? 'У цій темі немає іменників.' : 'У цій темі немає слів із прикладами.');
-  const weak = w => w.bad && pct(w) < 60 ? -.5 : 0, late = w => ({ mine: -1, base: 0 })[topicOf(w)] ?? 1;
-  const due = mix(pool.filter(isDue), weak), neu = mix(pool.filter(w => !w.n), late), rest = mix(pool.filter(w => w.n && !isDue(w)), w => pct(w) / 25);
+  const weak = w => w.bad && pct(w) < 60 ? -.5 : 0, turn = turnOf();
+  const due = mix(pool.filter(isDue), weak), neu = newbies(pool), rest = mix(pool.filter(w => w.n && !isDue(w)), w => pct(w) / 25);
   const done = w => w['u' + SIDE[kind]] === day();   // сьогодні в цьому напрямку вже було
   // картки: повторення й нові разом (хоча б третина нових, доки дозволяє денна межа); вправи: спершу вже знайомі слова
   const may = neu.slice(0, quota()), few = Math.min(may.length, Math.max(Math.ceil(size * .3), size - due.length));
-  let pick = (kind === 'art' ? mix(pool, w => (w.g || 0) * .8 + (w.n ? 0 : 1)) : kind === 'cards' ? [...due.slice(0, size - few), ...may.slice(0, few), ...rest]
+  let pick = (kind === 'art' ? mix(pool, w => (w.g || 0) * .8 + (w.n ? 0 : 1 + Math.max(0, turn(w)))) : kind === 'cards' ? [...due.slice(0, size - few), ...may.slice(0, few), ...rest]
     : (l => [...l.filter(w => !done(w)), ...neu, ...l.filter(done)])([...due, ...rest])).slice(0, size);
   if (!pick.length) pick = neu.slice(0, size);
   ses = { kind, q: shuffle(pick).map(w => ({ id: w.id, d: SIDE[kind] })), ids: pick.map(w => w.id), was: Object.fromEntries(pick.map(w => [w.id, pct(w)])),

@@ -35,7 +35,7 @@ function unpack(d) {
   });
   const log = Object.fromEntries(Object.entries(d.log).filter(([k]) => dayStr(k)).map(([k, v]) => [k, { r: num(v?.r), ...(v?.f && { f: num(v.f) }) }]));
   const o = Object.fromEntries(Object.entries(d.opt || {}).filter(([k, v]) => k in OPT && typeof v === typeof OPT[k]));
-  if (o.off && !Array.isArray(o.off)) delete o.off;
+  ['off', 'aim', 'first'].forEach(k => { if (k in o && !Array.isArray(o[k])) delete o[k]; });
   const y = { set: d.set, log, topic: str(d.topic, 12), hi: !!d.hi, opt: o, optAt: num(d.optAt, 1e15), words: list };
   return d.set === SET ? y : upgrade(y, '');
 }
@@ -119,7 +119,7 @@ async function telegram() {
     await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://telegram.org/js/telegram-web-app.js'; s.onload = ok; s.onerror = no; setTimeout(no, 8000); document.head.append(s); });
     const T = TGA = window.Telegram.WebApp;
     T.ready(); T.expand(); applyLook();
-    if (can('6.1')) try { T.BackButton.onClick(() => { const d = $('dialog[open]'); if (d) d.close(); else if (ses && view() === 'learn') act.stop(); else location.hash = '#learn'; }); T.onEvent('themeChanged', applyLook); } catch {}
+    if (can('6.1')) try { T.BackButton.onClick(() => { const d = $('dialog[open]'); if (d) d.close(); else if (quiz && view() === 'learn') act.quit(); else if (ses && view() === 'learn') act.stop(); else location.hash = '#learn'; }); T.onEvent('themeChanged', applyLook); } catch {}
     if (can('7.0')) try { T.SettingsButton.onClick(() => { location.hash = '#settings'; }); T.SettingsButton.show(); } catch {}
     if (can('7.7')) T.disableVerticalSwipes();
     if (can('8.0')) try { T.checkHomeScreenStatus(s => { icon = s === 'missed' || s === 'unknown'; }); } catch {}

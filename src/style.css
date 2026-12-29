@@ -125,11 +125,18 @@ main{max-width:1160px;margin:auto;padding:30px 28px 72px}
 .kitty{display:block;width:128px}
 .bubble{position:relative;background:var(--paper);color:var(--ink);border-radius:20px;padding:10px 18px;font-weight:800;font-size:19px;box-shadow:0 4px 16px var(--shade)}
 .bubble::before{content:"";position:absolute;left:-9px;top:20px;border:10px solid transparent;border-right-color:var(--paper);border-left:0}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.levels button{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:22px;background:var(--paper);border:2px solid var(--line);line-height:1.3}.levels button:hover{border-color:var(--leaf);background:var(--mint)}
+.levels b{font-size:27px;font-weight:800;color:var(--green)}
+.welcome .btn.quiet{margin-top:12px;max-width:none}.welcome .say{margin:10px auto 0;display:flex}
+.seg.aims{grid-template-columns:repeat(4,1fr)}.welcome .seg.aims{max-width:none;margin-top:18px}
+.chip{display:inline-block;margin-left:8px;padding:2px 12px;border-radius:12px;background:var(--mint);color:var(--green);font-size:15px;vertical-align:3px;text-decoration:none}.chip:hover{background:var(--mint2)}
+.quizend .kitty{margin:0 auto}.quizend .gains{max-width:420px;margin:22px auto 0;text-align:left}.quizend .gains li{grid-template-columns:90px 1fr 58px}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:4px 28px;margin-top:14px}
 .sets{max-width:820px;margin:auto}
 .bh{display:flex;align-items:center;gap:14px;margin-bottom:12px}.bh .cover{width:74px}
 .sets .box{margin-top:18px}.sets h2+.seg{margin-top:14px}.sets .box>.btn,.sets .box>.btn.quiet{margin-top:16px}.sets .box>.btn+.btn{margin-left:8px}
-.sets .sort{margin-top:8px}.sets .row{margin-top:16px}
+.sets .soft+.seg{margin-top:14px}.sets .sort{margin-top:8px}.sets .row{margin-top:16px}
 
 /* навчання */
 .study{max-width:600px;margin:auto}
@@ -150,7 +157,11 @@ main{max-width:1160px;margin:auto;padding:30px 28px 72px}
 .card.shut{cursor:pointer}.card:not(.shut){background-size:112px}
 .card .art{font-size:20px;color:#fff;background:var(--f);border-radius:0 0 14px 14px;padding:14px 18px 8px;position:absolute;top:0;left:28px}
 #focus{width:100%}
-.pct{position:absolute;top:14px;right:22px;font-size:15px;font-weight:700;color:var(--soft)}
+.corner{position:absolute;z-index:2;top:8px;right:14px;display:flex;align-items:center;min-height:36px}
+.pct{padding:0 6px;font-size:15px;font-weight:700;color:var(--soft)}
+.card:not(.shut):has(.knew){padding-top:52px}
+.knew{display:flex;align-items:center;gap:5px;min-height:36px;padding:0 13px 0 10px;border-radius:18px;background:var(--mint);color:var(--green);font-size:15px;font-weight:800}.knew:hover{background:var(--mint2)}.knew svg.i{width:17px;height:17px;stroke-width:3}
+.flag{width:36px;height:36px;color:var(--soft)}.flag svg.i{width:18px;height:18px}
 .ask{color:var(--soft);margin-bottom:6px}
 .word{font-size:clamp(42px,11.5vw,62px);line-height:1.12;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere;margin-bottom:8px}
 .word.long{font-size:clamp(30px,8vw,46px)}.word.xl{font-size:clamp(24px,7.4vw,38px)!important}
@@ -169,7 +180,8 @@ main{max-width:1160px;margin:auto;padding:30px 28px 72px}
 .acts small{display:block;font-size:15px;font-weight:600}
 .acts .one{grid-column:1/-1}
 .keys{text-align:center;margin-top:12px;font-size:14px;color:var(--soft)}
-@media(hover:none){.keys{display:none}}
+/* на телефоні підсвітка після дотику лишалася б на кнопці, яка щойно з’явилася на тому самому місці */
+@media(hover:none){.keys{display:none}.btn:hover{background:var(--btn)}.btn.quiet:hover{background:var(--mint)}.btn.hard:hover{background:var(--peach)}.acts .der:hover,.acts .die:hover,.acts .das:hover{background:var(--f)}}
 .ghost{position:fixed;z-index:8;margin:0;pointer-events:none;overflow:hidden}
 .stamp{position:absolute;z-index:3;top:62px;opacity:0;padding:4px 16px;border:4px solid;border-radius:14px;font-size:26px;font-weight:800;background:var(--paper);pointer-events:none}
 .stamp.know{right:22px;color:var(--green);transform:rotate(10deg)}
@@ -258,10 +270,11 @@ dialog .row{justify-content:flex-end;margin-top:8px}
 #quick .btn{width:100%;margin-top:16px;min-height:56px}#quick .btn:disabled{opacity:.65;cursor:default}
 #q-msg{min-height:26px;margin:10px 0 4px;font-weight:700;color:var(--soft)}
 #q-msg.bad,#err,#x-err{color:var(--die);font-weight:700}#err,#x-err{min-height:26px;margin-top:10px}
+#b-err{min-height:26px;margin-top:8px;color:var(--die);font-weight:700}#b-word{margin-top:8px;overflow-wrap:anywhere}#b-note{resize:vertical}
 #x-code{resize:vertical;font:14px/1.4 ui-monospace,monospace}
 #info{text-align:center}#info .x{position:absolute;top:14px;right:14px;z-index:1;background:var(--paper)}
 #info .cover{width:min(100%,330px);margin:0 auto 16px;border-radius:22px}
-#info h2{font-size:31px;line-height:1.15;overflow-wrap:anywhere}#info .uk{font-size:21px;margin-top:4px}#info .row{justify-content:center;margin-top:18px}
+#info h2{font-size:31px;line-height:1.15;overflow-wrap:anywhere}#info .uk{font-size:21px;margin-top:4px}#info .row{justify-content:center;margin-top:18px}#info .one{width:100%;margin-top:18px}#info .where{font-size:14px;font-weight:700}#info>.say{margin:8px auto 0}
 #info dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:18px 0 0;text-align:left;font-weight:700}
 #info dd{display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums}#info dd i{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 #toast{position:fixed;z-index:9;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:#22332b;color:#fff;border-radius:16px;padding:8px 18px;min-height:48px;display:flex;align-items:center;gap:14px;box-shadow:0 6px 24px #0003}
@@ -279,6 +292,7 @@ nav{position:fixed;z-index:5;left:0;right:0;bottom:var(--lift);box-shadow:0 var(
 nav a{flex:1;flex-direction:column;gap:1px;justify-content:center;padding:5px 2px;min-height:52px;font-size:13px;border-radius:16px}
 main{padding:20px 18px calc(100px + var(--lift))}
 h1{font-size:33px}h1:first-child{padding-right:48px}
+.levels{gap:10px;margin-top:16px}.levels button{flex-direction:column;align-items:flex-start;gap:4px;padding:12px 14px;font-size:15px}.levels b{font-size:24px}.seg.aims{grid-template-columns:1fr 1fr}.quizend h1{padding:0}
 .home{display:flex;flex-direction:column}
 .home>.pic{align-self:stretch;width:auto;margin:-20px -18px 0}
 .home .scene{height:min(27vh,340px);border-radius:0 0 34px 34px}
@@ -302,14 +316,14 @@ body.learn main{padding:12px 16px calc(6px + var(--lift) + var(--safe))}
 .card{min-height:min(370px,50vh);padding:44px 18px 18px}
 .card:not(.shut){padding:40px 16px 14px;justify-content:flex-start}
 .card:not(.shut) .ask{margin-bottom:0}.card:not(.shut) .word{margin-bottom:0}
-.card .art{left:18px;font-size:19px;padding:11px 15px 7px}.pct{right:18px}
+.card .art{left:18px;font-size:19px;padding:11px 15px 7px}.corner{right:8px}.card:not(.shut):has(.knew){padding-top:48px}
 .ans{margin-top:4px;padding-top:10px}
 .ans .pic,.card.back:not(.shut) #focus .pic{width:min(100%,185px);margin-bottom:6px}
 .ans .ex{margin-top:6px}
 .study .acts{box-shadow:0 var(--lift) 0 var(--bg);padding:8px 0;margin-top:12px}.acts{gap:10px}
 .write .card{min-height:0}.write .card.back:not(.shut) #focus .pic{width:112px}
 .write .card:not(.shut) .word{font-size:clamp(26px,7.4vw,34px)}.write .ans .word{font-size:clamp(30px,8.6vw,44px)!important}
-.drill #focus .pic{width:min(100%,170px)}.drill .card{min-height:300px}.line{font-size:23px}
+.drill #focus .pic{width:min(100%,170px)}.drill .card{min-height:300px}.quiz .card{min-height:180px}.line{font-size:23px}
 .stamp{top:52px}
 /* картка на весь екран, кнопки під великим пальцем; картинка бере стільки місця, скільки лишив текст */
 body.learn main{min-height:100dvh;display:flex}
@@ -339,6 +353,7 @@ dialog{padding:22px 18px}
 .card:not(.shut){padding:32px 14px 10px}.card:not(.shut) .says{margin:-6px 0}.ans{margin-top:0;padding-top:8px}
 .ans .pic,.card.back:not(.shut) #focus .pic{width:min(100%,128px)}.ans .uk{font-size:25px}.ex{font-size:18px;margin-top:4px}.ex+.soft{font-size:16px;margin-top:0}
 .study .acts{margin-top:6px;padding:6px 0}.acts .btn{min-height:58px;font-size:19px}
+.card:not(.shut):has(.knew){padding-top:36px}.corner{top:3px;min-height:30px}.knew{min-height:30px;font-size:14px}.flag{height:30px}
 }
 @media(min-width:821px) and (max-height:760px){
 header{padding-top:12px}body.learn main{padding-top:8px}.study .top{margin-bottom:10px}.card{padding-top:32px;min-height:330px}.ans{padding-top:12px;margin-top:6px}.study .acts{margin-top:10px}.keys{margin-top:4px}

@@ -15,7 +15,7 @@ function openInfo(id) {
   d.scrollTop = 0;
 }
 // клац повз вікно закриває його
-for (const d of [$('#info'), $('#xfer')]) d.addEventListener('click', e => { if (e.target === d) d.close(); });
+for (const d of [$('#info'), $('#xfer'), $('#bug')]) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 
 /* ---------- форма ---------- */
 let img = '';
@@ -39,7 +39,8 @@ const added = w => { S.words.unshift(w); query = ''; sort = ''; listTopic = 'all
 
 // швидке додавання: слово йде до Claude через /api/word і повертається готовою карткою
 let code = device('-code');
-const hasWord = d => S.words.some(w => full(w).toLowerCase() === full(d).toLowerCase());
+const twinOf = d => S.words.find(w => full(w).toLowerCase() === full(d).toLowerCase());
+const exists = (w, say) => visible().includes(w) ? say(`«${full(w)}» вже є у списку.`) : bring(w);
 const saveCode = c => { code = c; device('-code', c); };
 const say2 = (t, bad) => { $('#q-msg').textContent = t; $('#q-msg').classList.toggle('bad', !!bad); };
 const WHY = { unknown: 'Не впізнаю такого слова. Перевір написання.', limit: 'Ліміт перекладів на цей місяць вичерпано. Слово можна додати вручну.', busy: 'Зараз забагато запитів. Спробуй за хвилину.', word: 'Напиши одне слово або коротку фразу.' };
@@ -49,7 +50,8 @@ $('#quick').addEventListener('submit', async e => {
   const word = $('#q-word').value.trim(), typed = $('#q-code').value.trim();
   if ($('#q-go').disabled) return;
   if (!word) { say2(WHY.word, true); return $('#q-word').focus(); }
-  if (hasWord({ art: '', de: word }) || S.words.some(w => w.de.toLowerCase() === word.replace(/^(der|die|das) /i, '').toLowerCase())) return say2('Таке слово вже є у списку.', true);
+  const there = S.words.find(w => w.de.toLowerCase() === word.replace(/^(der|die|das) /i, '').toLowerCase());
+  if (there) return exists(there, t => say2(t, true));
   if (!code && !typed) { $('#q-key').hidden = false; say2('Введи код доступу.', true); return $('#q-code').focus(); }
   const me = ++asking, use = typed || code;
   $('#q-go').disabled = true; say2('Перекладаю…');
@@ -64,7 +66,8 @@ $('#quick').addEventListener('submit', async e => {
   if (res?.status === 401) { saveCode(''); $('#q-key').hidden = false; $('#q-code').value = ''; $('#q-code').focus(); return say2('Код не підходить. Перевір його.', true); }
   if (!res?.ok || !d?.card) return say2(WHY[d?.error] || (res?.status === 429 ? WHY.busy : 'Не вдалося перекласти. Перевір інтернет і спробуй ще раз.'), true);
   const { art, de, uk, ex, exUk, emo } = d.card;
-  if (hasWord({ art, de })) return say2(`«${full({ art, de })}» вже є у списку.`, true);
+  const twin = twinOf({ art, de });
+  if (twin) return exists(twin, t => say2(t, true));
   const w = { id: newId(), art, de, uk, ex, exUk, emo, img: '', ...blank() };
   added(w); save();
   $('#dlg').close(); render(); scrollTo(0, 0);
@@ -92,7 +95,8 @@ $('#form').addEventListener('submit', e => {
   const fail = (t, id) => { $('#err').textContent = t; $(id).focus(); };
   if (!d.de) return fail('Впиши німецьке слово.', '#f-de');
   if (!d.uk) return fail('Впиши переклад.', '#f-uk');
-  if (S.words.some(w => w.id !== editing && full(w) === full(d))) return fail('Таке слово вже є у списку.', '#f-de');
+  const twin = S.words.find(w => w.id !== editing && full(w) === full(d));
+  if (twin) return editing ? fail('Таке слово вже є у списку.', '#f-de') : exists(twin, t => fail(t, '#f-de'));
   const old = editing && find(editing), back = JSON.stringify(S.words);
   if (old) Object.assign(old, d);
   else added({ id: newId(), ...d, ...blank() });
@@ -101,6 +105,29 @@ $('#form').addEventListener('submit', e => {
     return fail('У браузері не вистачає місця для цієї картинки. Прибери її або вибери іншу.', '#f-img');
   }
   $('#dlg').close(); render(); toast(old ? 'Зміни збережено.' : 'Слово додано.');
+});
+
+/* ---------- «помилка в слові» ---------- */
+const BUGS = { uk: 'переклад', ex: 'приклад', art: 'артикль', other: 'інше' };
+function openBug(id) {
+  const w = find(id);
+  $('#info').close(); $('#bug').dataset.id = id;
+  $('#b-word').innerHTML = `${deHtml(w)} – ${esc(w.uk)}${w.ex ? `<br><span lang="de">${esc(w.ex)}</span>` : ''}`;
+  $('#b-uk').checked = true; $('#b-note').value = ''; $('#b-err').textContent = ''; $('#b-go').disabled = false;
+  $('#bug').showModal();
+}
+$('#bform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const w = find($('#bug').dataset.id), kind = $('#bform').elements.kind.value, note = $('#b-note').value.trim(), id = $('#bug').dataset.id;
+  if (!w || $('#b-go').disabled) return;
+  if (kind === 'other' && !note) { $('#b-err').textContent = 'Напиши, що не так.'; return $('#b-note').focus(); }
+  $('#b-go').disabled = true; $('#b-err').textContent = '';
+  let res = null;
+  try { res = await fetch(API + '/api/report', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: w.id, de: full(w), uk: w.uk, kind, note }), signal: AbortSignal.timeout(15000) }); } catch {}
+  if ($('#bug').dataset.id !== id || !$('#bug').open) return;
+  $('#b-go').disabled = false;
+  if (res?.ok) { $('#bug').close(); return toast('Дякуємо! Перевіримо це слово.'); }
+  $('#b-err').textContent = res?.status === 429 ? 'Сьогодні вже багато повідомлень. Спробуй завтра.' : 'Не вдалося надіслати. Перевір інтернет і спробуй ще раз.';
 });
 
 /* ---------- перенесення прогресу ---------- */

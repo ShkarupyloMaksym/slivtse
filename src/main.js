@@ -19,6 +19,8 @@ const act = {
   manual() { const v = $('#q-word').value.trim(); mode(false); if (v) { $(/[а-яіїєґ]/i.test(v) ? '#f-uk' : '#f-de').value = v; preview(); } $('#f-de').focus(); },
   undo() { const f = undo; undo = null; $('#toast').hidden = true; f?.(); },
   hello() { S.hi = true; save(); render(); scrollTo(0, 0); },
+  level(i) { pickLevel(+i); render(); scrollTo(0, 0); }, test, answer, take, quit() { quiz = null; render(); scrollTo(0, 0); },
+  knew, knewInfo, bug: openBug, 'close-bug': () => $('#bug').close(),
   icon() { try { TGA.addToHomeScreen(); } catch { toast('Ця версія Telegram не вміє додавати іконку.'); } },
   sync: () => sync(true), copy: copyCode, paste: () => openCode(), 'close-x': () => $('#xfer').close(),
   reset: () => toast('Скинути весь прогрес? Слова залишаться.', wipe, 'Скинути')
@@ -35,8 +37,10 @@ app.addEventListener('wheel', e => {
 }, { passive: false });
 document.addEventListener('change', e => {
   const t = e.target, on = t.checked, v = t.value;
-  if (t.id === 'ltopic') { listTopic = v; $('#rows').innerHTML = rows(); }
-  else if (t.id === 'sort') { sort = v; $('#rows').innerHTML = rows(); }
+  if (t.id === 'ltopic') { listTopic = v; showRows(); }
+  else if (t.id === 'sort') { sort = v; showRows(); }
+  else if (t.dataset.opt === 'lvl') { pickLevel(LEVELS.indexOf(v)); render(); $('#' + t.id).focus({ preventScroll: true }); }
+  else if (t.dataset.aim) { const a = opt('aim').filter(k => k !== t.dataset.aim); setOpt('aim', on ? [...a, t.dataset.aim] : a); }
   else if (t.dataset.opt) { setOpt(t.dataset.opt, t.type === 'checkbox' ? on : isNaN(v) ? v : +v); if (t.dataset.opt === 'look') applyLook(); }
   else if (t.dataset.topic) {
     const old = opt('off'), off = on ? old.filter(x => x !== t.dataset.topic) : [...old, t.dataset.topic];
@@ -46,7 +50,7 @@ document.addEventListener('change', e => {
   else if (t.id === 's-voice') { mute = !on; device('-mute', mute ? '1' : '0'); }
   else if (t.id === 's-who') { device('-voice', v); act.demo(); }
 });
-document.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; $('#rows').innerHTML = rows(); } });
+document.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; showRows(); } });
 document.addEventListener('submit', e => { if (e.target.id === 'typing') { e.preventDefault(); const v = $('#t-word').value; if (v.trim()) check(v); else $('#t-word').focus(); } });
 // підказки der/die/das та ä ö ü ß: не забираємо фокус, щоб клавіатура не ховалася
 document.addEventListener('pointerdown', e => { if (e.target.closest('[data-chip]')) e.preventDefault(); });

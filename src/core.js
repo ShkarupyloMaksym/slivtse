@@ -1,5 +1,5 @@
 /* ---------- основа ---------- */
-const KEY = 'slivtse-v1', SET = 'b2-c1-215';
+const KEY = 'slivtse-v1', SET = 'lv-805';
 const MAX = 5;                      // рівень 5 в обох напрямках – це 100%
 const GAIN = [1, .7, .5, .3, .1];   // рівень за правильну відповідь: з першої спроби +10%, з другої 7, далі 5, 3 і 1%
 const GAP = [1, 1, 2, 3, 7, 14];    // пауза в днях для 0, 20, 40, 60, 80 і 100%
@@ -22,6 +22,7 @@ const SOUND = ico('<path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 
 const MUTED = ico('<path d="M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4"/>');
 const EDIT = ico('<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>');
 const BIN = ico('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>');
+const FLAG = ico('<path d="M6 21V4M6 5c5-3 7 3 12 0v9c-5 3-7-3-12 0"/>');
 const BACK = ico('<path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/>');
 const PLUS = ico('<path d="M12 5v14M5 12h14"/>');
 const CROSS = ico('<path d="M6 6l12 12M18 6L6 18"/>');
@@ -37,14 +38,14 @@ const builtin = i => { const [art, de, uk, ex, exUk, emo] = START[i]; return { i
 const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ...blank() })), log: {} });
 // перехід зі старіших версій: власні слова, історія й прогрес лишаються, нові теми додаються
 function upgrade(d, raw) {
-  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170 }[d.set] ?? 0;
+  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215 }[d.set] ?? 0;
   if (!d.set) {                     // перший набір (id s0…s29) замінюємо, його дані лишаємо в копії
     try { localStorage.setItem(KEY + '-a1', raw); } catch {}
     own = own.filter(w => !/^s\d+$/.test(w.id));
   }
   own = own.map(({ box, ...w }) => box === undefined ? w : { ...w, a: Math.min(MAX, box), b: 0 });
-  // теми вже вибирали: складні додаємо до вимкнених, інакше це зробить OPT
-  const o = d.opt?.off ? { ...d.opt, off: [...new Set([...d.opt.off, ...EXTRA])] } : d.opt;
+  // теми вже вибирали, а про складні ще не знали: додаємо їх до вимкнених, інакше це зробить OPT
+  const o = d.opt?.off && from < 215 ? { ...d.opt, off: [...new Set([...d.opt.off, ...EXTRA])] } : d.opt;
   return { ...d, set: SET, opt: o, words: [...own, ...fresh().words.slice(from).filter(w => !own.some(o => full(o) === full(w)))] };
 }
 function load() {
@@ -72,8 +73,9 @@ const isDue = w => w.n && w.due <= day();
 
 /* ---------- налаштування ---------- */
 // round – слів у раунді, goal – карток на день, fresh – нових слів на день (0 – без меж),
-// rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, off – приховані теми
-const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, off: EXTRA };
+// rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, off – приховані теми,
+// lvl – рівень слів ('' – ще не питали), aim – навіщо людині німецька, first – незнайомі слова з тесту, вони йдуть першими
+const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, off: EXTRA, lvl: '', aim: [], first: [] };
 const opt = k => S.opt?.[k] ?? OPT[k];
 // optAt – коли налаштування міняли востаннє: з двох пристроїв діють новіші
 const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; S.optAt = Date.now(); save(); };
@@ -90,17 +92,28 @@ const touch = (w, d) => { if (w['u' + d] === day()) return false; w['s' + d] = w
 const grow = (w, d, k) => { const v = after(w, d, k); touch(w, d); w[d] = v; };
 const slip = (w, d) => { if (touch(w, d)) w[d] = r1(Math.max(0, w[d] - 1)); };
 
-/* ---------- теми ---------- */
-const topicOf = w => { const i = /^b\d+$/.test(w.id) ? +w.id.slice(1) : -1; return i < 0 ? 'mine' : i < BASE ? 'base' : THEMES[Math.floor((i - BASE) / 15)][0]; };
+/* ---------- теми й рівні ---------- */
+const metas = new Map(META.map((m, i) => ['b' + i, m]));
+const meta = w => metas.get(w.id);
+const topicOf = w => meta(w)?.t || 'mine';
+const rankOf = w => meta(w)?.l ?? -1;           // номер рівня, -1 – власне слово
+const lvl = () => { const i = LEVELS.indexOf(opt('lvl')); return i < 0 ? 1 : i; };
+// Видно слова обраного рівня й наступного. Розпочаті, власні, додані вручну слова та ввімкнені теми C1 лишаються завжди.
+const chosen = w => opt('first').includes(w.id);
+const fits = w => { const r = rankOf(w) - lvl(); return w.n > 0 || r === 0 || r === 1 || !meta(w) || chosen(w) || EXTRA.includes(topicOf(w)); };
 const TOPICS = [['all', 'Усі разом', 'Vielfalt'], ['hard', 'Складні', 'Aufwand'], ['mine', 'Мої слова', '#mine'], ['base', 'Загальні', 'Kenntnisse'],
-  ...THEMES.map(([id, name]) => [id, name, { work: 'Besprechung', docs: 'Unterlagen', health: 'untersuchen', home: 'einrichten', study: 'Abschluss', feel: 'Zuneigung', news: 'Regierung', trip: 'Ausflug', c1home: 'Dübel', c1talk: 'Krimskrams', c1char: 'Dickkopf' }[id]])];
+  ...THEMES.map(([id, name]) => [id, name, { work: 'Besprechung', docs: 'Unterlagen', health: 'untersuchen', home: 'einrichten', study: 'Abschluss', feel: 'Zuneigung', news: 'Regierung', trip: 'Ausflug', c1home: 'Dübel', c1talk: 'Krimskrams', c1char: 'Dickkopf' }[id]]), ...MORE.map(([id, name]) => [id, name, '#' + id])];
 const topicName = t => TOPICS.find(x => x[0] === t)[1];
 const hidden = t => opt('off').includes(t);
-const visible = () => S.words.filter(w => !hidden(topicOf(w)));
+const visible = () => S.words.filter(w => chosen(w) || !hidden(topicOf(w)) && fits(w));
 const isHard = w => w.bad > 1 && pct(w) < 70;
-const words4 = t => t === 'all' ? visible() : t === 'hard' ? visible().filter(isHard) : S.words.filter(w => topicOf(w) === t);
-// складні теми людина вмикає сама, тож показуємо їх на початку, одразу після «Усі разом»
-const topics = () => { const l = TOPICS.filter(([t]) => t === 'all' || !hidden(t) && words4(t).length > (t === 'hard' ? 2 : 0)), x = l.filter(([t]) => EXTRA.includes(t)); return [l[0], ...x, ...l.slice(1).filter(t => !x.includes(t))]; };
+const words4 = t => t === 'all' ? visible() : t === 'hard' ? visible().filter(isHard) : S.words.filter(w => topicOf(w) === t && fits(w));
+const aims = () => new Set(AIMS.filter(([k]) => opt('aim').includes(k)).flatMap(a => a[2]));
+// після «Усі разом» ідуть складні теми, які людина ввімкнула сама, потім важливі для неї, далі решта
+const topics = () => {
+  const l = TOPICS.filter(([t]) => t === 'all' || !hidden(t) && words4(t).length > (t === 'hard' ? 2 : 0)), a = aims(), at = ([t]) => t === 'all' ? 0 : EXTRA.includes(t) ? 1 : a.has(t) ? 2 : 3;
+  return l.sort((x, y) => at(x) - at(y));
+};
 const topic = () => topics().some(([t]) => t === S.topic) ? S.topic : 'all';
 // «загалом» рахуємо за темами, які вже розпочато: нові теми не псують показник
 const opened = () => { const l = visible(), on = new Set(['base', 'mine', ...l.filter(w => w.n).map(topicOf)]); return l.filter(w => on.has(topicOf(w))); };

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Слівце</title>
 <meta name="description" content="Німецькі слова на кожен день: картки, вправи й озвучення українською.">
-<meta name="claude:search" content="Застосунок із картками для вивчення німецьких слів з української. 215 слів B1–C1 у темах, малюнки, артиклі, приклади й озвучення; картки в двох напрямках, вправи «Напиши», «Артиклі», «Речення», «Диктант», сад слів і налаштування. Кремовий фон, темно-зелені кнопки, кіт на підвіконні. German flashcards, spaced repetition, similar to DuoCards or Anki.">
+<meta name="claude:search" content="Застосунок із картками для вивчення німецьких слів з української. 805 слів A2–C1 у темах, малюнки, артиклі, приклади й озвучення; картки в двох напрямках, вправи «Напиши», «Артиклі», «Речення», «Диктант», сад слів і налаштування. Кремовий фон, темно-зелені кнопки, кіт на підвіконні. German flashcards, spaced repetition, similar to DuoCards or Anki.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbf5e7">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -60,6 +60,15 @@
 <form id="xform" novalidate autocomplete="off"><label for="x-code">Код, скопійований у налаштуваннях</label><textarea class="field" id="x-code" rows="6" spellcheck="false" autocapitalize="off"></textarea>
 <p class="note">Поточний прогрес на цьому пристрої буде замінено.</p><p id="x-err" role="alert"></p>
 <div class="row"><button type="button" class="btn quiet" data-act="close-x">Скасувати</button><button class="btn">Замінити</button></div></form>
+</dialog>
+<dialog id="bug" aria-labelledby="bt">
+<h2 id="bt">Помилка в слові</h2><p class="uk" id="b-word"></p>
+<form id="bform" novalidate autocomplete="off"><fieldset><legend>Що не так?</legend><div class="seg" style="--n:2">
+<label><input type="radio" name="kind" value="uk" id="b-uk" checked><span>переклад</span></label><label><input type="radio" name="kind" value="ex" id="b-ex"><span>приклад</span></label>
+<label><input type="radio" name="kind" value="art" id="b-art"><span>артикль</span></label><label><input type="radio" name="kind" value="other" id="b-other"><span>інше</span></label></div></fieldset>
+<label for="b-note">Як правильно? (необов’язково)</label><textarea class="field" id="b-note" rows="3" maxlength="200"></textarea>
+<p class="note">Автор отримає слово й твій коментар, але не твоє ім’я.</p><p id="b-err" role="alert"></p>
+<div class="row"><button type="button" class="btn quiet" data-act="close-bug">Скасувати</button><button class="btn" id="b-go">Надіслати</button></div></form>
 </dialog>
 <div id="toast" role="status" hidden></div>
 
