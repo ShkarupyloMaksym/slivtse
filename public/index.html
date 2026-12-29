@@ -144,11 +144,13 @@ main{max-width:1160px;margin:auto;padding:30px 28px 72px}
 .levels b{font-size:27px;font-weight:800;color:var(--green)}
 .welcome .btn.quiet{margin-top:12px;max-width:none}.welcome .say{margin:10px auto 0;display:flex}
 .seg.aims{grid-template-columns:repeat(4,1fr)}.welcome .seg.aims{max-width:none;margin-top:18px}
-.lvls{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:460px;margin-bottom:14px;padding:4px;border-radius:18px;background:var(--sand)}
-.lvls button{display:flex;align-items:baseline;justify-content:center;gap:6px;min-height:44px;line-height:44px;border-radius:14px;color:var(--soft)}.lvls b{font-size:18px;font-weight:800}.lvls small{font-size:13px;font-weight:700}
-.lvls [aria-pressed=true]{background:var(--btn);color:#fff}
 .levels em{display:block;margin-top:2px;font-style:normal;font-weight:700;font-size:14px;color:var(--num)}
-.btn.up{width:100%;margin-top:10px}
+.btn.up{width:100%;margin-top:10px;text-decoration:none}
+/* новорічний вигляд */
+.wish{margin-top:8px;font-weight:700;color:var(--num)}.wish b{font-weight:800}
+div.wod:hover{color:inherit}.wod .soft{display:block;font-size:15px;line-height:1.35}.wod .say{margin:6px 0 0 -12px;min-height:38px;padding:0 12px}.kitty{overflow:visible}
+#snow{display:none;position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;color:#9cc4de}:root[data-look=dark] #snow{color:#e4f0f8}
+#snow i{position:absolute;top:-30px;width:var(--w);opacity:.75}#snow svg,.party svg{display:block;width:100%}.party svg{width:20px;color:#7fb4d6}
 .quizend .kitty{margin:0 auto}.quizend .gains{max-width:420px;margin:22px auto 0;text-align:left}.quizend .gains li{grid-template-columns:90px 1fr 58px}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:4px 28px;margin-top:14px}
 .sets{max-width:820px;margin:auto}
@@ -316,7 +318,7 @@ h1{font-size:33px}h1:first-child{padding-right:48px}
 .hi,.do{align-self:stretch}.home h1{font-size:30px;margin-top:12px}.home .lead{font-size:17px;margin-top:3px}
 .home .plan{margin:14px 0 2px;justify-content:space-between;gap:10px}
 .num b{font-size:34px}.num span,.dial span{font-size:14px}.num{padding-top:14px}.dial{margin:0}
-.tops{margin-top:10px}.tops h2{display:none}.lvls{max-width:none;margin-bottom:6px}
+.tops{margin-top:10px}.tops h2{display:none}
 .topics{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:4px 18px 10px;gap:10px;position:relative}
 .topics::-webkit-scrollbar{display:none}
 .topics button,.topics .more{flex:none;width:112px;padding:6px 6px 8px;border-radius:18px;box-shadow:0 2px 8px var(--shade)}
@@ -381,6 +383,11 @@ header{padding-top:12px}body.learn main{padding-top:8px}.study .top{margin-botto
 /* відкрита клавіатура телефона: місце лишаємо полю вводу й підказкам */
 @media(max-height:520px){.study.write .acts{position:static}.write .card.back:not(.shut) #focus .pic,.write .cat{display:none}.write .deck.with-cat{margin-top:0}.ear{width:64px;height:64px;margin:0 auto}.ear svg{width:34px}}
 @media(prefers-reduced-motion:no-preference){
+body.at-home #snow{display:block}#snow i{animation:flake var(--t) linear infinite}
+.tw{animation:tw 2.4s ease-in-out infinite}.boom{animation:boom 2.8s ease-out infinite both}
+@keyframes flake{50%{transform:translate(var(--x),54vh) rotate(160deg)}to{transform:translate(0,calc(100vh + 60px)) rotate(320deg)}}
+@keyframes tw{50%{opacity:.35}}
+@keyframes boom{0%{transform:scale(.1);opacity:0}15%{opacity:1}55%{transform:none;opacity:1}85%,100%{transform:scale(1.15);opacity:0}}
 .ans{animation:in .24s ease-out}
 .sw>i::after{transition:transform .16s}
 .steam{animation:st 4s ease-in-out infinite alternate}
@@ -1810,6 +1817,7 @@ function scene() {
     leaves += `<g transform="translate(${362 + s * 2} ${y}) scale(${s * k} ${k})">${p('M0 0C8-24 34-30 54-22 46-2 22 8 0 0z', i % 3 ? '#3f7d57' : '#5c9a68')}${p('M0 0C18-8 34-14 54-22 46-2 22 8 0 0z', '#1f4d3a', 'opacity=".16"')}${l('M2-1C18-8 34-14 48-20', '#1f4d3a', 1.8, 'opacity=".4"')}</g>`;
   }
   const flower = grown >= 60 ? [0, 72, 144, 216, 288].map(a => `<circle cx="362" cy="${262 - hp - 13}" r="8" fill="#f3b7a6" transform="rotate(${a} 362 ${262 - hp - 4})"/>`).join('') + `<circle cx="362" cy="${262 - hp - 4}" r="6" fill="#f6c65b"/>` : '';
+  const ny = fest(), show = ny && dark && ['12-31', '01-01'].includes(mmdd());
   return `<svg class="scene" viewBox="0 0 480 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Кіт на підвіконні дивиться на німецьке містечко за вікном">
 <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient>
 <linearGradient id="cur" x1="0" x2="1"><stop offset="0" stop-color="#fff6e2"/><stop offset="1" stop-color="#ead7ae"/></linearGradient>
@@ -1822,6 +1830,7 @@ function scene() {
 ${part === 'night' ? dots(20, (x, y, i) => `<circle cx="${x}" cy="${y * .62 + 14}" r="${1 + i % 3 * .6}" fill="#fff" opacity=".85"/>`) : ''}
 <circle cx="${bx}" cy="${by}" r="74" fill="url(#glow)"/>${part === 'night' ? `<path d="M${bx - 6} ${by - 26}a27 27 0 1 0 24 40a24 24 0 0 1-24-40z" fill="${ball}"/>` : `<circle cx="${bx}" cy="${by}" r="32" fill="${ball}"/>`}
 ${part !== 'night' ? `<g class="cloud" fill="#fff" opacity="${dark ? .28 : .8}"><path d="M250 92a15 15 0 0 1 4-29 22 22 0 0 1 41-4 17 17 0 0 1 21 33z"/><path d="M92 82a10 10 0 0 1 3-19 15 15 0 0 1 28-3 12 12 0 0 1 14 22z"/></g>` : ''}
+${show ? boom() : ''}
 ${p('M60 232c50-44 98-38 150-8s120 6 210-30v140H60z', far)}
 ${house(84, 268, 40, 40, 26, '#f6e6c6', '#b5533c', 1)}${house(128, 270, 34, 52, 22, '#e9b98a', '#8f3f30')}
 ${p('M176 268v-84h26v84z', '#efe0c2')}${p('M172 186l17-50 17 50z', '#3f6f66')}${snow ? p('M180 162l9-26 9 26c-6 3-12 3-18 0z', '#fff') : ''}<circle cx="189" cy="202" r="6" fill="${lit}"/>${l('M189 136v-10M185 130h8', '#f6c65b', 2)}
@@ -1831,7 +1840,7 @@ ${tree(78, 286, .9)}${tree(276, 282, .75)}${tree(402, 288, 1.05)}
 ${winter ? `<g class="snow" fill="#fff">${dots(26, (x, y, i) => `<circle cx="${x}" cy="${y}" r="${1.6 + i % 3 * .7}"/>`)}</g>` : ''}
 </g>
 <path d="M233 40h14v284h-14zM66 128h348v9H66z" fill="#fffaf0"/><path d="M66 40h348v5H66zM66 137h167v3H66zM247 137h167v3H247z" fill="#1f4d3a" opacity=".12"/>
-${dark ? `<g>${l('M58 40c60 26 120 26 182 6 60 20 122 20 182-6', '#22332b', 2)}${[[88, 51], [128, 60], [170, 60], [210, 53], [270, 55], [312, 60], [354, 58], [394, 49]].map(([x, y]) => `<circle cx="${x}" cy="${y + 7}" r="15" fill="url(#glow)"/><circle cx="${x}" cy="${y + 6}" r="4.6" fill="#ffd977"/>`).join('')}</g>` : ''}
+${dark || ny ? `<g>${l('M58 40c60 26 120 26 182 6 60 20 122 20 182-6', '#22332b', 2)}${[[88, 51], [128, 60], [170, 60], [210, 53], [270, 55], [312, 60], [354, 58], [394, 49]].map(([x, y], i) => ny ? twinkle(x, y + 6, i) : `<circle cx="${x}" cy="${y + 7}" r="15" fill="url(#glow)"/><circle cx="${x}" cy="${y + 6}" r="4.6" fill="#ffd977"/>`).join('')}</g>` : ''}
 <rect x="22" y="12" width="436" height="8" rx="4" fill="#8a5a34"/><circle cx="22" cy="16" r="8" fill="#a9713f"/><circle cx="458" cy="16" r="8" fill="#a9713f"/>
 ${[1, -1].map(s => `<g transform="${s < 0 ? 'translate(480) scale(-1 1)' : ''}">${p('M30 18h66c2 70-12 128-40 176 14 40 20 88 18 136H30z', 'url(#cur)')}${l('M46 20c2 70-2 120-6 172M62 20c2 66-4 116-16 170M80 20c0 60-10 112-30 170M42 208c4 40 4 80 2 120M56 208c6 40 8 80 6 120', '#cdb27c', 2, 'opacity=".55"')}${p('M28 184h32c4 6 4 14 0 20H28z', '#ec8a3c')}</g>`).join('')}
 ${p('M14 320h452v24H14z', '#fffaf0')}${p('M14 340h452v16H14z', '#dcc79c')}${p('M40 356h400v7H40z', '#000', 'opacity=".16"')}
@@ -1842,8 +1851,8 @@ ${p('M14 320h452v24H14z', '#fffaf0')}${p('M14 340h452v16H14z', '#dcc79c')}${p('M
 ${p('M222 322c-8-46 8-88 34-88s46 42 38 88z', '#ec9a4e')}${p('M270 322c12-26 10-62-6-86 22 8 36 46 30 86z', '#cf7027', 'opacity=".45"')}
 ${p('M228 214l4-32 18 15h14l18-15 4 32c2 20-12 32-29 32s-31-12-29-32z', '#ec9a4e')}${p('M233 190l3 14 9-6zM281 190l-3 14-9-6z', '#f3b7a6')}
 ${l('M250 199v11M257 197v14M264 199v11M240 262q17 8 34 0M237 282q20 9 40 0M238 302q20 8 40 0', '#b8611f', 4, 'opacity=".75"')}
-${p('M228 322c0-10 10-14 20-12v12zM288 322c0-10-10-14-20-12v12z', '#f7c08a')}<rect x="237" y="240" width="40" height="7" rx="3.5" fill="#1f4d3a"/></g>
-<path d="M362 262V${262 - hp}" stroke="#2c6a50" stroke-width="6" stroke-linecap="round"/>${leaves}${flower}
+${p('M228 322c0-10 10-14 20-12v12zM288 322c0-10-10-14-20-12v12z', '#f7c08a')}<rect x="237" y="240" width="40" height="7" rx="3.5" fill="#1f4d3a"/>${ny ? `<g transform="translate(220 184)">${hat()}</g>` : ''}</g>
+${ny ? xmas() : `<path d="M362 262V${262 - hp}" stroke="#2c6a50" stroke-width="6" stroke-linecap="round"/>${leaves}${flower}`}
 <path d="M326 258h72l-8 62h-56z" fill="#d9813f"/><path d="M378 258h20l-8 62h-19z" fill="#bd6a2c"/><rect x="319" y="248" width="86" height="17" rx="5" fill="#e79452"/>${l('M334 284q7-7 14 0t14 0 14 0', '#fdeccb', 3)}
 </svg>`;
 }
@@ -1871,11 +1880,11 @@ const catHead = `<path d="M13 17 16 1l15 9zM61 17 58 1 43 10z" fill="${FUR}"/><p
 <g class="m no"><ellipse cx="25.500" cy="24" rx="2.800" ry="3.400" fill="#22332b"/><ellipse cx="48.500" cy="24" rx="2.800" ry="3.400" fill="#22332b"/><path d="M20 18.500l8-2.500M54 18.500l-8-2.500" fill="none" stroke="#22332b" stroke-width="2.400" stroke-linecap="round"/></g>`;
 const paw = (x, y) => `<rect x="${x}" y="${y}" width="16" height="13" rx="6.500" fill="#f3ab64"/><path d="M${x + 5.500} ${y + 7}v4M${x + 10.500} ${y + 7}v4" stroke="${FUR2}" stroke-width="1.600" stroke-linecap="round"/>`;
 // виглядає з-за картки й відгукується на попередню відповідь
-const catPeek = mood => `<svg class="cat ${mood}" viewBox="0 -14 74 64" aria-hidden="true">${mood === 'yes' ? `<g class="love">${heartP(62, -4, 1.100)}</g>` : ''}${catHead}${paw(9, 34)}${paw(49, 34)}</svg>`;
+const catPeek = mood => `<svg class="cat ${mood}" viewBox="0 -14 74 64" aria-hidden="true">${mood === 'yes' ? `<g class="love">${heartP(fest() ? 8 : 62, -4, 1.100)}</g>` : ''}${catHead}${hat()}${paw(9, 34)}${paw(49, 34)}</svg>`;
 // сидить і вітається
 const catSit = (mood = 'yes') => `<svg class="kitty ${mood}" viewBox="0 0 120 132" aria-hidden="true"><ellipse cx="58" cy="125" rx="44" ry="6" fill="#000" opacity=".1"/><path class="tail2" d="M82 116c26 4 32-14 20-30" fill="none" stroke="#e08a3e" stroke-width="12" stroke-linecap="round"/>
 <path d="M28 124c-8-36 2-72 30-72s38 36 30 72z" fill="${FUR}"/><path d="M66 53c18 6 28 38 22 71H72c6-24 6-50-6-71z" fill="#cf7027" opacity=".28"/><path d="M44 124c-4-22 2-42 14-42s18 20 14 42z" fill="#fbdcb8"/><path d="M30 92l9 1M29 102l9 0M86 92l-9 1M87 102l-9 0" stroke="${FUR2}" stroke-width="3.200" stroke-linecap="round"/>
-<g transform="translate(6 10) scale(1.400)">${catHead}</g><rect x="34" y="62" width="48" height="7" rx="3.500" fill="#1f4d3a"/><circle cx="58" cy="71" r="5" fill="#f6c65b"/><ellipse cx="44" cy="122" rx="11" ry="7" fill="#f3ab64"/><ellipse cx="72" cy="122" rx="11" ry="7" fill="#f3ab64"/></svg>`;
+<g transform="translate(6 10) scale(1.400)">${catHead}${hat()}</g><rect x="34" y="62" width="48" height="7" rx="3.500" fill="#1f4d3a"/><circle cx="58" cy="71" r="5" fill="#f6c65b"/><ellipse cx="44" cy="122" rx="11" ry="7" fill="#f3ab64"/><ellipse cx="72" cy="122" rx="11" ry="7" fill="#f3ab64"/></svg>`;
 const LOGO = `<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="lg"><rect width="64" height="64" rx="16"/></clipPath></defs><g clip-path="url(#lg)"><path fill="#1f4d3a" d="M0 0h64v64H0z"/><circle cx="52" cy="13" r="6" fill="#f6c65b"/><g class="yes" transform="translate(9 9) scale(.620)">${catHead}</g><rect x="9" y="33" width="46" height="40" rx="8" fill="#fffaf0"/><g transform="translate(9 9) scale(.620)">${paw(8, 33)}${paw(50, 33)}</g><circle cx="30.500" cy="53" r="5.800" fill="none" stroke="#1f4d3a" stroke-width="4.200"/><path d="M37 46.500v13" stroke="#1f4d3a" stroke-width="4.200" stroke-linecap="round"/><circle cx="28" cy="42" r="2.300" fill="#ec8a3c"/><circle cx="35.500" cy="42" r="2.300" fill="#ec8a3c"/></g></svg>`;
 
 /* ---------- дрібні малюнки ---------- */
@@ -1887,6 +1896,47 @@ const PHONES = picBox('<path d="M46 84V72a54 54 0 0 1 108 0v12" fill="none" stro
 const gardener = () => `<svg class="gardener" viewBox="0 0 230 140" aria-hidden="true"><circle cx="186" cy="38" r="22" fill="#f6c65b"/><path class="cloud" d="M150 66c-9 0-15-5-15-12s6-12 14-11c3-9 13-13 21-9 8-4 18 1 20 9 8 0 14 5 14 12s-6 11-14 11z" fill="#fff" opacity=".85"/>
 <g fill="none" stroke="#2b6596" stroke-linecap="round"><path d="M20 92q-15 4-15 20" stroke="#8fc1e4" stroke-width="3" stroke-dasharray="1 8"/><path d="M27 88q-9 9-10 25" stroke="#8fc1e4" stroke-width="3" stroke-dasharray="1 8"/><path d="M66 92q12-20-8-20t-18 18" stroke-width="5"/></g><path d="M34 90h36l4 40H30z" fill="#4a8cc4"/><path d="M32 112 16 88l8-5 12 16z" fill="#2b6596"/><path d="M34 90h36l1 8H33z" fill="#2b6596"/>
 <g class="kitty yes" transform="translate(66 4)">${catSit().replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g></svg>`;
+
+/* ---------- новорічний вигляд: з 27 грудня до 3 січня включно, потім зникає сам ---------- */
+const FEST = {   // слово дня: лише на головній, до навчання не додається
+  '12-27': ['der', 'Schneemann', 'сніговик', 'Die Kinder bauen einen Schneemann.', 'Діти ліплять сніговика.', '⛄'],
+  '12-28': ['die', 'Kerze', 'свічка', 'Am Abend zünden wir eine Kerze an.', 'Увечері ми запалюємо свічку.', '🕯️'],
+  '12-29': ['der', 'Vorsatz', 'обіцянка собі (на новий рік)', 'Mein Vorsatz: jeden Tag zehn Wörter lernen.', 'Моя обіцянка собі: щодня вчити десять слів.', '📝'],
+  '12-30': ['die', 'Luftschlange', 'серпантин', 'Im Zimmer hängen bunte Luftschlangen.', 'У кімнаті висить різнокольоровий серпантин.', '🎊'],
+  '12-31': ['das', 'Feuerwerk', 'салют, феєрверк', 'Um Mitternacht beginnt das Feuerwerk.', 'Опівночі починається салют.', '🎆'],
+  '01-01': ['', 'anstoßen', 'цокатися, піднімати келихи (auf + Akk.)', 'Wir stoßen auf das neue Jahr an.', 'Ми піднімаємо келихи за новий рік.', '🥂'],
+  '01-02': ['der', 'Glücksbringer', 'талісман, символ удачі', 'Das Schwein ist ein Glücksbringer.', 'Свинка – символ удачі.', '🐷'],
+  '01-03': ['der', 'Neuanfang', 'новий початок', 'Das neue Jahr ist ein Neuanfang.', 'Новий рік – це новий початок.', '🌅']
+};
+const mmdd = () => { const d = new Date(); return `${String(d.getMonth() + 1).padStart(2, 0)}-${String(d.getDate()).padStart(2, 0)}`; };
+const fest = () => FEST[mmdd()];
+const FLAKE = '<svg viewBox="0 0 24 24"><path d="M12 2v20M3.300 7l17.400 10M20.700 7L3.300 17M9 3.500l3 3 3-3M9 20.500l3-3 3 3M3.800 11l4-1-1-4M20.200 13l-4 1 1 4M20.200 11l-4-1 1-4M3.800 13l4 1-1 4" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// шапка для кота, поле голови 74×40
+const hat = () => fest() ? '<path d="M20 8C22-6 36-14 50-10c8 2 12 8 13 15-4-3-8-3-11-1l2 5z" fill="#c8403b"/><path d="M50-10c8 2 12 8 13 15-4-3-8-3-11-1-1-6-1-10-2-14z" fill="#000" opacity=".12"/><rect x="16" y="4" width="42" height="8" rx="4" fill="#fffaf0"/><circle cx="63" cy="7" r="5" fill="#fffaf0"/>' : '';
+const BULBS = ['#ffd977', '#ff8f7a', '#8fd0f5', '#a6e08a'];
+const twinkle = (x, y, i, r = 4.6) => `<g class="tw" style="animation-delay:${-i * 430 % 2400}ms"><circle cx="${x}" cy="${y}" r="${r * 3}" fill="url(#glow)"/><circle cx="${x}" cy="${y}" r="${r}" fill="${BULBS[i % 4]}"/></g>`;
+// ялинка на підвіконні
+const xmas = () => `<path d="M354 238h16v24h-16z" fill="#7a4a2c"/>${[[242, 62, 60], [206, 50, 54], [172, 37, 50]].map(([y, w, h]) => `<path d="M${362 - w} ${y}q${w} 14 ${2 * w} 0L362 ${y - h}z" fill="#2f7048"/><path d="M362 ${y + 7}q${w * .6}-1 ${w}-7L362 ${y - h}z" fill="#1f4d3a" opacity=".35"/>`).join('')}
+<path d="M326 196q34 18 66-4M314 230q50 24 98-4M338 163q22 12 44-3" fill="none" stroke="#f6c65b" stroke-width="2.600" stroke-linecap="round"/>
+${[[340, 220, '#d2605a'], [380, 214, '#f6c65b'], [362, 184, '#8fc1e4'], [330, 241, '#f6c65b'], [366, 243, '#d2605a'], [398, 240, '#8fc1e4'], [352, 157, '#d2605a']].map(([x, y, f]) => `<circle cx="${x}" cy="${y}" r="6" fill="${f}"/><circle cx="${x - 2}" cy="${y - 2}" r="1.700" fill="#fff" opacity=".8"/>`).join('')}
+${[[352, 204], [378, 192], [346, 236], [386, 232], [366, 150], [348, 178]].map(([x, y], i) => twinkle(x, y, i, 2.8)).join('')}
+<circle cx="362" cy="118" r="26" fill="url(#glow)"/><path d="M362 103l4.500 10 11 1-8 7.500 2.500 11-10-6-10 6 2.500-11-8-7.500 11-1z" fill="#f6c65b"/>`;
+// салют: увечері 31 грудня й 1 січня
+const boom = () => [[128, 96, '#ffd977', 30], [300, 82, '#ff8f7a', 36], [372, 124, '#8fd0f5', 25], [196, 72, '#a6e08a', 22]].map(([x, y, f, r], i) => `<g transform="translate(${x} ${y})"><g class="boom" style="animation-delay:${i * 700}ms" stroke="${f}" stroke-width="3" stroke-linecap="round">${Array.from({ length: 12 }, (_, k) => `<path transform="rotate(${k * 30})" d="M0 ${-r * .45}V${-r}"/>`).join('')}</g></g>`).join('');
+const wish = () => !fest() ? '' : `<p class="wish">${mmdd() > '12' ? '<b lang="de">Guten Rutsch!</b> Гарно зустріти Новий рік!' : '<b lang="de">Frohes neues Jahr!</b> З Новим роком!'}</p>`;
+function festWord() {
+  const [art, de, uk, ex, exUk, emo] = fest(), w = { art, de, uk, ex, emo };
+  return `<div class="wod">${cover(pic(w))}<span><small>Новорічне слово дня</small><strong>${deHtml(w)}</strong><span>${esc(uk)}</span><em lang="de">${esc(ex)}</em><span class="soft">${esc(exUk)}</span>${TTS ? `<button class="say" data-act="festSay">${SOUND}Послухати</button>` : ''}</span></div>`;
+}
+// сніг по всій головній: один шар поза сторінкою, щоб не починався знову після кожного натискання
+function snowfall() {
+  let s = $('#snow');
+  if (!fest()) return s?.remove();
+  if (s) return;
+  s = document.createElement('div'); s.id = 'snow'; s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = Array.from({ length: 30 }, (_, i) => `<i style="left:${(i * 37 + 3) % 100}%;--w:${9 + i * 7 % 13}px;--t:${11 + i * 5 % 10}s;--x:${(i % 2 ? 1 : -1) * (14 + i * 11 % 40)}px;animation-delay:-${i * 83 % 21}s">${FLAKE}</i>`).join('');
+  document.body.append(s);
+}
 
 /* ---------- картинки до слів (поле 200×130) ---------- */
 const PICS = (() => {
@@ -2151,7 +2201,7 @@ const dial = (r, goal) => {
 };
 const topicBar = more => {
   const l = topics(), now = topic();
-  return `${levelTabs()}<div class="topics" role="group" aria-label="Тема" style="--cols:${Math.min(8, Math.ceil((l.length + !!more) / 2))}">${l.map(([t, name, pic]) => { const p = average(t === 'all' ? opened() : words4(t)); return `<button data-act="topic" data-id="${t}" aria-pressed="${t === now}">${cover(drawn(pic))}<span class="tn"><strong>${name}</strong><span class="tb"><i><b style="width:${p}%"></b></i><small>${p}%</small></span></span></button>`; }).join('')}${more ? `<a class="more" href="#settings"><span>${PLUS}</span>Вибрати теми</a>` : ''}</div>`;
+  return `<div class="topics" role="group" aria-label="Тема" style="--cols:${Math.min(8, Math.ceil((l.length + !!more) / 2))}">${l.map(([t, name, pic]) => { const p = average(t === 'all' ? opened() : words4(t)); return `<button data-act="topic" data-id="${t}" aria-pressed="${t === now}">${cover(drawn(pic))}<span class="tn"><strong>${name}</strong><span class="tb"><i><b style="width:${p}%"></b></i><small>${p}%</small></span></span></button>`; }).join('')}${more ? `<a class="more" href="#settings"><span>${PLUS}</span>Вибрати теми</a>` : ''}</div>`;
 };
 const MODES = [
   ['write', 'Напиши', 'слово німецькою', '<path d="M8 32h24" stroke="#1f4d3a" stroke-width="3"/><path d="M11 27l2-7L27 6l6 6-14 14z" fill="#ec8a3c"/><path d="M27 6l6 6-3 3-6-6z" fill="#b23f3b"/><path d="M11 27l2-7 6 6z" fill="#fdeccb"/>'],
@@ -2164,6 +2214,7 @@ const topicFlips = () => TOPICS.filter(([t]) => !['all', 'hard'].includes(t) && 
 
 /* ---------- головна ---------- */
 function wordOfDay() {
+  if (fest()) return festWord();
   const l = visible().filter(w => w.ex && (PICS[w.de] || w.img || w.emo)), d = date();
   if (!l.length) return '';
   const w = l[(d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) * 37 % l.length];
@@ -2174,14 +2225,14 @@ function home() {
   if (!S.hi) return welcome();
   const h = new Date().getHours(), l = words4(topic()), n = l.filter(isDue).length, neu = Math.min(l.filter(w => !w.n).length, quota()), r = today().r, goal = opt('goal');
   const [uk, de] = h >= 5 && h < 11 ? ['Доброго ранку!', 'Guten Morgen'] : h >= 11 && h < 18 ? ['Доброго дня!', 'Guten Tag'] : ['Доброго вечора!', 'Guten Abend'];
-  const text = !S.words.length ? 'Додай перше слово, і можна починати.' : r >= goal ? 'Ціль на сьогодні виконано.' : n || neu ? 'Вибери тему, і почнемо.' : 'Тут усе повторено. Можна пройти ще раз.';
+  const text = !S.words.length ? 'Додай перше слово, і можна починати.' : `Вчиш слова ${LEVELS[lvl()]}. ` + (r >= goal ? 'Ціль на сьогодні виконано.' : n || neu ? 'Вибери тему.' : 'Тут усе повторено.');
   const wd = (new Date().getDay() + 6) % 7, week = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'].map((n, i) => { const k = S.log[day(i - wd)]; return `<li class="${k ? 'on' : ''} ${i === wd ? 'now' : ''}" aria-label="${n}${k ? ', навчання було' : ''}"><i>${k ? TICK : ''}</i>${n}</li>`; }).join('');
   return `<section class="home"><div class="pic">${scene()}</div>
-<div class="hi"><h1>${uk}</h1><p class="lead soft"><span lang="de">${de}!</span> ${text}</p>
+<div class="hi"><h1>${uk}</h1><p class="lead soft"><span lang="de">${de}!</span> ${text}</p>${wish()}
 <div class="plan">${dial(r, goal)}<div class="num"><b>${n}</b><span>повторити</span></div><div class="num"><b>${neu}</b><span>${pl(neu, 'нове', 'нові', 'нових')}</span></div><div class="num"><b>${known(l)}</b><span>вивчено</span></div></div></div>
-${S.words.length ? `<div class="tops"><h2>Рівень і теми</h2>${topicBar(true)}</div>` : ''}
+${S.words.length ? `<div class="tops"><h2>Теми</h2>${topicBar(true)}</div>` : ''}
 <div class="do"><button class="btn big" data-act="start">${!S.words.length ? 'Додати слово' : n || neu ? 'Почати навчання' : 'Пройти ще раз'}</button>
-${ready() ? `<button class="btn quiet up" data-act="tab" data-id="${lvl() + 1}">Усі слова ${LEVELS[lvl()]} вже почато. Перейти на ${LEVELS[lvl() + 1]}</button>` : ''}${S.words.length ? `<div class="modes" role="group" aria-label="Вправи">${MODES.filter(([k]) => k !== 'hear' || TTS).map(([k, t, s, i]) => `<button data-act="${k}"><svg viewBox="0 0 40 40" stroke-linecap="round" aria-hidden="true">${i}</svg><strong>${t}</strong><small>${s}</small></button>`).join('')}</div>` : ''}</div>
+${ready() ? `<a class="btn quiet up" href="#settings">Усі слова ${LEVELS[lvl()]} вже почато. Обрати новий рівень</a>` : ''}${S.words.length ? `<div class="modes" role="group" aria-label="Вправи">${MODES.filter(([k]) => k !== 'hear' || TTS).map(([k, t, s, i]) => `<button data-act="${k}"><svg viewBox="0 0 40 40" stroke-linecap="round" aria-hidden="true">${i}</svg><strong>${t}</strong><small>${s}</small></button>`).join('')}</div>` : ''}</div>
 <div class="low"><div class="wk"><h2>Твій тиждень</h2><ul class="week">${week}</ul></div>${wordOfDay()}</div></section>`;
 }
 
@@ -2237,7 +2288,7 @@ function finish() {
   const kind = ses.kind, free = kind === 'art' || kind === 'hear', l = ses.ids.map(find), bad = l.filter(w => missed(w.id)), n = l.length - bad.length;
   const tries = w => 1 + Math.max(0, ...['a', 'b', 'g', 'h'].map(d => ses.tries[w.id + d] || 0));
   const [de, uk] = n >= l.length * .8 ? ['Super gemacht!', 'Чудово!'] : n >= l.length * .5 ? ['Gut gemacht!', 'Добре!'] : ['Nicht aufgeben!', 'Не здавайся!'];
-  return `<section class="end"><div class="party" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="left:${(i * 37 + 5) % 100}%;background:${['#ec8a3c', '#5c9a68', '#4a8cc4', '#d2605a', '#f6c65b'][i % 5]};animation-delay:${i * 73 % 900}ms;--r:${i * 67 % 360}deg"></i>`).join('')}</div>
+  return `<section class="end"><div class="party" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="left:${(i * 37 + 5) % 100}%;background:${['#ec8a3c', '#5c9a68', '#4a8cc4', '#d2605a', '#f6c65b'][i % 5]};animation-delay:${i * 73 % 900}ms;--r:${i * 67 % 360}deg${fest() && i % 3 ? ';background:none' : ''}">${fest() && i % 3 ? FLAKE : ''}</i>`).join('')}</div>
 <div class="plot"><div class="hello">${catSit()}<p class="bubble" lang="de">${de}</p></div><div class="beds">${l.map((w, i) => `<button data-act="info" data-id="${esc(w.id)}" style="--i:${i}" aria-label="${esc(full(w))}, ${pct(w)}%">${sprout(w)}</button>`).join('')}</div></div>
 <h1 id="focus" tabindex="-1">${uk}</h1><p class="lead soft">З першої спроби – ${n} з ${l.length}.${bad.length ? free ? ' Слова з помилками траплятимуться частіше.' : ' Слова з помилками повернуться вже завтра.' : !free && l.every(w => pct(w) <= ses.was[w.id] && pct(w) < 100) ? ' Відсотки цих слів сьогодні вже зросли, далі – завтра: вони додаються раз на день.' : ''}</p>
 <ul class="tough">${l.map(w => `<li>${rowBtn(w, `<span class="diff">${free ? '' : `<b>${pct(w)}%</b>${pct(w) === ses.was[w.id] ? '' : ` <em>${pct(w) > ses.was[w.id] ? '+' : '−'}${Math.abs(pct(w) - ses.was[w.id])}</em>`}`}<small>${tries(w) === 1 ? 'з 1-ї спроби' : `спроб: ${tries(w)}`}</small></span>`)}</li>`).join('')}</ul>
@@ -2330,7 +2381,7 @@ function render() {
   if (v === 'words') watchRows();
   document.querySelectorAll('nav a, .gear').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const g = $('.gear'); g.title = v === 'settings' ? 'На головну' : 'Налаштування'; g.setAttribute('aria-label', g.title);
-  fit(); seeTopic(); backButton(v === 'settings' || v === 'learn' && !!(ses || quiz));
+  snowfall(); fit(); seeTopic(); backButton(v === 'settings' || v === 'learn' && !!(ses || quiz));
 }
 // вибрана тема має бути видна в рядку тем
 const seeTopic = () => { const b = $('.topics [aria-pressed=true]'), l = b?.parentElement; if (b && b.offsetLeft + b.offsetWidth > l.clientWidth) l.scrollLeft = b.offsetLeft - 20; };
@@ -2345,8 +2396,6 @@ function pickLevel(i) {
 }
 // усі слова рівня вже почато: час запропонувати наступний
 const ready = () => { const l = S.words.filter(w => rankOf(w) === lvl() && !hidden(topicOf(w))); return lvl() < 3 && l.length > 0 && l.every(w => w.n); };
-const grown = i => average(S.words.filter(w => rankOf(w) === i));
-const levelTabs = () => `<div class="lvls" role="group" aria-label="Рівень слів">${LEVELS.map((l, i) => `<button data-act="tab" data-id="${i}" aria-pressed="${i === lvl()}"><b>${l}</b><small>${grown(i)}%</small></button>`).join('')}</div>`;
 
 // слово є в наборі, але сховане через рівень або вимкнену тему: додаємо його до навчання
 function bring(w) {
@@ -2772,6 +2821,7 @@ const act = {
   reveal: () => reveal(), choose, back, easy: () => rate(true), hard: () => rate(false), giveup: () => check(''),
   stop() { ses = null; if (TTS) speechSynthesis.cancel(); render(); scrollTo(0, 0); },
   say: id => say(full(find(id || ses.q[0].id))), slow: id => say(full(find(id || ses.q[0].id)), false, true),
+  festSay() { const [art, de] = fest() || []; if (de) say(full({ art, de })); },
   demo: () => say('Guten Tag! Schön, dass du da bist.'),
   mute() { mute = !mute; device('-mute', mute ? '1' : '0'); if (mute && TTS) speechSynthesis.cancel(); const b = $('[data-act=mute]'); b.innerHTML = mute ? MUTED : SOUND; b.setAttribute('aria-pressed', !mute); if (!mute) voice(); },
   topic(id) { const x = $('.topics').scrollLeft; S.topic = id; save(); render(); $('.topics').scrollLeft = x; $(`.topics [data-id="${id}"]`).focus({ preventScroll: true }); },
@@ -2786,7 +2836,6 @@ const act = {
   manual() { const v = $('#q-word').value.trim(); mode(false); if (v) { $(/[а-яіїєґ]/i.test(v) ? '#f-uk' : '#f-de').value = v; preview(); } $('#f-de').focus(); },
   undo() { const f = undo; undo = null; $('#toast').hidden = true; f?.(); },
   hello() { S.hi = true; save(); render(); scrollTo(0, 0); },
-  tab(i) { const y = scrollY; pickLevel(+i); render(); scrollTo(0, y); $(`.lvls [data-id="${i}"]`)?.focus({ preventScroll: true }); },
   level(i) { pickLevel(+i); render(); scrollTo(0, 0); }, test, answer, take, quit() { quiz = null; render(); scrollTo(0, 0); },
   knew, knewInfo, bug: openBug, 'close-bug': () => $('#bug').close(),
   icon() { try { TGA.addToHomeScreen(); } catch { toast('Ця версія Telegram не вміє додавати іконку.'); } },

@@ -7,8 +7,6 @@ function pickLevel(i) {
 }
 // усі слова рівня вже почато: час запропонувати наступний
 const ready = () => { const l = S.words.filter(w => rankOf(w) === lvl() && !hidden(topicOf(w))); return lvl() < 3 && l.length > 0 && l.every(w => w.n); };
-const grown = i => average(S.words.filter(w => rankOf(w) === i));
-const levelTabs = () => `<div class="lvls" role="group" aria-label="Рівень слів">${LEVELS.map((l, i) => `<button data-act="tab" data-id="${i}" aria-pressed="${i === lvl()}"><b>${l}</b><small>${grown(i)}%</small></button>`).join('')}</div>`;
 
 // слово є в наборі, але сховане через рівень або вимкнену тему: додаємо його до навчання
 function bring(w) {

@@ -22,6 +22,7 @@ function scene() {
     leaves += `<g transform="translate(${362 + s * 2} ${y}) scale(${s * k} ${k})">${p('M0 0C8-24 34-30 54-22 46-2 22 8 0 0z', i % 3 ? '#3f7d57' : '#5c9a68')}${p('M0 0C18-8 34-14 54-22 46-2 22 8 0 0z', '#1f4d3a', 'opacity=".16"')}${l('M2-1C18-8 34-14 48-20', '#1f4d3a', 1.8, 'opacity=".4"')}</g>`;
   }
   const flower = grown >= 60 ? [0, 72, 144, 216, 288].map(a => `<circle cx="362" cy="${262 - hp - 13}" r="8" fill="#f3b7a6" transform="rotate(${a} 362 ${262 - hp - 4})"/>`).join('') + `<circle cx="362" cy="${262 - hp - 4}" r="6" fill="#f6c65b"/>` : '';
+  const ny = fest(), show = ny && dark && ['12-31', '01-01'].includes(mmdd());
   return `<svg class="scene" viewBox="0 0 480 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Кіт на підвіконні дивиться на німецьке містечко за вікном">
 <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient>
 <linearGradient id="cur" x1="0" x2="1"><stop offset="0" stop-color="#fff6e2"/><stop offset="1" stop-color="#ead7ae"/></linearGradient>
@@ -34,6 +35,7 @@ function scene() {
 ${part === 'night' ? dots(20, (x, y, i) => `<circle cx="${x}" cy="${y * .62 + 14}" r="${1 + i % 3 * .6}" fill="#fff" opacity=".85"/>`) : ''}
 <circle cx="${bx}" cy="${by}" r="74" fill="url(#glow)"/>${part === 'night' ? `<path d="M${bx - 6} ${by - 26}a27 27 0 1 0 24 40a24 24 0 0 1-24-40z" fill="${ball}"/>` : `<circle cx="${bx}" cy="${by}" r="32" fill="${ball}"/>`}
 ${part !== 'night' ? `<g class="cloud" fill="#fff" opacity="${dark ? .28 : .8}"><path d="M250 92a15 15 0 0 1 4-29 22 22 0 0 1 41-4 17 17 0 0 1 21 33z"/><path d="M92 82a10 10 0 0 1 3-19 15 15 0 0 1 28-3 12 12 0 0 1 14 22z"/></g>` : ''}
+${show ? boom() : ''}
 ${p('M60 232c50-44 98-38 150-8s120 6 210-30v140H60z', far)}
 ${house(84, 268, 40, 40, 26, '#f6e6c6', '#b5533c', 1)}${house(128, 270, 34, 52, 22, '#e9b98a', '#8f3f30')}
 ${p('M176 268v-84h26v84z', '#efe0c2')}${p('M172 186l17-50 17 50z', '#3f6f66')}${snow ? p('M180 162l9-26 9 26c-6 3-12 3-18 0z', '#fff') : ''}<circle cx="189" cy="202" r="6" fill="${lit}"/>${l('M189 136v-10M185 130h8', '#f6c65b', 2)}
@@ -43,7 +45,7 @@ ${tree(78, 286, .9)}${tree(276, 282, .75)}${tree(402, 288, 1.05)}
 ${winter ? `<g class="snow" fill="#fff">${dots(26, (x, y, i) => `<circle cx="${x}" cy="${y}" r="${1.6 + i % 3 * .7}"/>`)}</g>` : ''}
 </g>
 <path d="M233 40h14v284h-14zM66 128h348v9H66z" fill="#fffaf0"/><path d="M66 40h348v5H66zM66 137h167v3H66zM247 137h167v3H247z" fill="#1f4d3a" opacity=".12"/>
-${dark ? `<g>${l('M58 40c60 26 120 26 182 6 60 20 122 20 182-6', '#22332b', 2)}${[[88, 51], [128, 60], [170, 60], [210, 53], [270, 55], [312, 60], [354, 58], [394, 49]].map(([x, y]) => `<circle cx="${x}" cy="${y + 7}" r="15" fill="url(#glow)"/><circle cx="${x}" cy="${y + 6}" r="4.6" fill="#ffd977"/>`).join('')}</g>` : ''}
+${dark || ny ? `<g>${l('M58 40c60 26 120 26 182 6 60 20 122 20 182-6', '#22332b', 2)}${[[88, 51], [128, 60], [170, 60], [210, 53], [270, 55], [312, 60], [354, 58], [394, 49]].map(([x, y], i) => ny ? twinkle(x, y + 6, i) : `<circle cx="${x}" cy="${y + 7}" r="15" fill="url(#glow)"/><circle cx="${x}" cy="${y + 6}" r="4.6" fill="#ffd977"/>`).join('')}</g>` : ''}
 <rect x="22" y="12" width="436" height="8" rx="4" fill="#8a5a34"/><circle cx="22" cy="16" r="8" fill="#a9713f"/><circle cx="458" cy="16" r="8" fill="#a9713f"/>
 ${[1, -1].map(s => `<g transform="${s < 0 ? 'translate(480) scale(-1 1)' : ''}">${p('M30 18h66c2 70-12 128-40 176 14 40 20 88 18 136H30z', 'url(#cur)')}${l('M46 20c2 70-2 120-6 172M62 20c2 66-4 116-16 170M80 20c0 60-10 112-30 170M42 208c4 40 4 80 2 120M56 208c6 40 8 80 6 120', '#cdb27c', 2, 'opacity=".55"')}${p('M28 184h32c4 6 4 14 0 20H28z', '#ec8a3c')}</g>`).join('')}
 ${p('M14 320h452v24H14z', '#fffaf0')}${p('M14 340h452v16H14z', '#dcc79c')}${p('M40 356h400v7H40z', '#000', 'opacity=".16"')}
@@ -54,8 +56,8 @@ ${p('M14 320h452v24H14z', '#fffaf0')}${p('M14 340h452v16H14z', '#dcc79c')}${p('M
 ${p('M222 322c-8-46 8-88 34-88s46 42 38 88z', '#ec9a4e')}${p('M270 322c12-26 10-62-6-86 22 8 36 46 30 86z', '#cf7027', 'opacity=".45"')}
 ${p('M228 214l4-32 18 15h14l18-15 4 32c2 20-12 32-29 32s-31-12-29-32z', '#ec9a4e')}${p('M233 190l3 14 9-6zM281 190l-3 14-9-6z', '#f3b7a6')}
 ${l('M250 199v11M257 197v14M264 199v11M240 262q17 8 34 0M237 282q20 9 40 0M238 302q20 8 40 0', '#b8611f', 4, 'opacity=".75"')}
-${p('M228 322c0-10 10-14 20-12v12zM288 322c0-10-10-14-20-12v12z', '#f7c08a')}<rect x="237" y="240" width="40" height="7" rx="3.5" fill="#1f4d3a"/></g>
-<path d="M362 262V${262 - hp}" stroke="#2c6a50" stroke-width="6" stroke-linecap="round"/>${leaves}${flower}
+${p('M228 322c0-10 10-14 20-12v12zM288 322c0-10-10-14-20-12v12z', '#f7c08a')}<rect x="237" y="240" width="40" height="7" rx="3.5" fill="#1f4d3a"/>${ny ? `<g transform="translate(220 184)">${hat()}</g>` : ''}</g>
+${ny ? xmas() : `<path d="M362 262V${262 - hp}" stroke="#2c6a50" stroke-width="6" stroke-linecap="round"/>${leaves}${flower}`}
 <path d="M326 258h72l-8 62h-56z" fill="#d9813f"/><path d="M378 258h20l-8 62h-19z" fill="#bd6a2c"/><rect x="319" y="248" width="86" height="17" rx="5" fill="#e79452"/>${l('M334 284q7-7 14 0t14 0 14 0', '#fdeccb', 3)}
 </svg>`;
 }
@@ -83,11 +85,11 @@ const catHead = `<path d="M13 17 16 1l15 9zM61 17 58 1 43 10z" fill="${FUR}"/><p
 <g class="m no"><ellipse cx="25.500" cy="24" rx="2.800" ry="3.400" fill="#22332b"/><ellipse cx="48.500" cy="24" rx="2.800" ry="3.400" fill="#22332b"/><path d="M20 18.500l8-2.500M54 18.500l-8-2.500" fill="none" stroke="#22332b" stroke-width="2.400" stroke-linecap="round"/></g>`;
 const paw = (x, y) => `<rect x="${x}" y="${y}" width="16" height="13" rx="6.500" fill="#f3ab64"/><path d="M${x + 5.500} ${y + 7}v4M${x + 10.500} ${y + 7}v4" stroke="${FUR2}" stroke-width="1.600" stroke-linecap="round"/>`;
 // виглядає з-за картки й відгукується на попередню відповідь
-const catPeek = mood => `<svg class="cat ${mood}" viewBox="0 -14 74 64" aria-hidden="true">${mood === 'yes' ? `<g class="love">${heartP(62, -4, 1.100)}</g>` : ''}${catHead}${paw(9, 34)}${paw(49, 34)}</svg>`;
+const catPeek = mood => `<svg class="cat ${mood}" viewBox="0 -14 74 64" aria-hidden="true">${mood === 'yes' ? `<g class="love">${heartP(fest() ? 8 : 62, -4, 1.100)}</g>` : ''}${catHead}${hat()}${paw(9, 34)}${paw(49, 34)}</svg>`;
 // сидить і вітається
 const catSit = (mood = 'yes') => `<svg class="kitty ${mood}" viewBox="0 0 120 132" aria-hidden="true"><ellipse cx="58" cy="125" rx="44" ry="6" fill="#000" opacity=".1"/><path class="tail2" d="M82 116c26 4 32-14 20-30" fill="none" stroke="#e08a3e" stroke-width="12" stroke-linecap="round"/>
 <path d="M28 124c-8-36 2-72 30-72s38 36 30 72z" fill="${FUR}"/><path d="M66 53c18 6 28 38 22 71H72c6-24 6-50-6-71z" fill="#cf7027" opacity=".28"/><path d="M44 124c-4-22 2-42 14-42s18 20 14 42z" fill="#fbdcb8"/><path d="M30 92l9 1M29 102l9 0M86 92l-9 1M87 102l-9 0" stroke="${FUR2}" stroke-width="3.200" stroke-linecap="round"/>
-<g transform="translate(6 10) scale(1.400)">${catHead}</g><rect x="34" y="62" width="48" height="7" rx="3.500" fill="#1f4d3a"/><circle cx="58" cy="71" r="5" fill="#f6c65b"/><ellipse cx="44" cy="122" rx="11" ry="7" fill="#f3ab64"/><ellipse cx="72" cy="122" rx="11" ry="7" fill="#f3ab64"/></svg>`;
+<g transform="translate(6 10) scale(1.400)">${catHead}${hat()}</g><rect x="34" y="62" width="48" height="7" rx="3.500" fill="#1f4d3a"/><circle cx="58" cy="71" r="5" fill="#f6c65b"/><ellipse cx="44" cy="122" rx="11" ry="7" fill="#f3ab64"/><ellipse cx="72" cy="122" rx="11" ry="7" fill="#f3ab64"/></svg>`;
 const LOGO = `<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="lg"><rect width="64" height="64" rx="16"/></clipPath></defs><g clip-path="url(#lg)"><path fill="#1f4d3a" d="M0 0h64v64H0z"/><circle cx="52" cy="13" r="6" fill="#f6c65b"/><g class="yes" transform="translate(9 9) scale(.620)">${catHead}</g><rect x="9" y="33" width="46" height="40" rx="8" fill="#fffaf0"/><g transform="translate(9 9) scale(.620)">${paw(8, 33)}${paw(50, 33)}</g><circle cx="30.500" cy="53" r="5.800" fill="none" stroke="#1f4d3a" stroke-width="4.200"/><path d="M37 46.500v13" stroke="#1f4d3a" stroke-width="4.200" stroke-linecap="round"/><circle cx="28" cy="42" r="2.300" fill="#ec8a3c"/><circle cx="35.500" cy="42" r="2.300" fill="#ec8a3c"/></g></svg>`;
 
 /* ---------- дрібні малюнки ---------- */
