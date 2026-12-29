@@ -141,7 +141,7 @@ const PACKS = [
 ['','kostenlos','безкоштовний','Der Eintritt ist heute kostenlos.','Вхід сьогодні безкоштовний.','🆓'],
 ['','leihen','позичати','Kannst du mir zehn Euro leihen?','Можеш позичити мені десять євро?','🤲'],
 ['die','Ermäßigung','знижка (пільгова)','Für Studenten gibt es eine Ermäßigung.','Для студентів є знижка.','🎫'],
-['','überweisen','переказувати (гроші); направляти (до лікаря)','Ich überweise Ihnen das Geld morgen.','Я перекажу вам гроші завтра.','📲']]],
+['','überweisen','переказувати (гроші)','Ich überweise Ihnen das Geld morgen.','Я перекажу вам гроші завтра.','📲']]],
 ['A2','tech',[
 ['der','Drucker','принтер','Der Drucker hat kein Papier mehr.','У принтері закінчився папір.','🖨️'],
 ['','herunterladen','завантажувати (собі)','Du kannst die App kostenlos herunterladen.','Застосунок можна завантажити безкоштовно.','⬇️'],
@@ -938,8 +938,8 @@ const FIRST = ['2223223232', '2223222233', '2233333233', '2223221123', '22323233
 // META[номер слова] – тема й рівень
 const META = START.map((_, i) => ({ t: i < BASE ? 'base' : THEMES[Math.floor((i - BASE) / 15)][0], l: +FIRST[i] }));
 PACKS.forEach(([l, t, list]) => list.forEach(w => { START.push(w); META.push({ t, l: LEVELS.indexOf(l) }); }));
-// ці слова додано з рівнем A2, але в списку Goethe вони належать до A1; місце в наборі не міняємо через прогрес
-const BASIC = new Set('selbstständig, ausfüllen, gültig, Unterschrift, Miete, Vermieter, umziehen, reparieren, Prüfung, Studium, wiederholen, Abfahrt, Gleis, Ausflug, Fahrkarte, Gepäck, Sehenswürdigkeit, erklären, benutzen, dauern, pünktlich, aufhören, sich kümmern, anbieten, empfehlen, Lösung, verdienen, arbeitslos, Stelle, Praktikum, Kunde, Ausweis, Anmeldung, Termin, unterschreiben, abgeben, Fieber, Schlüssel, Treppe, Aufzug, Stock, Kühlschrank, Unterricht, Hausaufgabe, Fehler, leicht, sich freuen, lachen, ruhig, gefallen, zufrieden, Haltestelle, aussteigen, Ankunft, Koffer, übernachten, Ausgang, Anschluss, Speisekarte, bestellen, Rechnung, schmecken, Gemüse, Getränk, Durst, Angebot, günstig, Größe, bar, Konto, Laden, überweisen, Drucker, Anruf, schicken, See, wandern, Verein, Geschenk, einladen, feiern, gewinnen, Lied, sich treffen, heiraten, Hochzeit, kennenlernen, lustig'.split(', '));
+// ці слова додано з рівнем A2, але в списку Goethe вони належать до A1 (заважкі для початківців лишилися в A2); місце в наборі не міняємо через прогрес
+const BASIC = new Set('ausfüllen, Miete, umziehen, Prüfung, wiederholen, Abfahrt, Gleis, Fahrkarte, Gepäck, erklären, benutzen, dauern, pünktlich, aufhören, Kunde, Ausweis, Anmeldung, Termin, unterschreiben, Fieber, Schlüssel, Treppe, Aufzug, Stock, Kühlschrank, Unterricht, Hausaufgabe, Fehler, leicht, sich freuen, lachen, ruhig, gefallen, Haltestelle, aussteigen, Ankunft, Koffer, übernachten, Ausgang, Speisekarte, bestellen, Rechnung, schmecken, Gemüse, Getränk, Durst, Angebot, günstig, Größe, bar, Konto, Laden, Drucker, Anruf, schicken, See, wandern, Geschenk, einladen, feiern, gewinnen, Lied, sich treffen, heiraten, Hochzeit, kennenlernen, lustig'.split(', '));
 META.forEach((m, i) => { if (m.l === 1 && BASIC.has(START[i][1])) m.l = 0; });
 // Теми однакові на всіх рівнях, «Розмовне» й «Характер» є лише на C1. [тема, назва, обкладинка, з яких наборів слова]
 const GROUPS = [['base', 'Загальні', 'Kenntnisse', ['base']], ['work', 'Робота й навчання', 'Besprechung', ['work', 'study', 'tech']], ['health', 'Здоров’я й документи', 'Unterlagen', ['health', 'docs']],
