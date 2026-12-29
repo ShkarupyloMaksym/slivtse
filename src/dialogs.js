@@ -35,7 +35,7 @@ function pick(file) {
 $('#f-img').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) pick(f); });
 $('#f-de').addEventListener('input', preview);
 const newId = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const added = w => { S.words.unshift(w); query = ''; sort = ''; listTopic = 'all'; if (hidden('mine')) setOpt('off', opt('off').filter(t => t !== 'mine')); };
+const added = w => { S.words.unshift(w); query = ''; sort = ''; listTopic = 'all'; if (hidden('mine')) setOpt('hide', opt('hide').filter(t => t !== 'mine')); };
 
 // швидке додавання: слово йде до Claude через /api/word і повертається готовою карткою
 let code = device('-code');

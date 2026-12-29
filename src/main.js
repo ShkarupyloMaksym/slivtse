@@ -19,6 +19,7 @@ const act = {
   manual() { const v = $('#q-word').value.trim(); mode(false); if (v) { $(/[а-яіїєґ]/i.test(v) ? '#f-uk' : '#f-de').value = v; preview(); } $('#f-de').focus(); },
   undo() { const f = undo; undo = null; $('#toast').hidden = true; f?.(); },
   hello() { S.hi = true; save(); render(); scrollTo(0, 0); },
+  tab(i) { const y = scrollY; pickLevel(+i); render(); scrollTo(0, y); $(`.lvls [data-id="${i}"]`)?.focus({ preventScroll: true }); },
   level(i) { pickLevel(+i); render(); scrollTo(0, 0); }, test, answer, take, quit() { quiz = null; render(); scrollTo(0, 0); },
   knew, knewInfo, bug: openBug, 'close-bug': () => $('#bug').close(),
   icon() { try { TGA.addToHomeScreen(); } catch { toast('Ця версія Telegram не вміє додавати іконку.'); } },
@@ -40,12 +41,13 @@ document.addEventListener('change', e => {
   if (t.id === 'ltopic') { listTopic = v; showRows(); }
   else if (t.id === 'sort') { sort = v; showRows(); }
   else if (t.dataset.opt === 'lvl') { pickLevel(LEVELS.indexOf(v)); render(); $('#' + t.id).focus({ preventScroll: true }); }
+  else if ('low' in t.dataset) setOpt('low', on ? 'on' : 'off');
   else if (t.dataset.aim) { const a = opt('aim').filter(k => k !== t.dataset.aim); setOpt('aim', on ? [...a, t.dataset.aim] : a); }
   else if (t.dataset.opt) { setOpt(t.dataset.opt, t.type === 'checkbox' ? on : isNaN(v) ? v : +v); if (t.dataset.opt === 'look') applyLook(); }
   else if (t.dataset.topic) {
     const id = t.dataset.topic;
     if (!on && !S.words.some(w => topicOf(w) !== id && !hidden(topicOf(w)))) { t.checked = true; return toast('Залиш хоча б одну тему.'); }
-    setTopic(id, on); if (hidden(listTopic)) listTopic = 'all';
+    setOpt('hide', on ? opt('hide').filter(x => x !== id) : [...opt('hide'), id]); if (hidden(listTopic)) listTopic = 'all';
   }
   else if (t.id === 's-voice') { mute = !on; device('-mute', mute ? '1' : '0'); }
   else if (t.id === 's-who') { device('-voice', v); act.demo(); }

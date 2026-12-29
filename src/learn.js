@@ -4,15 +4,14 @@ let ses = null, query = '', sort = '', listTopic = 'all', editing = null;
 const SIDE = { cards: 'a', write: 'b', gap: 'a', art: 'g', hear: 'h' };
 const FREE = d => d === 'g' || d === 'h';      // артиклі й диктант відсотків не змінюють
 const TYPED = k => k === 'write' || k === 'hear';
-// Черга нових слів (менше – раніше): власні, незнайомі з тесту, далі обраний рівень і лише потім наступний. Важливі для людини теми раніше за інші.
+// Черга нових слів (менше – раніше): власні, незнайомі з тесту, далі важливі для людини теми, потім решта.
 function turnOf() {
-  const aim = aims(), up = lvl();
-  return w => { const t = topicOf(w); return t === 'mine' ? -3 : chosen(w) ? -2 : (rankOf(w) > up && !EXTRA.includes(t) ? 2 : 0) + (aim.size && !aim.has(t) ? .7 : 0); };
+  const aim = aims();
+  return w => { const t = topicOf(w); return t === 'mine' ? -3 : chosen(w) ? -2 : aim.size && !aim.has(t) ? .7 : 0; };
 }
 const newbies = pool => mix(pool.filter(w => !w.n), turnOf());
 function start(kind = 'cards') {
   if (!S.words.length) return openForm();
-  climb();
   const size = opt('round'), pool = words4(topic()).filter(kind === 'art' ? w => w.art : kind === 'gap' ? hole : () => true);
   if (!pool.length) return toast(kind === 'art' ? 'У цій темі немає іменників.' : 'У цій темі немає слів із прикладами.');
   const weak = w => w.bad && pct(w) < 60 ? -.5 : 0, turn = turnOf();
@@ -136,7 +135,7 @@ function hole(w) {
 // три схожі слова (іменник до іменника, дієслово до дієслова), щоб не вгадувати за формою
 const sort3 = w => w.art ? 'n' : /[a-zäöüß](en|ern|eln)$/.test(w.de) ? 'v' : 'x';
 function options(w) {
-  const near = mix(S.words.filter(o => o.id !== w.id && sort3(o) === sort3(w) && plain(o.de) !== plain(w.de)), o => topicOf(o) === topicOf(w) ? 0 : hidden(topicOf(o)) ? 2 : .6);
+  const near = mix(S.words.filter(o => o.id !== w.id && sort3(o) === sort3(w) && plain(o.de) !== plain(w.de)), o => topicOf(o) === topicOf(w) ? 0 : fits(o) ? .6 : 2);
   return shuffle([w, ...near.slice(0, 3)]).map(o => o.id);
 }
 // надійні підказки роду за закінченням

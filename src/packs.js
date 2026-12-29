@@ -703,16 +703,14 @@ const FIRST = ['1112112121', '1112111122', '1122222122', '1112110012', '11212122
 // META[номер слова] – тема й рівень
 const META = START.map((_, i) => ({ t: i < BASE ? 'base' : THEMES[Math.floor((i - BASE) / 15)][0], l: +FIRST[i] }));
 PACKS.forEach(([l, t, list]) => list.forEach(w => { START.push(w); META.push({ t, l: LEVELS.indexOf(l) }); }));
-// Слова A2 живуть у власних темах: їх видно на рівні A2, а решті – лише якщо ввімкнути вручну. [тема, назва, обкладинка, звідки слова]
-const SIMPLE = [['a2day', 'Щодня (A2)', 'Gewohnheit', ['base', 'news']], ['a2home', 'Дім (A2)', 'Haushalt', ['home']], ['a2food', 'Їжа й покупки (A2)', '#food', ['food', 'shop']],
-  ['a2road', 'Дорога й природа (A2)', 'Abfahrt', ['trip', 'nature']], ['a2life', 'Люди й дозвілля (A2)', '#people', ['people', 'feel', 'free']],
-  ['a2work', 'Робота й навчання (A2)', 'Prüfung', ['work', 'study', 'tech']], ['a2care', 'Здоров’я й документи (A2)', 'Rezept', ['health', 'docs']]];
-const EASY = SIMPLE.map(([id]) => id);
-META.forEach(m => { if (!m.l) m.t = SIMPLE.find(s => s[3].includes(m.t))[0]; });
-const MORE = [['food', 'Їжа'], ['shop', 'Покупки'], ['tech', 'Техніка'], ['nature', 'Природа'], ['free', 'Дозвілля'], ['people', 'Люди']];   // теми, яких не було серед THEMES
+// Теми однакові на всіх рівнях, «Розмовне» й «Характер» є лише на C1. [тема, назва, обкладинка, з яких наборів слова]
+const GROUPS = [['base', 'Загальні', 'Kenntnisse', ['base']], ['work', 'Робота й навчання', 'Besprechung', ['work', 'study', 'tech']], ['health', 'Здоров’я й документи', 'Unterlagen', ['health', 'docs']],
+  ['home', 'Дім', 'einrichten', ['home', 'c1home']], ['food', 'Їжа й покупки', '#food', ['food', 'shop']], ['trip', 'Дорога й природа', 'Ausflug', ['trip', 'nature']],
+  ['people', 'Люди й дозвілля', '#people', ['people', 'feel', 'free']], ['news', 'Суспільство', 'Regierung', ['news']], ['c1talk', 'Розмовне', 'Krimskrams', ['c1talk']], ['c1char', 'Характер', 'Dickkopf', ['c1char']]];
+META.forEach(m => { m.t = !m.l && m.t === 'news' ? 'base' : GROUPS.find(g => g[3].includes(m.t))[0]; });
 // навіщо людині німецька: ці теми йдуть першими
-const AIMS = [['work', 'Робота', ['work', 'tech', 'shop', 'a2work']], ['docs', 'Документи й побут', ['docs', 'home', 'health', 'shop', 'a2care', 'a2home', 'a2food']],
-  ['exam', 'Навчання та іспити', ['study', 'news', 'base', 'a2work', 'a2day']], ['life', 'Спілкування й дозвілля', ['people', 'feel', 'food', 'free', 'trip', 'nature', 'a2life', 'a2food', 'a2road']]];
+const AIMS = [['work', 'Робота', ['work']], ['docs', 'Документи й побут', ['health', 'home', 'food']],
+  ['exam', 'Навчання та іспити', ['base', 'news', 'work']], ['life', 'Спілкування й дозвілля', ['people', 'food', 'trip', 'c1talk', 'c1char']]];
 // слова тесту: по 16 на рівень, часті й без схожих українських відповідників, щоб не вгадувати за звучанням
 const TEST = ['Schlüssel vergessen Gewitter verdienen Löffel Treppe pünktlich sparen Nachbar umziehen Fehler plötzlich Kreuzung bestellen lustig Rücken',
   'Vorteil vermeiden Ursache zuverlässig Eindruck Voraussetzung Ausnahme verhindern obwohl Behörde Geduld abhängig verbieten Lärm ablehnen Grenze',

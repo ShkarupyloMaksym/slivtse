@@ -181,7 +181,7 @@ const THEMES = [
 ['die','Umleitung','об’їзд','Wegen der Baustelle gibt es eine Umleitung.','Через ремонт дороги є об’їзд.','🚧'],
 ['','stornieren','скасовувати (бронювання)','Kann ich das Zimmer kostenlos stornieren?','Чи можу я безкоштовно скасувати бронювання номера?','🚫'],
 ['die','Sehenswürdigkeit','визначна пам’ятка','Das Schloss ist eine bekannte Sehenswürdigkeit.','Замок – відома пам’ятка.','🏰']]],
-['c1home','Побут (C1)','#7a6a3a',[
+['c1home','Побут','#7a6a3a',[
 ['der','Dübel','дюбель','Ohne Dübel hält die Schraube nicht in der Wand.','Без дюбеля шуруп не триматиметься в стіні.','🔩'],
 ['das','Scharnier','дверна завіса, петля','Das Scharnier der Schranktür quietscht.','Завіса дверцят шафи скрипить.','🚪'],
 ['das','Sieb','сито, друшляк','Gieß die Nudeln bitte in ein Sieb.','Вилий макарони, будь ласка, у друшляк.','🍝'],
@@ -197,7 +197,7 @@ const THEMES = [
 ['','sich verheddern','заплутуватися (про нитки, кабелі)','Die Kabel haben sich verheddert.','Кабелі заплуталися.','🎧'],
 ['der','Untersetzer','підставка (під склянку, чашку)','Stell das Glas bitte auf einen Untersetzer.','Постав склянку, будь ласка, на підставку.','🥤'],
 ['der','Zollstock','складаний метр','Hast du einen Zollstock zum Messen?','Маєш складаний метр, щоб поміряти?','📏']]],
-['c1talk','Розмовне (C1)','#a0559a',[
+['c1talk','Розмовне','#a0559a',[
 ['','trödeln','баритися, марнувати час','Trödel nicht, wir kommen zu spät!','Не барися, бо запізнимося!','🐌'],
 ['','schummeln','шахраювати (у грі), списувати','Er schummelt immer beim Kartenspielen.','Він завжди шахраює в картах.','🃏'],
 ['','flunkern','прибріхувати','Ich glaube, du flunkerst ein bisschen.','Здається, ти трохи прибріхуєш.','🤥'],
@@ -213,7 +213,7 @@ const THEMES = [
 ['das','Fettnäpfchen','ляп, незручна ситуація (ins … treten)','Er tritt in jedes Fettnäpfchen.','Він постійно втрапляє в незручні ситуації.','🙈'],
 ['der','Katzensprung','рукою подати, зовсім близько','Bis zum Strand ist es nur ein Katzensprung.','До пляжу рукою подати.','🐈'],
 ['','mopsen','поцупити (дрібницю)','Wer hat meinen Kuli gemopst?','Хто поцупив мою ручку?','🖊️']]],
-['c1char','Характер (C1)','#4f7f9f',[
+['c1char','Характер','#4f7f9f',[
 ['','nachtragend','злопам’ятний','Keine Sorge, ich bin nicht nachtragend.','Не хвилюйся, я людина не злопам’ятна.','😒'],
 ['','wankelmütig','непостійний, мінливий','Er ist wankelmütig und ändert ständig seine Meinung.','Він непостійний і весь час змінює думку.','🎭'],
 ['','hochnäsig','пихатий, зарозумілий','Die neue Nachbarin wirkt etwas hochnäsig.','Нова сусідка здається трохи пихатою.','👃'],
@@ -231,4 +231,3 @@ const THEMES = [
 ['der','Angsthase','боягуз','Sei kein Angsthase und spring!','Не будь боягузом, стрибай!','🐰']]]];
 const BASE = START.length;
 THEMES.forEach(t => START.push(...t[3]));
-const EXTRA = ['c1home', 'c1talk', 'c1char'];   // складні теми: вимкнені, доки людина не ввімкне їх сама
