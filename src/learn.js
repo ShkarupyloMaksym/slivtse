@@ -40,7 +40,6 @@ function rate(easy, dx) {
   const date = day(), prev = structuredClone({ ses: { ...ses, prev: null }, w: { ...find(ses.q[0].id), img: undefined }, date, log: S.log[date] });
   const c = ses.q.shift(), { id, d, x } = c, w = find(id), key = id + d, t = ++ses.t, free = FREE(d), l = today();
   ses.seen.push(id);
-  if (S.rem && !S.log[date]) remind({ done: true, ...when() }).catch(() => {});
   S.log[date] = { ...l, r: l.r + 1, ...(!free && !w.n && { f: (l.f || 0) + 1 }) };
   if (!free) w.n++;
   if (!easy) {

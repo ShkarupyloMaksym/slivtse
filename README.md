@@ -12,7 +12,7 @@
 - `scripts/build.mjs` – складає `src/` в одну сторінку `public/index.html`. Після змін у `src/` її треба запустити.
 - `scripts/icons.mjs` – малює іконки, `scripts/cloudflare.mjs` – викладає `public/` на Cloudflare Pages.
 - `netlify/functions/word.mjs` – перекладає нове слово через Claude (Netlify AI Gateway), на місяць дозволено 80 перекладів.
-- `netlify/functions/remind.mjs`, `nudge.mjs` – щоденне нагадування від бота о вибраній годині; `notify.mjs` – повідомлення власнику.
+- `netlify/functions/notify.mjs` – повідомлення власнику від бота, наприклад про нову версію.
 
 Функціям на Netlify потрібні змінні `ACCESS_CODE` (код доступу до перекладів і повідомлень) та `BOT_TOKEN`.
 

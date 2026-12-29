@@ -9,7 +9,7 @@ const dirty = () => (S.at || 0) > (S.base || 0);   // base – час копії
 const same = (w, i) => START[i] && [w.art, w.de, w.uk, w.ex, w.exUk].every((x, k) => x === START[i][k]);
 function pack() {
   const t = day();
-  return JSON.stringify({ v: 2, set: S.set, log: S.log, topic: S.topic, rem: S.rem, opt: S.opt, hi: S.hi, words: S.words.map(({ img, ...w }) => {
+  return JSON.stringify({ v: 2, set: S.set, log: S.log, topic: S.topic, opt: S.opt, hi: S.hi, words: S.words.map(({ img, ...w }) => {
     const i = /^b\d+$/.test(w.id) ? +w.id.slice(1) : -1, a = w.ua === t, b = w.ub === t;
     if (!same(w, i)) return w;
     if (!w.n && !w.g) return i;
@@ -36,7 +36,7 @@ function unpack(d) {
   const log = Object.fromEntries(Object.entries(d.log).filter(([k]) => dayStr(k)).map(([k, v]) => [k, { r: num(v?.r), ...(v?.f && { f: num(v.f) }) }]));
   const o = Object.fromEntries(Object.entries(d.opt || {}).filter(([k, v]) => k in OPT && typeof v === typeof OPT[k]));
   if (o.off && !Array.isArray(o.off)) delete o.off;
-  const y = { set: d.set, log, topic: str(d.topic, 12), rem: !!d.rem, hi: !!d.hi, opt: o, words: list };
+  const y = { set: d.set, log, topic: str(d.topic, 12), hi: !!d.hi, opt: o, words: list };
   return d.set === SET ? y : upgrade(y, '');
 }
 // ділимо за байтами: кирилиця займає по два
@@ -94,21 +94,6 @@ async function sync(manual) {
 const later = () => { if (busy) return; clearTimeout(timerC); timerC = setTimeout(sync, 1500); };
 const status = t => { note = t; const e = $('#sync'); if (e) e.textContent = t; };
 
-// нагадування: сервер перевіряє підпис Telegram, тож кожен керує лише своїми
-async function remind(body) {
-  const res = await fetch(API + '/api/remind', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, ...(code && { code }), initData: TGA?.initData }), signal: AbortSignal.timeout(15000) });
-  if (!res.ok) throw Error((await res.json().catch(() => ({}))).error || res.status);
-}
-const when = () => ({ url: location.origin, hour: opt('hour'), tz: Intl.DateTimeFormat().resolvedOptions().timeZone });   // куди, о котрій і в якому поясі нагадати
-const remindOn = () => remind({ on: true, done: !!S.log[day()], ...when() });
-async function setRemind(on) {
-  try {
-    if (on && !await new Promise(r => TGA.requestWriteAccess(r))) { toast('Без дозволу бот не зможе написати.'); return false; }
-    await (on ? remindOn() : remind({ on: false }));
-    S.rem = on; save(); toast(on ? `Готово. Бот нагадає о ${opt('hour')}:00.` : 'Нагадування вимкнено.');
-    return true;
-  } catch (e) { toast(e.message === 'setup' ? 'Нагадування ще не налаштовано на сервері.' : 'Не вдалося. Перевір інтернет і спробуй ще раз.'); return false; }
-}
 const buzz = ok => { if (opt('buzz') && can('6.1')) try { TGA.HapticFeedback.notificationOccurred(ok ? 'success' : 'warning'); } catch {} };
 
 /* ---------- світлий і темний вигляд ---------- */

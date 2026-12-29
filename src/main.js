@@ -24,7 +24,7 @@ const act = {
   reset: () => toast('Скинути весь прогрес? Слова залишаться.', wipe, 'Скинути')
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act[b.dataset.act](b.dataset.id || b.closest('[data-id]')?.dataset.id); });
-document.addEventListener('change', async e => {
+document.addEventListener('change', e => {
   const t = e.target, on = t.checked, v = t.value;
   if (t.id === 'ltopic') { listTopic = v; $('#rows').innerHTML = rows(); }
   else if (t.id === 'sort') { sort = v; $('#rows').innerHTML = rows(); }
@@ -36,8 +36,6 @@ document.addEventListener('change', async e => {
   }
   else if (t.id === 's-voice') { mute = !on; device('-mute', mute ? '1' : '0'); }
   else if (t.id === 's-who') { device('-voice', v); act.demo(); }
-  else if (t.id === 's-rem') { t.disabled = true; if (!await setRemind(on)) t.checked = !on; t.disabled = false; }
-  else if (t.id === 's-hour') { setOpt('hour', +v); if (S.rem) remindOn().then(() => toast(`Бот нагадає о ${v}:00.`), () => toast('Не вдалося змінити час. Спробуй ще раз.')); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; $('#rows').innerHTML = rows(); } });
 document.addEventListener('submit', e => { if (e.target.id === 'typing') { e.preventDefault(); const v = $('#t-word').value; if (v.trim()) check(v); else $('#t-word').focus(); } });

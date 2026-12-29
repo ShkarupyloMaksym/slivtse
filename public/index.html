@@ -631,7 +631,7 @@ const MAX = 5;                      // рівень 5 в обох напрямк
 const GAIN = [1, .7, .5, .3, .1];   // рівень за правильну відповідь: з першої спроби +10%, з другої 7, далі 5, 3 і 1%
 const GAP = [1, 1, 2, 3, 7, 14];    // пауза в днях для 0, 20, 40, 60, 80 і 100%
 const LONG = [14, 30, 60, 120];     // паузи для вивчених слів: після кожного вдалого повторення довша
-// переклад і нагадування працюють на Netlify, навіть якщо сама сторінка відкрита з іншого хостингу
+// переклад працює на Netlify, навіть якщо сама сторінка відкрита з іншого хостингу
 const API = /\.(pages|workers)\.dev$/.test(location.hostname) ? 'https://slivtse.netlify.app' : '';
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -697,8 +697,8 @@ const isDue = w => w.n && w.due <= day();
 
 /* ---------- налаштування ---------- */
 // round – слів у раунді, goal – карток на день, fresh – нових слів на день (0 – без меж), peek – скільки секунд видно переклад після «Знаю» (0 – до натискання),
-// rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, off – приховані теми, hour – година нагадування
-const OPT = { round: 10, goal: 20, fresh: 0, peek: 3, rate: .9, buzz: true, look: 'light', cat: true, off: [], hour: 19 };
+// rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, off – приховані теми
+const OPT = { round: 10, goal: 20, fresh: 0, peek: 3, rate: .9, buzz: true, look: 'light', cat: true, off: [] };
 const opt = k => S.opt?.[k] ?? OPT[k];
 const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; save(); };
 
@@ -772,7 +772,6 @@ function rate(easy, dx) {
   const date = day(), prev = structuredClone({ ses: { ...ses, prev: null }, w: { ...find(ses.q[0].id), img: undefined }, date, log: S.log[date] });
   const c = ses.q.shift(), { id, d, x } = c, w = find(id), key = id + d, t = ++ses.t, free = FREE(d), l = today();
   ses.seen.push(id);
-  if (S.rem && !S.log[date]) remind({ done: true, ...when() }).catch(() => {});
   S.log[date] = { ...l, r: l.r + 1, ...(!free && !w.n && { f: (l.f || 0) + 1 }) };
   if (!free) w.n++;
   if (!easy) {
@@ -1465,7 +1464,7 @@ ${topicBar()}<section class="garden"><div class="gh"><div><h2>Твій сад: $
 /* ---------- налаштування ---------- */
 const boxHead = (art, t) => `<div class="bh">${cover(art)}<h2>${t}</h2></div>`;
 function settings() {
-  const v = voices(), hours = Array.from({ length: 16 }, (_, i) => i + 7);
+  const v = voices();
   return `<div class="sets"><h1>Налаштування</h1>
 <section class="box">${boxHead(drawn('Vielfalt'), 'Теми')}<p class="soft">Вимкнена тема зникає з навчання, списків і саду. Її прогрес зберігається: увімкни тему, і все повернеться.</p><div class="picks">${topicFlips()}</div></section>
 <section class="box">${boxHead(drawn('sich vorbereiten'), 'Навчання')}
@@ -1479,9 +1478,7 @@ ${v.length > 1 ? `<h3><label for="s-who">Голос</label></h3><select class="f
 <button class="btn quiet" data-act="demo">${SOUND}Послухати приклад</button>` : '<p class="soft">Цей браузер не вміє озвучувати слова.</p>'}</section>
 <section class="box">${boxHead(drawn('einrichten'), 'Вигляд')}${seg('look', opt('look'), [['light', 'світлий'], ['dark', 'темний'], ['auto', 'як у системі']])}
 ${flip('data-opt="cat" id="s-cat"', opt('cat'), 'Кіт на картці', 'радіє правильним відповідям')}${TGA ? flip('data-opt="buzz" id="s-buzz"', opt('buzz'), 'Вібрація', 'легкий відгук після відповіді') : ''}</section>
-${box ? `<section class="box">${boxHead(drawn('Nachricht'), 'Telegram')}<label class="sw"><span><strong>Щоденне нагадування</strong><small>лише в ті дні, коли навчання ще не було</small></span><input type="checkbox" role="switch" id="s-rem" ${S.rem ? 'checked' : ''}><i aria-hidden="true"></i></label>
-<label class="sort"><span>О котрій:</span><select class="field" id="s-hour">${hours.map(h => `<option value="${h}" ${h === opt('hour') ? 'selected' : ''}>${h}:00</option>`).join('')}</select></label>
-${icon ? '<button class="btn quiet" data-act="icon">Іконка на головний екран</button>' : ''}<p class="note"><strong>Хмара Telegram:</strong> <span id="sync" role="status">${esc(note)}</span></p><button class="btn quiet" data-act="sync">Зберегти зараз</button></section>` : ''}
+${box ? `<section class="box">${boxHead(drawn('Nachricht'), 'Telegram')}${icon ? '<button class="btn quiet" data-act="icon">Іконка на головний екран</button>' : ''}<p class="note"><strong>Хмара Telegram:</strong> <span id="sync" role="status">${esc(note)}</span></p><button class="btn quiet" data-act="sync">Зберегти зараз</button></section>` : ''}
 <section class="box">${boxHead(drawn('Fortschritt'), 'Мій прогрес')}<p class="soft">Код прогресу допоможе перенести навчання в інший браузер або зберегти копію. Власні фото до слів у нього не входять.</p>
 <div class="row"><button class="btn quiet" data-act="copy">Скопіювати код</button><button class="btn quiet" data-act="paste">Вставити код</button><button class="btn hard" data-act="reset">Почати спочатку</button></div></section></div>`;
 }
@@ -1644,7 +1641,7 @@ const dirty = () => (S.at || 0) > (S.base || 0);   // base – час копії
 const same = (w, i) => START[i] && [w.art, w.de, w.uk, w.ex, w.exUk].every((x, k) => x === START[i][k]);
 function pack() {
   const t = day();
-  return JSON.stringify({ v: 2, set: S.set, log: S.log, topic: S.topic, rem: S.rem, opt: S.opt, hi: S.hi, words: S.words.map(({ img, ...w }) => {
+  return JSON.stringify({ v: 2, set: S.set, log: S.log, topic: S.topic, opt: S.opt, hi: S.hi, words: S.words.map(({ img, ...w }) => {
     const i = /^b\d+$/.test(w.id) ? +w.id.slice(1) : -1, a = w.ua === t, b = w.ub === t;
     if (!same(w, i)) return w;
     if (!w.n && !w.g) return i;
@@ -1671,7 +1668,7 @@ function unpack(d) {
   const log = Object.fromEntries(Object.entries(d.log).filter(([k]) => dayStr(k)).map(([k, v]) => [k, { r: num(v?.r), ...(v?.f && { f: num(v.f) }) }]));
   const o = Object.fromEntries(Object.entries(d.opt || {}).filter(([k, v]) => k in OPT && typeof v === typeof OPT[k]));
   if (o.off && !Array.isArray(o.off)) delete o.off;
-  const y = { set: d.set, log, topic: str(d.topic, 12), rem: !!d.rem, hi: !!d.hi, opt: o, words: list };
+  const y = { set: d.set, log, topic: str(d.topic, 12), hi: !!d.hi, opt: o, words: list };
   return d.set === SET ? y : upgrade(y, '');
 }
 // ділимо за байтами: кирилиця займає по два
@@ -1729,21 +1726,6 @@ async function sync(manual) {
 const later = () => { if (busy) return; clearTimeout(timerC); timerC = setTimeout(sync, 1500); };
 const status = t => { note = t; const e = $('#sync'); if (e) e.textContent = t; };
 
-// нагадування: сервер перевіряє підпис Telegram, тож кожен керує лише своїми
-async function remind(body) {
-  const res = await fetch(API + '/api/remind', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, ...(code && { code }), initData: TGA?.initData }), signal: AbortSignal.timeout(15000) });
-  if (!res.ok) throw Error((await res.json().catch(() => ({}))).error || res.status);
-}
-const when = () => ({ url: location.origin, hour: opt('hour'), tz: Intl.DateTimeFormat().resolvedOptions().timeZone });   // куди, о котрій і в якому поясі нагадати
-const remindOn = () => remind({ on: true, done: !!S.log[day()], ...when() });
-async function setRemind(on) {
-  try {
-    if (on && !await new Promise(r => TGA.requestWriteAccess(r))) { toast('Без дозволу бот не зможе написати.'); return false; }
-    await (on ? remindOn() : remind({ on: false }));
-    S.rem = on; save(); toast(on ? `Готово. Бот нагадає о ${opt('hour')}:00.` : 'Нагадування вимкнено.');
-    return true;
-  } catch (e) { toast(e.message === 'setup' ? 'Нагадування ще не налаштовано на сервері.' : 'Не вдалося. Перевір інтернет і спробуй ще раз.'); return false; }
-}
 const buzz = ok => { if (opt('buzz') && can('6.1')) try { TGA.HapticFeedback.notificationOccurred(ok ? 'success' : 'warning'); } catch {} };
 
 /* ---------- світлий і темний вигляд ---------- */
@@ -1804,7 +1786,7 @@ const act = {
   reset: () => toast('Скинути весь прогрес? Слова залишаться.', wipe, 'Скинути')
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act[b.dataset.act](b.dataset.id || b.closest('[data-id]')?.dataset.id); });
-document.addEventListener('change', async e => {
+document.addEventListener('change', e => {
   const t = e.target, on = t.checked, v = t.value;
   if (t.id === 'ltopic') { listTopic = v; $('#rows').innerHTML = rows(); }
   else if (t.id === 'sort') { sort = v; $('#rows').innerHTML = rows(); }
@@ -1816,8 +1798,6 @@ document.addEventListener('change', async e => {
   }
   else if (t.id === 's-voice') { mute = !on; device('-mute', mute ? '1' : '0'); }
   else if (t.id === 's-who') { device('-voice', v); act.demo(); }
-  else if (t.id === 's-rem') { t.disabled = true; if (!await setRemind(on)) t.checked = !on; t.disabled = false; }
-  else if (t.id === 's-hour') { setOpt('hour', +v); if (S.rem) remindOn().then(() => toast(`Бот нагадає о ${v}:00.`), () => toast('Не вдалося змінити час. Спробуй ще раз.')); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; $('#rows').innerHTML = rows(); } });
 document.addEventListener('submit', e => { if (e.target.id === 'typing') { e.preventDefault(); const v = $('#t-word').value; if (v.trim()) check(v); else $('#t-word').focus(); } });

@@ -150,7 +150,7 @@ ${topicBar()}<section class="garden"><div class="gh"><div><h2>Твій сад: $
 /* ---------- налаштування ---------- */
 const boxHead = (art, t) => `<div class="bh">${cover(art)}<h2>${t}</h2></div>`;
 function settings() {
-  const v = voices(), hours = Array.from({ length: 16 }, (_, i) => i + 7);
+  const v = voices();
   return `<div class="sets"><h1>Налаштування</h1>
 <section class="box">${boxHead(drawn('Vielfalt'), 'Теми')}<p class="soft">Вимкнена тема зникає з навчання, списків і саду. Її прогрес зберігається: увімкни тему, і все повернеться.</p><div class="picks">${topicFlips()}</div></section>
 <section class="box">${boxHead(drawn('sich vorbereiten'), 'Навчання')}
@@ -164,9 +164,7 @@ ${v.length > 1 ? `<h3><label for="s-who">Голос</label></h3><select class="f
 <button class="btn quiet" data-act="demo">${SOUND}Послухати приклад</button>` : '<p class="soft">Цей браузер не вміє озвучувати слова.</p>'}</section>
 <section class="box">${boxHead(drawn('einrichten'), 'Вигляд')}${seg('look', opt('look'), [['light', 'світлий'], ['dark', 'темний'], ['auto', 'як у системі']])}
 ${flip('data-opt="cat" id="s-cat"', opt('cat'), 'Кіт на картці', 'радіє правильним відповідям')}${TGA ? flip('data-opt="buzz" id="s-buzz"', opt('buzz'), 'Вібрація', 'легкий відгук після відповіді') : ''}</section>
-${box ? `<section class="box">${boxHead(drawn('Nachricht'), 'Telegram')}<label class="sw"><span><strong>Щоденне нагадування</strong><small>лише в ті дні, коли навчання ще не було</small></span><input type="checkbox" role="switch" id="s-rem" ${S.rem ? 'checked' : ''}><i aria-hidden="true"></i></label>
-<label class="sort"><span>О котрій:</span><select class="field" id="s-hour">${hours.map(h => `<option value="${h}" ${h === opt('hour') ? 'selected' : ''}>${h}:00</option>`).join('')}</select></label>
-${icon ? '<button class="btn quiet" data-act="icon">Іконка на головний екран</button>' : ''}<p class="note"><strong>Хмара Telegram:</strong> <span id="sync" role="status">${esc(note)}</span></p><button class="btn quiet" data-act="sync">Зберегти зараз</button></section>` : ''}
+${box ? `<section class="box">${boxHead(drawn('Nachricht'), 'Telegram')}${icon ? '<button class="btn quiet" data-act="icon">Іконка на головний екран</button>' : ''}<p class="note"><strong>Хмара Telegram:</strong> <span id="sync" role="status">${esc(note)}</span></p><button class="btn quiet" data-act="sync">Зберегти зараз</button></section>` : ''}
 <section class="box">${boxHead(drawn('Fortschritt'), 'Мій прогрес')}<p class="soft">Код прогресу допоможе перенести навчання в інший браузер або зберегти копію. Власні фото до слів у нього не входять.</p>
 <div class="row"><button class="btn quiet" data-act="copy">Скопіювати код</button><button class="btn quiet" data-act="paste">Вставити код</button><button class="btn hard" data-act="reset">Почати спочатку</button></div></section></div>`;
 }

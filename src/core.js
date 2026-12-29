@@ -4,7 +4,7 @@ const MAX = 5;                      // рівень 5 в обох напрямк
 const GAIN = [1, .7, .5, .3, .1];   // рівень за правильну відповідь: з першої спроби +10%, з другої 7, далі 5, 3 і 1%
 const GAP = [1, 1, 2, 3, 7, 14];    // пауза в днях для 0, 20, 40, 60, 80 і 100%
 const LONG = [14, 30, 60, 120];     // паузи для вивчених слів: після кожного вдалого повторення довша
-// переклад і нагадування працюють на Netlify, навіть якщо сама сторінка відкрита з іншого хостингу
+// переклад працює на Netlify, навіть якщо сама сторінка відкрита з іншого хостингу
 const API = /\.(pages|workers)\.dev$/.test(location.hostname) ? 'https://slivtse.netlify.app' : '';
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -70,8 +70,8 @@ const isDue = w => w.n && w.due <= day();
 
 /* ---------- налаштування ---------- */
 // round – слів у раунді, goal – карток на день, fresh – нових слів на день (0 – без меж), peek – скільки секунд видно переклад після «Знаю» (0 – до натискання),
-// rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, off – приховані теми, hour – година нагадування
-const OPT = { round: 10, goal: 20, fresh: 0, peek: 3, rate: .9, buzz: true, look: 'light', cat: true, off: [], hour: 19 };
+// rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, off – приховані теми
+const OPT = { round: 10, goal: 20, fresh: 0, peek: 3, rate: .9, buzz: true, look: 'light', cat: true, off: [] };
 const opt = k => S.opt?.[k] ?? OPT[k];
 const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; save(); };
 
