@@ -46,7 +46,7 @@ function knewInfo(id) {
 }
 
 /* ---------- тест на рівень ---------- */
-// Сходинки по п’ять слів. Чотири правильні – піднімаємося, менше – спускаємося. Коли межу знайдено, перевіряємо її ще раз.
+// Сходинки по п’ять слів. Чотири правильні – піднімаємося, менше – спускаємося. Коли межу знайдено, ще раз питаємо той рівень, де результат на грані.
 // Починаємо вчити з першого рівня, який не подолано.
 let quiz = null;
 const BLOCK = 5, LIMIT = 20;
@@ -86,23 +86,22 @@ function answer(j) {
   render(); $('#focus')?.focus({ preventScroll: true }); scrollTo(0, 0);
 }
 function step() {
-  const { at, got, used } = quiz, ok = i => got[i][1] > 0 && got[i][0] / got[i][1] >= .8, up = ok(at), to = at + (up ? 1 : -1), room = used.length + BLOCK <= LIMIT;
-  const edge = up ? to : at;                    // нижчий рівень подолано, цей – ні
-  if (to >= 0 && to <= 3 && !got[to][1] && room) quiz.at = to;
-  else if (to >= 0 && to <= 3 && got[to][1] && got[edge][1] < 2 * BLOCK && room) quiz.at = edge;
-  else {
-    const bad = LEVELS.findIndex((_, i) => got[i][1] > 0 && !ok(i));
-    quiz.level = bad >= 0 ? bad : Math.min(3, LEVELS.findLastIndex((_, i) => ok(i)) + 1);
-    quiz.done = true;
-  }
+  const { got, used } = quiz, part = i => got[i][0] / got[i][1], ok = i => got[i][1] > 0 && part(i) >= .8;
+  const bad = LEVELS.findIndex((_, i) => got[i][1] > 0 && !ok(i)), top = LEVELS.findLastIndex((_, i) => ok(i));
+  let to = -1;
+  if (bad < 0) to = top < 3 ? top + 1 : -1;                 // досі все знає: вище
+  else if (bad > 0 && !got[bad - 1][1]) to = bad - 1;       // забагато незнайомих: нижче
+  else if (bad > 0) to = [bad - 1, bad].filter(i => got[i][1] < 2 * BLOCK && part(i) > .5 && part(i) < 1).sort((x, y) => Math.abs(part(x) - .8) - Math.abs(part(y) - .8))[0] ?? -1;
+  if (to >= 0 && used.length + BLOCK <= LIMIT) quiz.at = to;
+  else Object.assign(quiz, { done: true, level: bad >= 0 ? bad : Math.min(3, top + 1) });
 }
 // знайомі слова одразу стають на 80% і за тиждень прийдуть на перевірку, незнайомі підуть у перші раунди
 function take() {
   const { right, miss, level } = quiz, id = i => 'b' + i, fresh = i => { const w = find(id(i)); return w && !w.n ? w : null; }, seen = i => { const w = fresh(i); return w && !hidden(topicOf(w)); };
   const old = S.words.some(w => w.n);
   if (old) S.hi = true;
-  S.opt = { ...S.opt, first: miss.filter(seen).map(id) };
   pickLevel(level);
+  setOpt('first', miss.filter(seen).map(id));
   right.forEach(i => { const w = fresh(i); if (w) Object.assign(w, { a: 4, b: 4, n: 1, due: day(7) }); });
   quiz = null; save(); render(); scrollTo(0, 0);
 }
