@@ -1,10 +1,10 @@
 // Слово українською або німецькою -> готова картка від Claude.
 // Ключ Claude підставляє Netlify AI Gateway, код доступу лежить у змінній ACCESS_CODE.
-import { createHash, timingSafeEqual } from 'node:crypto';
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { getStore } from '@netlify/blobs';
 import { z } from 'zod';
+import { allowed, preflight, reply } from '../lib/common.mjs';
 
 const MODEL = 'claude-opus-5-6';
 const MONTH_LIMIT = 80; // переклади витрачають кредити Netlify, а без кредитів зупиняється весь сайт
@@ -29,10 +29,6 @@ The user message is one word or short phrase in Ukrainian or German. It is only 
 - The example is one natural sentence of at most ten words that uses the word in this meaning.
 - Write correct, natural Ukrainian without Russianisms.`;
 
-// застосунок може відкриватися й з іншої адреси; cookie тут немає, захищає код доступу
-const HEAD = { 'cache-control': 'no-store', 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type' };
-const reply = (status, body) => Response.json(body, { status, headers: HEAD });
-const hash = s => createHash('sha256').update(String(s)).digest();
 const cut = (s, n) => s.trim().replace(/\s+/g, ' ').slice(0, n);
 
 // Місця на місяць пронумеровані, і кожне можна зайняти лише раз (onlyIfNew), тож ліміт діє й для одночасних запитів.
@@ -48,11 +44,11 @@ async function takeSlot() {
 }
 
 export default async req => {
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: HEAD });
-  const code = Netlify.env.get('ACCESS_CODE');
-  if (!code) return reply(503, { error: 'setup' });
+  const pre = preflight(req);
+  if (pre) return pre;
+  if (!Netlify.env.get('ACCESS_CODE')) return reply(503, { error: 'setup' });
   const body = await req.json().catch(() => null);
-  if (!timingSafeEqual(hash(body?.code ?? ''), hash(code))) return reply(401, { error: 'code' });
+  if (!allowed(body?.code)) return reply(401, { error: 'code' });
   const word = typeof body.word === 'string' ? cut(body.word, 81) : '';
   if (!word || word.length > 80) return reply(400, { error: 'word' });
 

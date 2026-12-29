@@ -1,0 +1,104 @@
+/* ---------- основа ---------- */
+const KEY = 'slivtse-v1', SET = 'b2-170';
+const MAX = 5;                      // рівень 5 в обох напрямках – це 100%
+const GAIN = [1, .7, .5, .3, .1];   // рівень за правильну відповідь: з першої спроби +10%, з другої 7, далі 5, 3 і 1%
+const GAP = [1, 1, 2, 3, 7, 14];    // пауза в днях для 0, 20, 40, 60, 80 і 100%
+const LONG = [14, 30, 60, 120];     // паузи для вивчених слів: після кожного вдалого повторення довша
+// переклад і нагадування працюють на Netlify, навіть якщо сама сторінка відкрита з іншого хостингу
+const API = /\.(pages|workers)\.dev$/.test(location.hostname) ? 'https://slivtse.netlify.app' : '';
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const pl = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;
+const words = n => `${n} ${pl(n, 'слово', 'слова', 'слів')}`;
+const days = n => `${n} ${pl(n, 'день', 'дні', 'днів')}`;
+const date = (add = 0) => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate() + add); };
+const day = add => { const d = date(add); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, 0)}-${String(d.getDate()).padStart(2, 0)}`; };
+const shuffle = a => { for (let i = a.length; i-- > 1;) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rnd = n => Math.floor(Math.random() * n);
+const mix = (l, k) => l.map(w => [Math.random() + k(w), w]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+const r1 = x => Math.round(x * 10) / 10;
+const ico = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const SOUND = ico('<path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>');
+const MUTED = ico('<path d="M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4"/>');
+const EDIT = ico('<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>');
+const BIN = ico('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>');
+const BACK = ico('<path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/>');
+const PLUS = ico('<path d="M12 5v14M5 12h14"/>');
+const CROSS = ico('<path d="M6 6l12 12M18 6L6 18"/>');
+const TICK = ico('<path d="M5 12.5l5 5 9-11"/>');
+
+/* ---------- дані ---------- */
+const full = w => (w.art ? w.art + ' ' : '') + w.de;
+// слово: a – рівень «з німецької», b – «з української» (0..5, крок 0.1), n – скільки відповідей, due – день повторення, bad – скільки було помилок,
+// ua/ub – останній день, коли рівень змінювався, sa/sb – яким він був на початку того дня, s – скільки разів повторено вже вивченим, g – артикль (0..3)
+const blank = () => ({ a: 0, b: 0, n: 0, due: '', bad: 0, ua: '', ub: '', s: 0, g: 0, sa: 0, sb: 0 });
+const FIELDS = Object.keys(blank());
+const builtin = i => { const [art, de, uk, ex, exUk, emo] = START[i]; return { id: 'b' + i, art, de, uk, ex, exUk, ...(emo && { emo }) }; };
+const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ...blank() })), log: {} });
+// перехід зі старіших версій: власні слова, історія й прогрес лишаються, нові теми додаються
+function upgrade(d, raw) {
+  let own = d.words, from = { b2: 30, 'b2-50': BASE }[d.set] ?? 0;
+  if (!d.set) {                     // перший набір (id s0…s29) замінюємо, його дані лишаємо в копії
+    try { localStorage.setItem(KEY + '-a1', raw); } catch {}
+    own = own.filter(w => !/^s\d+$/.test(w.id));
+  }
+  own = own.map(({ box, ...w }) => box === undefined ? w : { ...w, a: Math.min(MAX, box), b: 0 });
+  return { ...d, set: SET, words: [...own, ...fresh().words.slice(from).filter(w => !own.some(o => full(o) === full(w)))] };
+}
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch { $('#warn').hidden = false; }
+  if (!raw) return fresh();
+  try {
+    const d = JSON.parse(raw);
+    if (Array.isArray(d.words) && d.log) { const u = d.set === SET ? d : upgrade(d, raw); u.words = u.words.map(w => ({ ...blank(), ...w })); return u; }
+  } catch {}
+  try { localStorage.setItem(KEY + '-broken', raw); } catch {}
+  return fresh();
+}
+let S = load();
+// at – час останньої зміни, за ним Telegram обирає новішу копію
+function save() { S.at = Date.now(); if (box) later(); return store(); }
+function store() { try { localStorage.setItem(KEY, JSON.stringify(S)); $('#warn').hidden = true; return true; } catch { $('#warn').hidden = false; return false; } }
+const find = id => S.words.find(w => w.id === id);
+const pct = w => Math.round((w.a + w.b) * 100 / (2 * MAX));
+const level = w => !w.n ? 0 : pct(w) >= 100 ? 2 : 1;
+const known = l => l.filter(w => level(w) === 2).length;
+const average = l => l.length ? Math.round(l.reduce((s, w) => s + pct(w), 0) / l.length) : 0;
+const today = () => S.log[day()] || { r: 0 };
+const isDue = w => w.n && w.due <= day();
+
+/* ---------- налаштування ---------- */
+// round – слів у раунді, goal – карток на день, fresh – нових слів на день (0 – без меж), peek – скільки секунд видно переклад після «Знаю» (0 – до натискання),
+// rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, off – приховані теми, hour – година нагадування
+const OPT = { round: 10, goal: 20, fresh: 0, peek: 3, rate: .9, buzz: true, look: 'light', cat: true, off: [], hour: 19 };
+const opt = k => S.opt?.[k] ?? OPT[k];
+const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; save(); };
+
+/* ---------- рівень слова ---------- */
+// Рівень, який слово матиме після правильної відповіді з k-ї спроби. З першої спроби він росте на 1 (10%),
+// а після помилок спершу падає на 1 і повертається тим менше, чим більше було спроб. У межах дня лишається найкращий результат.
+function after(w, d, k) {
+  const again = w['u' + d] === day(), from = again ? w['s' + d] : w[d];
+  const v = r1(Math.min(MAX, k === 1 ? from + 1 : Math.max(0, from - 1) + GAIN[Math.min(k, GAIN.length) - 1]));
+  return again ? Math.max(w[d], v) : v;
+}
+const touch = (w, d) => { if (w['u' + d] === day()) return false; w['s' + d] = w[d]; w['u' + d] = day(); return true; };
+const grow = (w, d, k) => { const v = after(w, d, k); touch(w, d); w[d] = v; };
+const slip = (w, d) => { if (touch(w, d)) w[d] = r1(Math.max(0, w[d] - 1)); };
+
+/* ---------- теми ---------- */
+const topicOf = w => { const i = /^b\d+$/.test(w.id) ? +w.id.slice(1) : -1; return i < 0 ? 'mine' : i < BASE ? 'base' : THEMES[Math.floor((i - BASE) / 15)][0]; };
+const TOPICS = [['all', 'Усі разом', 'Vielfalt'], ['hard', 'Складні', 'Aufwand'], ['mine', 'Мої слова', '#mine'], ['base', 'Загальні', 'Kenntnisse'],
+  ...THEMES.map(([id, name]) => [id, name, { work: 'Besprechung', docs: 'Unterlagen', health: 'untersuchen', home: 'einrichten', study: 'Abschluss', feel: 'Zuneigung', news: 'Regierung', trip: 'Ausflug' }[id]])];
+const topicName = t => TOPICS.find(x => x[0] === t)[1];
+const hidden = t => opt('off').includes(t);
+const visible = () => S.words.filter(w => !hidden(topicOf(w)));
+const isHard = w => w.bad > 1 && pct(w) < 70;
+const words4 = t => t === 'all' ? visible() : t === 'hard' ? visible().filter(isHard) : S.words.filter(w => topicOf(w) === t);
+const topics = () => TOPICS.filter(([t]) => t === 'all' || !hidden(t) && words4(t).length > (t === 'hard' ? 2 : 0));
+const topic = () => topics().some(([t]) => t === S.topic) ? S.topic : 'all';
+// «загалом» рахуємо за темами, які вже розпочато: нові теми не псують показник
+const opened = () => { const l = visible(), on = new Set(['base', 'mine', ...l.filter(w => w.n).map(topicOf)]); return l.filter(w => on.has(topicOf(w))); };
+// скільки нових слів ще можна взяти сьогодні
+const quota = () => opt('fresh') ? Math.max(0, opt('fresh') - (today().f || 0)) : Infinity;

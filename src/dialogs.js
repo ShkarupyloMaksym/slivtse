@@ -1,0 +1,132 @@
+/* ---------- повідомлення ---------- */
+let timer, undo;
+function toast(text, back, label = 'Повернути') {
+  const t = $('#toast'); undo = back; t.textContent = text; t.hidden = false;
+  if (back) { t.insertAdjacentHTML('beforeend', '<button data-act="undo"></button>'); t.lastChild.textContent = label; }
+  clearTimeout(timer); timer = setTimeout(() => t.hidden = true, back ? 7000 : 4000);
+}
+
+/* ---------- картка слова ---------- */
+function openInfo(id) {
+  const w = find(id), d = $('#info');
+  if (!w) return;
+  d.innerHTML = infoHtml(w); d.dataset.id = w.id;
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+}
+// клац повз вікно закриває його
+for (const d of [$('#info'), $('#xfer')]) d.addEventListener('click', e => { if (e.target === d) d.close(); });
+
+/* ---------- форма ---------- */
+let img = '';
+const preview = () => { $('#prev').innerHTML = pic({ img, emo: editing && find(editing)?.emo, de: $('#f-de').value.trim().replace(/^(der|die|das) /i, '') }); $('#noimg').hidden = !img; };
+// зменшуємо фото до 480 px, щоб у браузері вистачило місця
+function pick(file) {
+  const url = URL.createObjectURL(file), i = new Image();
+  i.onload = () => {
+    const k = Math.min(1, 480 / Math.max(i.width, i.height)), cv = document.createElement('canvas');
+    cv.width = Math.max(1, i.width * k); cv.height = Math.max(1, i.height * k);
+    const x = cv.getContext('2d'); x.fillStyle = '#fffdf8'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(i, 0, 0, cv.width, cv.height);
+    img = cv.toDataURL('image/jpeg', .8); URL.revokeObjectURL(url); preview();
+  };
+  i.onerror = () => { URL.revokeObjectURL(url); $('#err').textContent = 'Не вдалося відкрити картинку. Спробуй JPG або PNG.'; };
+  i.src = url;
+}
+$('#f-img').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) pick(f); });
+$('#f-de').addEventListener('input', preview);
+const newId = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const added = w => { S.words.unshift(w); query = ''; sort = ''; listTopic = 'all'; if (hidden('mine')) S.opt.off = S.opt.off.filter(t => t !== 'mine'); };
+
+// швидке додавання: слово йде до Claude через /api/word і повертається готовою карткою
+let code = device('-code');
+const hasWord = d => S.words.some(w => full(w).toLowerCase() === full(d).toLowerCase());
+const saveCode = c => { code = c; device('-code', c); };
+const say2 = (t, bad) => { $('#q-msg').textContent = t; $('#q-msg').classList.toggle('bad', !!bad); };
+const WHY = { unknown: 'Не впізнаю такого слова. Перевір написання.', limit: 'Ліміт перекладів на цей місяць вичерпано. Слово можна додати вручну.', busy: 'Зараз забагато запитів. Спробуй за хвилину.', word: 'Напиши одне слово або коротку фразу.' };
+let asking = 0;
+$('#quick').addEventListener('submit', async e => {
+  e.preventDefault();
+  const word = $('#q-word').value.trim(), typed = $('#q-code').value.trim();
+  if ($('#q-go').disabled) return;
+  if (!word) { say2(WHY.word, true); return $('#q-word').focus(); }
+  if (hasWord({ art: '', de: word }) || S.words.some(w => w.de.toLowerCase() === word.replace(/^(der|die|das) /i, '').toLowerCase())) return say2('Таке слово вже є у списку.', true);
+  if (!code && !typed) { $('#q-key').hidden = false; say2('Введи код доступу.', true); return $('#q-code').focus(); }
+  const me = ++asking, use = typed || code;
+  $('#q-go').disabled = true; say2('Перекладаю…');
+  let res = null, d = null;
+  try {
+    res = await fetch(API + '/api/word', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ word, code: use }), signal: AbortSignal.timeout(55000) });
+    d = await res.json();
+  } catch {}
+  if (me !== asking) return;                       // вікно вже закрили
+  $('#q-go').disabled = false;
+  if (res && res.status !== 401 && typed && d) { saveCode(typed); if (box) call('setItem', 'code', typed).catch(() => {}); }
+  if (res?.status === 401) { saveCode(''); $('#q-key').hidden = false; $('#q-code').value = ''; $('#q-code').focus(); return say2('Код не підходить. Перевір його.', true); }
+  if (!res?.ok || !d?.card) return say2(WHY[d?.error] || (res?.status === 429 ? WHY.busy : 'Не вдалося перекласти. Перевір інтернет і спробуй ще раз.'), true);
+  const { art, de, uk, ex, exUk, emo } = d.card;
+  if (hasWord({ art, de })) return say2(`«${full({ art, de })}» вже є у списку.`, true);
+  const w = { id: newId(), art, de, uk, ex, exUk, emo, img: '', ...blank() };
+  added(w); save();
+  $('#dlg').close(); render(); scrollTo(0, 0);
+  toast(`Додано: ${full(w)} – ${w.uk}`, () => openForm(find(w.id)), 'Змінити');
+});
+$('#dlg').addEventListener('close', () => { asking++; $('#q-go').disabled = false; });
+const mode = quick => { $('#quick').hidden = !quick; $('#form').hidden = quick; };
+function openForm(w) {
+  if (typeof w === 'string') w = null;
+  editing = w?.id || null;
+  $('#dt').textContent = w ? 'Редагувати слово' : 'Нове слово';
+  $('#a-' + (w?.art || 'none')).checked = true;
+  $('#f-de').value = w?.de || ''; $('#f-uk').value = w?.uk || ''; $('#f-ex').value = w?.ex || ''; $('#f-exuk').value = w?.exUk || '';
+  $('#err').textContent = ''; img = w?.img || ''; preview();
+  mode(!w); $('#q-word').value = ''; $('#q-code').value = ''; $('#q-key').hidden = !!code; say2('');
+  $('#dlg').showModal(); $(w ? '#f-de' : '#q-word').focus();
+}
+$('#form').addEventListener('input', () => { $('#err').textContent = ''; });
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const val = id => $(id).value.trim().replace(/\s+/g, ' ');
+  let de = val('#f-de'), art = $('#form').elements.art.value;
+  const m = de.match(/^(der|die|das) (\S+)$/i); if (m) { art = m[1].toLowerCase(); de = m[2]; }
+  const d = { art, de, uk: val('#f-uk'), ex: val('#f-ex'), exUk: val('#f-exuk'), img };
+  const fail = (t, id) => { $('#err').textContent = t; $(id).focus(); };
+  if (!d.de) return fail('Впиши німецьке слово.', '#f-de');
+  if (!d.uk) return fail('Впиши переклад.', '#f-uk');
+  if (S.words.some(w => w.id !== editing && full(w) === full(d))) return fail('Таке слово вже є у списку.', '#f-de');
+  const old = editing && find(editing), back = JSON.stringify(S.words);
+  if (old) Object.assign(old, d);
+  else added({ id: newId(), ...d, ...blank() });
+  if (!save() && img) {
+    S.words = JSON.parse(back); save();
+    return fail('У браузері не вистачає місця для цієї картинки. Прибери її або вибери іншу.', '#f-img');
+  }
+  $('#dlg').close(); render(); toast(old ? 'Зміни збережено.' : 'Слово додано.');
+});
+
+/* ---------- перенесення прогресу ---------- */
+const TAG = 'SLIVTSE:';
+async function copyCode() {
+  const text = TAG + pack();
+  try { await navigator.clipboard.writeText(text); toast('Код скопійовано. Збережи його в нотатках або встав в іншому браузері.'); }
+  catch { openCode(text); }                        // буфер недоступний: показуємо код, щоб скопіювати вручну
+}
+function openCode(text = '') {
+  $('#x-code').value = text; $('#x-err').textContent = '';
+  $('#xfer').showModal(); $('#x-code').focus(); if (text) $('#x-code').select();
+}
+// замінити весь стан із можливістю повернути
+function swap(next, text) {
+  const old = S, img = Object.fromEntries(S.words.filter(w => w.img).map(w => [w.id, w.img]));
+  next.words.forEach(w => { if (img[w.id] && !w.img) w.img = img[w.id]; });
+  S = { ...next, base: old.base }; ses = null; save(); applyLook(); render();
+  toast(text, () => { S = { ...old, base: S.base }; save(); applyLook(); render(); });
+}
+$('#xform').addEventListener('submit', e => {
+  e.preventDefault();
+  try {
+    const t = $('#x-code').value.trim(), d = unpack(JSON.parse(t.slice(t.indexOf('{'))));
+    if (!d.words.length) throw 0;
+    $('#xfer').close(); swap({ ...d, hi: true }, 'Прогрес замінено.');
+  } catch { $('#x-err').textContent = 'Це не схоже на код прогресу. Скопіюй його повністю.'; }
+});
+const wipe = () => swap({ ...S, log: {}, words: S.words.map(w => ({ ...w, ...blank() })) }, 'Прогрес скинуто.');

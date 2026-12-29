@@ -1,0 +1,78 @@
+/* ---------- дії ---------- */
+const act = {
+  start: () => start(ses?.kind || 'cards'), write: () => start('write'), art: () => start('art'), gap: () => start('gap'), hear: () => start('hear'),
+  hardest() { S.topic = 'hard'; save(); start('cards'); },
+  reveal, choose, back, yes: () => claim(true), no: () => claim(false), easy: () => rate(true), hard: () => rate(false), giveup: () => check(''),
+  stop() { ses = null; if (TTS) speechSynthesis.cancel(); render(); scrollTo(0, 0); },
+  say: id => say(full(find(id || ses.q[0].id))), slow: id => say(full(find(id || ses.q[0].id)), false, true),
+  demo: () => say('Guten Tag! Schön, dass du da bist.'),
+  mute() { mute = !mute; device('-mute', mute ? '1' : '0'); if (mute && TTS) speechSynthesis.cancel(); const b = $('[data-act=mute]'); b.innerHTML = mute ? MUTED : SOUND; b.setAttribute('aria-pressed', !mute); if (!mute) voice(); },
+  topic(id) { const x = $('.topics').scrollLeft; S.topic = id; save(); render(); $('.topics').scrollLeft = x; $(`.topics [data-id="${id}"]`).focus({ preventScroll: true }); },
+  info: openInfo, 'close-info': () => $('#info').close(),
+  add: () => openForm(), close: () => $('#dlg').close(), noimg() { img = ''; preview(); },
+  edit(id) { $('#info').close(); openForm(find(id)); },
+  del(id) {
+    $('#info').close();
+    const i = S.words.findIndex(w => w.id === id), [w] = S.words.splice(i, 1);
+    save(); refresh(); toast(`«${full(w)}» видалено.`, () => { S.words.splice(i, 0, w); save(); refresh(); });
+  },
+  manual() { const v = $('#q-word').value.trim(); mode(false); if (v) { $(/[а-яіїєґ]/i.test(v) ? '#f-uk' : '#f-de').value = v; preview(); } $('#f-de').focus(); },
+  undo() { const f = undo; undo = null; $('#toast').hidden = true; f?.(); },
+  hello() { S.hi = true; save(); render(); scrollTo(0, 0); },
+  icon() { try { TGA.addToHomeScreen(); } catch { toast('Ця версія Telegram не вміє додавати іконку.'); } },
+  sync: () => sync(true), copy: copyCode, paste: () => openCode(), 'close-x': () => $('#xfer').close(),
+  reset: () => toast('Скинути весь прогрес? Слова залишаться.', wipe, 'Скинути')
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act[b.dataset.act](b.dataset.id || b.closest('[data-id]')?.dataset.id); });
+document.addEventListener('change', async e => {
+  const t = e.target, on = t.checked, v = t.value;
+  if (t.id === 'ltopic') { listTopic = v; $('#rows').innerHTML = rows(); }
+  else if (t.id === 'sort') { sort = v; $('#rows').innerHTML = rows(); }
+  else if (t.dataset.opt) { setOpt(t.dataset.opt, t.type === 'checkbox' ? on : isNaN(v) ? v : +v); if (t.dataset.opt === 'look') applyLook(); }
+  else if (t.dataset.topic) {
+    const old = opt('off'), off = on ? old.filter(x => x !== t.dataset.topic) : [...old, t.dataset.topic];
+    if (!S.words.some(w => !off.includes(topicOf(w)))) { t.checked = true; return toast('Залиш хоча б одну тему.'); }
+    setOpt('off', off); if (hidden(listTopic)) listTopic = 'all';
+  }
+  else if (t.id === 's-voice') { mute = !on; device('-mute', mute ? '1' : '0'); }
+  else if (t.id === 's-who') { device('-voice', v); act.demo(); }
+  else if (t.id === 's-rem') { t.disabled = true; if (!await setRemind(on)) t.checked = !on; t.disabled = false; }
+  else if (t.id === 's-hour') { setOpt('hour', +v); if (S.rem) remindOn().then(() => toast(`Бот нагадає о ${v}:00.`), () => toast('Не вдалося змінити час. Спробуй ще раз.')); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; $('#rows').innerHTML = rows(); } });
+document.addEventListener('submit', e => { if (e.target.id === 'typing') { e.preventDefault(); const v = $('#t-word').value; if (v.trim()) check(v); else $('#t-word').focus(); } });
+// підказки der/die/das та ä ö ü ß: не забираємо фокус, щоб клавіатура не ховалася
+document.addEventListener('pointerdown', e => { if (e.target.closest('[data-chip]')) e.preventDefault(); });
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-chip]')?.dataset.chip, i = $('#t-word');
+  if (!c || !i) return;
+  if (c.length > 1) i.value = c + ' ' + i.value.replace(/^(der|die|das)( |$)/i, '');
+  else { const a = i.selectionStart ?? i.value.length, b = i.selectionEnd ?? a; i.setRangeText(c, a, b, 'end'); }
+  i.focus();
+});
+document.addEventListener('keydown', e => {
+  if (!ses || view() !== 'learn' || $('dialog[open]') || ses.kind !== 'cards' || !ses.q.length || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === ' ' && !ses.open && !e.target.closest('button,a')) { e.preventDefault(); reveal(); }
+  else if (e.key === 'ArrowLeft') ses.open ? rate(true) : claim(true);
+  else if (e.key === 'ArrowRight') ses.open ? rate(false) : claim(false);
+});
+addEventListener('hashchange', () => { if (starting) return; render(); scrollTo(0, 0); });
+addEventListener('storage', e => { if (e.key === KEY && e.newValue) { S = load(); applyLook(); if (!$('dialog[open]')) render(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) hold(); else if (view() === 'learn' && !ses && !starting) render(); });
+document.addEventListener('visibilitychange', async () => {
+  if (!box || document.hidden && !dirty()) return;
+  await sync();
+  if (!document.hidden && !ses && !['words', 'settings'].includes(view()) && !$('dialog[open]')) render();
+});
+// безкоштовний хостинг показує внизу свою плашку: піднімаємо меню й кнопки над нею, доки її не закрито
+const lift = new ResizeObserver(([e]) => document.documentElement.style.setProperty('--lift', (e.target.isConnected ? e.target.offsetHeight : 0) + 'px'));
+const badge = new MutationObserver(() => { const f = $('#nl-badge-frame'); if (f) lift.observe(f); });
+badge.observe(document.documentElement, { childList: true }); badge.observe(document.body, { childList: true });
+
+/* ---------- початок ---------- */
+$('#logo').innerHTML = LOGO;
+applyLook(); store();
+let starting = inTG;
+if (inTG) telegram().finally(() => { starting = false; }); else render();
+// у звичайному браузері сторінка відкривається й без інтернету
+if (!inTG && 'serviceWorker' in navigator && /\.(pages\.dev|netlify\.app)$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
