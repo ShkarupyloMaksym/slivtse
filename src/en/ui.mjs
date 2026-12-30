@@ -2,33 +2,158 @@
 // fix: заміни в коді там, де в англійській інший порядок слів або форми. Збірка зупиниться, якщо якогось уривка тут немає.
 export const fix = [
   ["const pl = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;", "const pl = (n, a, b, c) => n === 1 ? a : c;"],
-  ["`Вчиш слова ${LEVELS[lvl()]}.`", "`You are learning ${LEVELS[lvl()]} words.`"],
-  ["Усі слова ${lv} уже почато. Тепер уроки їх закріплюють.", "You have started all ${lv} words. Now the lessons make them stick."],
-  ["За такого темпу всі слова ${lv} пройдеш приблизно за ", "At this pace you will finish all ${lv} words in about "],
-  ["Один урок на день, і всі слова ${lv} пройдеш приблизно за ", "One lesson a day, and you will finish all ${lv} words in about "],
-  ["`Усі слова ${LEVELS[lvl()]} вже почато. Обрати новий рівень`", "`You have started all ${LEVELS[lvl()]} words. Choose a new level`", true],
-  ["Усі слова ${LEVELS[lvl()]} вже почато. Обрати новий рівень", "You have started all ${LEVELS[lvl()]} words. Choose a new level"],
-  ["['1-ша', 10], ['2-га', 7], ['3-тя', 5], ['4-та', 3], ['5-та й далі', 1]", "['1st', 10], ['2nd', 7], ['3rd', 5], ['4th', 3], ['5th and later', 1]"],
-  ["Не ${esc(ses.typed)}, а ${w.art}", "Not ${esc(ses.typed)}, but ${w.art}"],
   ["Підказка: слова на <b lang=\"de\">-${m[1]}</b> майже завжди <b lang=\"de\">${w.art}</b>.", "Tip: words ending in <b lang=\"de\">-${m[1]}</b> are almost always <b lang=\"de\">${w.art}</b>."],
   ["`Повторювати вивчене з ${LEVELS[lvl() - 1]}`, `нові слова – лише з ${LEVELS[lvl()]}`", "`Keep reviewing ${LEVELS[lvl() - 1]}`, `new words only from ${LEVELS[lvl()]}`"],
   ["toLocaleDateString('uk'", "toLocaleDateString('en-GB'"], ["toLocaleTimeString('uk'", "toLocaleTimeString('en-GB'"],
   ["${/[а-яіїєґ]/i.test(v) ? '#f-uk' : '#f-de'}", "#f-de", true], ["$(/[а-яіїєґ]/i.test(v) ? '#f-uk' : '#f-de')", "$('#f-de')"],
   ["/ти(ся)?(?=[\\s,]|$)/.test(s) ? 'v' : /(ий|ій|на)(,|$)/.test(s) ? 'a' : 'x'", "/^to /.test(s) ? 'v' : 'x'"], ["split(/[^а-яіїєґ’]+/)", "split(/[^a-z’]+/)"],
   ["href=\"manifest.webmanifest\"", "href=\"manifest-en.webmanifest\""], ["<html lang=\"uk\">", "<html lang=\"en\">"],
-  ["Застосунок із картками для вивчення німецьких слів з української. 1638 слів A0–C1 у темах, щоденний урок зі сценою про кота, фраза дня, малюнки, артиклі, приклади й озвучення; картки в двох напрямках, вправи «Напиши», «Артиклі», «Речення», «Диктант», сад слів і налаштування. Кремовий фон, темно-зелені кнопки, кіт на підвіконні. German flashcards", "German flashcards for English speakers: 280 B1 words in topics with examples and audio, a daily lesson with a cat story, a phrase of the day, drills and conjunction practice"]
+  ["`Іспит ${LEVELS[lvl()]}`", "`${LEVELS[lvl()]} exam`"], ["`Іспит ${l} складено`", "`${l} exam passed`"], ["`Рівень ${l} пройдено`", "`Level ${l} finished`"], ["`Рівень ${l} складено!`", "`Level ${l} passed!`"],
+  ["`Попереду ${[a && lessonsOf(a), b && tests].filter(Boolean).join(' і ')}. ${opt('pace') === 1 ? 'По одному' : `По ${opt('pace')}`} на день – і закінчиш ${finishDay(left.length)}.`", "`${[a && lessonsOf(a), b && tests].filter(Boolean).join(' and ')} to go. ${opt('pace') === 1 ? 'One' : opt('pace')} a day, and you finish on ${finishDay(left.length)}.`"],
+  ["`Так ти закінчиш ${LEVELS[lvl()]} ${finishDay(left)}.`", "`This way you finish ${LEVELS[lvl()]} on ${finishDay(left)}.`"],
+  ["`Ще ${words(more)} ${pl(more, 'чекає', 'чекають', 'чекають')} на повторення.`", "`${words(more)} still to review.`"],
+  ["content=\"uk_UA\"", "content=\"en_GB\""], ["content=\"https://slivtse.pages.dev/\"", "content=\"https://slivtse.pages.dev/en.html\""],
 ];
 export const topics = { b1job: 'Finding a job', b1work: 'At work', b1docs: 'Papers and offices', b1rent: 'Renting a flat', b1doctor: 'At the doctor’s', b1money: 'Money and shopping', b1road: 'Travel and weather', b1tech: 'Tech and internet', b1food: 'Food and home', b1feel: 'Feelings and people', b1news: 'News and society', b1act: 'Decisions', b1cause: 'Causes and effects', b1link: 'Linking words', b1conj: 'Conjunctions' };
 export const aims = { work: 'Work', docs: 'Paperwork and daily life', exam: 'Studies and exams', life: 'Talking and free time' };
 export const runs = Object.fromEntries(`
+Усі теми|All topics
+урок|lesson
+уроки|lessons
+уроків|lessons
+Фінал рівня|Finish line
+Контрольна|Test
+Голос не відповідає. Перевір звук на пристрої або спробуй інший браузер|The voice is not responding. Check the sound on your device or try another browser
+Я|Me
+питання|question
+питань|questions
+Складено на|Passed with
+а треба|you need
+за весь рівень|on the whole level
+за розділом|on this section
+Пройдено|Done
+Продовжити|Continue
+Перевір увесь рівень|Check the whole level
+Перевір розділ|Check this section
+Від|From
+зараховано. Помилки підуть у повторення|and it counts. Mistakes go to review
+Повторення уроку|Lesson review
+і|and
+на повторення|to review
+діалог|a dialogue
+близько|about
+хв|min
+Перейти до|Go to
+Повторити слова|Review words
+контрольна|test
+контрольні|tests
+контрольних|tests
+Усі теми вимкнено. Увімкни хоча б одну, і тут з’являться уроки|All topics are off. Switch on at least one and lessons will appear here
+Увесь шлях пройдено. Слова далі повертатимуться на повторення|You have finished the whole path. Your words will keep coming back for review
+Можна йти далі. Вивчене приходитиме на повторення|You can move on. What you know will keep coming back for review
+Повторюй, щоб слова не забулися|Keep reviewing so the words stick
+Днів поспіль|Days in a row
+Німецька|German
+До мого уроку|To my lesson
+з усіх розділів. Від|from all sections. From
+іспит складено, і можна йти на наступний рівень|you pass and can move on to the next level
+за словами розділу: переклад, пропуски, письмо. Від|on the words of this section: translation, gaps, spelling. From
+розділ зараховано|the section counts as done
+наприкінці діалог|dialogue at the end
+Найкращий результат|Best result
+Ще не вивчені слова теж будуть: знайомі зарахуємо, а незнайомі лишаться в уроках|Words you have not learned yet are included too: the ones you know will count, the rest will stay in the lessons
+Пройти ще раз|Do it again
+Скласти наперед|Take it early
+Прогрес кожного рівня зберігається|Progress on every level is kept
+Почни серію сьогодні|Start a streak today
+На сьогодні все|All done for today
+Сьогодні|Today
+Серію зберігає будь-яке заняття за день. Один пропуск на тиждень її не обриває|Any practice during the day keeps the streak. One missed day a week does not break it
+Коли урок уже пройдено, а хочеться ще|When the lesson is done and you want more
+Повторити|Review
+чекає|is waiting
+чекають|are waiting
+Зараз нічого не чекає|Nothing is waiting right now
+Вправа|Exercise
+Тема для вправ|Topic for practice
+пропуск|gap
+Торкнися, щоб побачити переклад|Tap to see the translation
+Зарахувати: теж правильно|Count it: also correct
+Далі буде легше|It gets easier
+Усе правильно з першої спроби|Everything right the first time
+з першої спроби|the first time
+Готово|Done
+на рівні|on level
+За темами|By topic
+Спершу найслабші|Weakest first
+Спершу найкращі|Strongest first
+Моє слово|My word
+Помилка|Mistake
+Ти пам’ятаєш приблизно|You remember about
+Зелений|Green
+Синій|Blue
+Графіт|Graphite
+Скільки уроків на день|Lessons a day
+Голос і вправи|Voice and practice
+без звуку|muted
+Перенести прогрес|Transfer progress
+Застосунок|App
+Це оцінка: вона зважає на твої відповіді й на те, скільки днів минуло відтоді. «Міцно» – слово не забудеться щонайменше тиждень|This is an estimate based on your answers and the days that have passed since. «Solid» means the word will stay with you for at least a week
+Кожне слово рівня|Every word of the level
+Що темніший квадрат, то краще ти знаєш слово. Торкнися, щоб побачити яке|The darker the square, the better you know the word. Tap one to see which it is
+Навіщо тобі німецька? Ці розділи підуть першими|Why do you need German? These sections go first
+Що вчити|What to learn
+Вимкнений розділ зникає зі шляху й вправ. Його прогрес зберігається|A section you switch off disappears from the path and practice. Its progress is kept
+Тло|Background
+Колір|Colour
+Слів у раунді вправ і повторень в уроці|Words per practice round and reviews per lesson
+Мова перекладів|Translation language
+Код прогресу|Progress code
+Код переносить навчання в інший браузер або зберігає копію. Власні фото до слів у нього не входять|The code moves your learning to another browser or keeps a copy. Your own photos are not included
+Скинути прогрес|Reset progress
+слова й налаштування лишаться|words and settings stay
+зітре прогрес, налаштування й власні слова|erases progress, settings and your own words
+Почати заново|Start over
+Слово|Word
+усього до|up to
+підуть у перші уроки|will come in the first lessons
+Який у тебе рівень німецької|What is your German level
+Німецькі слова щодня|German words every day
+Нові слова будуть саме для нього. Твій прогрес лишається|New words will match it. Your progress stays
+Обери рівень, і перші слова будуть уже за мить|Your first words are one tap away
+речення|sentence
+речень|sentences
+Повторювати поки нічого. Спершу пройди урок|Nothing to review yet. Do a lesson first
+Вчити|Learn it
+Діалог|Dialogue
+Ще раз те, що не вийшло|Once more, what went wrong
+Питання|Question
+Майже! Звичний порядок такий|Almost! The usual order is
+Розділ зараховано|Section done
+Ще трохи|Almost there
+Вивчене приходитиме на повторення й далі|What you know will keep coming back for review
+позаду|is behind you
+Для заліку треба|You need
+Помилки прийдуть у найближчих уроках, а контрольну можна перескласти будь-коли|Mistakes will come up in the next lessons, and you can retake the test any time
+Повторено|Review done
+На сьогодні повторювати більше нічого|Nothing more to review today
+Завтра ці слова повернуться на повторення|These words will come back tomorrow
+іспит|the exam
+контрольна за розділом|the section test
+вправа|exercise
+вправи|exercises
+вправ|exercises
+Повторити ще|Review more
+Німецькі слова від A0 до C1: короткі уроки, контрольні й повторення саме тоді, коли слово починає забуватися|German words for level B1: short lessons, tests and reviews just when a word starts to fade
+Слівце – німецькі слова щодня|Slivtse – German words every day
+Короткі уроки від A0 до C1, контрольні після кожного розділу й повторення вчасно|Short lessons, a test after every section and reviews on time
+Код, скопійований у «Перенести прогрес|The code copied in «Transfer progress
 Слівце|Slivtse
-Німецькі слова на кожен день: картки, вправи й озвучення українською|German words for every day: flashcards, drills and audio
 Браузер не дозволяє зберігати дані, тож після закриття сторінки зміни зникнуть|Your browser does not allow saving data, so your changes will be lost when you close the page
 Розділи|Sections
 Навчання|Learn
 Мої слова|My words
 Прогрес|Progress
-Налаштування|Settings
 Нове слово|New word
 Слово українською або німецькою|A word in English or German
 наприклад, яблуко або|for example, apple or
@@ -36,7 +161,6 @@ export const runs = Object.fromEntries(`
 Вводиться один раз. Він захищає твій ліміт перекладів|You enter it once. It protects the translation limit
 Перекласти й додати|Translate and add
 Заповнити вручну|Fill in by hand
-Скасувати|Cancel
 Артикль|Article
 без|none
 Німецькою|German
@@ -51,11 +175,9 @@ export const runs = Object.fromEntries(`
 Прибрати|Remove
 Зберегти|Save
 Вставити код прогресу|Paste a progress code
-Код, скопійований у налаштуваннях|The code copied in the settings
 Поточний прогрес на цьому пристрої буде замінено|Your current progress on this device will be replaced
 Замінити|Replace
 Помилка в слові|Report a mistake
-Що не так?|What is wrong?
 Що не так|What is wrong
 переклад|translation
 приклад|example
@@ -74,7 +196,6 @@ export const runs = Object.fromEntries(`
 переказувати (гроші|-
 що …, то|-
 що …, то …; чим …, тим|-
-Усі разом|All together
 Складні|Difficult
 З інших рівнів|From other levels
 У цій темі немає іменників|There are no nouns in this topic
@@ -85,25 +206,6 @@ export const runs = Object.fromEntries(`
 Ще раз|Again
 На цьому пристрої немає німецького голосу. Його можна додати в налаштуваннях системи|This device has no German voice. You can add one in the system settings
 Не вдалося озвучити слово|Could not play the word
-сніговик|snowman
-Діти ліплять сніговика|The children are building a snowman
-свічка|candle
-Увечері ми запалюємо свічку|In the evening we light a candle
-обіцянка собі (на новий рік|(New Year’s) resolution
-Моя обіцянка собі: щодня вчити десять слів|My resolution: to learn ten words every day
-серпантин|paper streamer
-У кімнаті висить різнокольоровий серпантин|Colourful streamers are hanging in the room
-салют, феєрверк|fireworks
-Опівночі починається салют|The fireworks start at midnight
-цокатися, піднімати келихи|to toast, to clink glasses
-Ми піднімаємо келихи за новий рік|We are drinking a toast to the new year
-талісман, символ удачі|lucky charm
-Свинка – символ удачі|The pig is a lucky charm
-новий початок|fresh start
-Новий рік – це новий початок|The new year is a fresh start
-Гарно зустріти Новий рік|A good start to the New Year
-З Новим роком|Happy New Year
-Новорічне слово дня|New Year’s word of the day
 Послухати|Listen
 Вивчено на|Learned:
 з|of
@@ -119,10 +221,6 @@ export const runs = Object.fromEntries(`
 встав слово|fill the gap
 Диктант|Dictation
 почуй і напиши|hear and write
-Слово дня|Word of the day
-Доброго ранку|Good morning
-Доброго дня|Good afternoon
-Доброго вечора|Good evening
 пн|Mo
 вт|Tu
 ср|We
@@ -138,23 +236,16 @@ export const runs = Object.fromEntries(`
 Додати слово|Add a word
 Вправи|Drills
 Сполучники|Conjunctions
-Твій тиждень|Your week
-Правильних відповідей|Correct answers
-повторення|review
 Автоматичне озвучення|Automatic audio
 Озвучення вимкнено|Audio is off
 Озвучення ввімкнено|Audio is on
 Виправити останню відповідь|Undo the last answer
-Завершити навчання|Finish learning
-Завершити|Finish
 Повільно|Slowly
 Послухати ще раз|Listen again
-Який артикль?|Which article?
 Який артикль|Which article
 Далі|Next
 Послухай і вибери картинку|Listen and pick the picture
 Вибери картинку|Pick the picture
-Твоя відповідь|Your answer
 Встав слово|Fill the gap
 Правильно|Correct
 Слово правильне, а артикль|Right word, wrong article
@@ -163,43 +254,27 @@ export const runs = Object.fromEntries(`
 слово з артиклем|word with article
 німецьке слово|German word
 правильно|correct
-Зарахувати|Accept
-це теж правильно|this is right too
 Перевірити|Check
 Не знаю|Don’t know
-покажу ще раз|will come again
 Показати переклад|Show translation
 Вже знаю|I know this
-спроба|try
 Напиши, що чуєш|Write what you hear
 Як це читається|How is this pronounced
 Які це букви|Which letters are these
-Як це українською|What is this in English
 Напиши німецькою|Write it in German
 Як це німецькою|What is this in German
-Торкнися або змахни в будь-який бік|Tap, or swipe either way
-Клавіша|Key
 Клавіші: ← знаю, → не знаю|Keys: ← I know it, → don’t know
 Клавіша: пробіл – переклад|Key: space – translation
 Чудово|Excellent
 Добре|Well done
-Не здавайся|Don’t give up
-З першої спроби|First try
 Слова з помилками траплятимуться частіше|Words with mistakes will come up more often
 Слова з помилками повернуться вже завтра|Words with mistakes will be back tomorrow
-Відсотки цих слів сьогодні вже зросли, далі – завтра: вони додаються раз на день|These words have already gained their percentage today. It grows once a day, so more tomorrow
-з 1-ї спроби|first try
-спроб|tries
 Наступний раунд|Next round
-На головну|Home
 Нічого не знайдено|Nothing found
 Тут поки порожньо. Додай перше слово|It’s empty here for now. Add your first word
 Пошук слова|Search for a word
 Знайти слово або переклад|Find a word or translation
 Порядок|Order
-як додано|as added
-спершу найслабші|weakest first
-спершу найкращі|strongest first
 Нове слово, ще не вчили|New word, not studied yet
 Повторення сьогодні|Review today
 Повторення завтра|Review tomorrow
@@ -213,15 +288,9 @@ export const runs = Object.fromEntries(`
 Змінити|Edit
 Видалити|Delete
 поспіль|in a row
-Твій сад|Your garden
-Кожна рослина – це слово: від насінини до квітки. Торкнися, щоб побачити яке|Every plant is a word, from seed to flower. Tap one to see which
-Нові|New
-Вчу|Learning
 Відповіді за тиждень|Answers this week
-Як ростуть відсотки|How the percentage grows
 Останні 12 тижнів|Last 12 weeks
 Календар навчання за 12 тижнів|Learning calendar for 12 weeks
-Темніша клітинка – більше карток за день|A darker square means more cards that day
 Найскладніші слова|Hardest words
 Поки немає. Тут з’являться слова, у яких були помилки|None yet. Words you got wrong will appear here
 Повторити складні|Review difficult words
@@ -229,16 +298,7 @@ export const runs = Object.fromEntries(`
 Мова|Language
 Українська|Українська
 Англійською поки є лише рівень B1. Прогрес для кожної мови окремий, він зберігається|English has only level B1 for now. Each language keeps its own progress
-Поки доступний лише рівень B1. Інші додамо згодом|Only level B1 is available for now. More levels will follow
-Обери рівень, слова якого хочеш учити: зазвичай це наступний після твого. Прогрес інших рівнів зберігається й чекає|Choose the level whose words you want to learn, usually the one after yours. Progress on other levels is kept
 Пройти тест на рівень|Take the level test
-Навіщо тобі німецька? Ці теми йдуть першими|Why are you learning German? These topics come first
-Вимкнена тема зникає з навчання, списків і саду. Її прогрес зберігається: увімкни тему, і все повернеться. Тут теми обраного рівня|A topic you switch off disappears from learning, lists and the garden. Its progress is kept: switch it on again and everything returns
-Слів у раунді|Words per round
-Ціль: карток на день|Goal: cards per day
-Нових слів на день|New words per day
-усі|all
-Звук|Sound
 Озвучувати слова|Read words aloud
 німецьке слово звучить само|the German word plays by itself
 Швидкість голосу|Voice speed
@@ -252,25 +312,16 @@ export const runs = Object.fromEntries(`
 світлий|light
 темний|dark
 як у системі|system
-Кіт на підвіконні дивиться на німецьке містечко за вікном|A cat on the windowsill looks at a German town outside
-Кіт на картці|Cat on the card
-радіє правильним відповідям|happy about correct answers
 Вібрація|Vibration
 легкий відгук після відповіді|a light buzz after each answer
 Іконка на головний екран|Add icon to home screen
-Хмара|Cloud:
 Зберегти зараз|Save now
-Мій прогрес|My progress
-Код прогресу допоможе перенести навчання в інший браузер або зберегти копію. Власні фото до слів у нього не входять|A progress code lets you move to another browser or keep a backup. Your own photos are not included
 Скопіювати код|Copy code
 Вставити код|Paste code
 Почати спочатку|Start over
 уже є в наборі. Додано до твого навчання|is already in the set. Added to your learning
 Тут усі слова тобі вже знайомі|You already know all the words here
 уже знайоме|marked as known
-Тест|Test
-до|up to
-Завершити тест|Finish the test
 Що означає це слово|What does this word mean
 Ти знаєш майже все, що ми спитали. Лишаються рідкісні слова|You know almost everything we asked. Only rare words are left
 Слова|Words
@@ -281,7 +332,6 @@ export const runs = Object.fromEntries(`
 Знайомі слова|Known words
 не вчитимемо з нуля: вони прийдуть за тиждень на перевірку|will come back in a week for a check
 Незнайомі|Unknown words
-підуть у перші раунди|will be in the first rounds
 Оцінка приблизна: тест перевіряє лише словник, а не граматику й розмову|This is an estimate: the test checks vocabulary only
 Почати з|Start with
 Обрати рівень самостійно|Choose the level yourself
@@ -293,21 +343,9 @@ export const runs = Object.fromEntries(`
 порозуміюся в щоденних справах|I manage everyday matters
 і вище|and above
 говорю вільно, але бракує слів|I speak freely but lack words
-Який у тебе рівень?|What is your level?
 Який у тебе рівень|What is your level
-Привіт! Який у тебе рівень німецької|Hi! What is your level of German
-Слів стало|There are now this many words:
-від A0 до C1. Вкажи рівень, і нові слова будуть саме для тебе. Твій прогрес лишається|from A0 to C1. Your progress is kept
-Це «Слівце»: німецькі слова на кожен день. Під твій рівень підберемо, з чого почати|This is Slivtse: German words for every day
-вчитимеш слова|you will learn
 Не знаю – пройти тест на 2&nbsp;хвилини|Not sure – take a 2-minute test
-Пізніше|Later
-Навіщо тобі німецька|Why are you learning German
-Ці теми підуть першими. Можна вибрати кілька або пропустити, а змінити будь-коли в налаштуваннях|These topics will come first. Pick several or skip this. You can change it any time in the settings
-Скільки карток на день|How many cards a day
 Почати|Start
-Пройдено речень|Sentences done
-Завершити вправу|Finish the drill
 разом|both
 Помилка в реченні|Report a mistake in the sentence
 Встав сполучник|Fill in the conjunction
@@ -354,10 +392,6 @@ export const runs = Object.fromEntries(`
 Ця версія Telegram не вміє додавати іконку|This Telegram version can’t add an icon
 Скинути весь прогрес? Слова залишаться|Reset all progress? The words will stay
 Скинути|Reset
-Скинути відсотки|Reset percentages
-Почати з самого початку|Start from the very beginning
-Зітре прогрес, налаштування й власні слова. Кіт знову привітається й запитає твій рівень|This erases your progress, settings and own words. The cat will greet you again
-Стерти прогрес, налаштування й власні слова та почати з вибору рівня?|Erase progress, settings and own words and start from the beginning?
 Стерти прогрес, налаштування й власні слова та почати з вибору рівня|Erase progress, settings and own words and start from the beginning
 Стерти все|Erase all
 Усе стерто, починаємо з початку|Everything erased, starting afresh
@@ -373,35 +407,12 @@ export const runs = Object.fromEntries(`
 Речень|Sentences
 Картки|Cards
 слово й переклад|word and meaning
-тиждень|week
-тижні|weeks
-тижнів|weeks
-місяць|month
-місяці|months
-місяців|months
-два роки|two years
-Без занять пам’ять слабшає. Один урок – і слова почнуть повертатися|Without practice memory fades. One lesson, and the words start coming back
 міцно|firm
 вчу|learning
-Ти вже пам’ятаєш приблизно|You already remember about
 На всіх рівнях ти пам’ятаєш приблизно|On all levels you remember about
-Попереду рівень|Coming up: level
-Продовжити урок|Continue lesson
-Почати урок|Start lesson
 нове слово|new word
 нові слова|new words
 нових слів|new words
-Ще один урок|Another lesson
-Це вже звичка|That’s a habit now
-Так тримати|Keep it up
-Вправи за темою|Drills by topic
-на сьогодні все|done for today
-сьогодні|today
-пам’ятаєш|remembered
-слів знаєш міцно|words firmly known
-Скільки слів ти пам’ятаєш – це оцінка: вона зважає на твої відповіді й на те, скільки днів минуло відтоді. «Міцно» означає, що слово не забудеться щонайменше тиждень|The number of words you remember is an estimate based on your answers and the days since then. “Firm” means the word will stay with you for at least a week
-Міцні|Firm
-Якщо забути вже знайоме слово, воно спершу втрачає 10%. За день слово може додати до 10% у кожному напрямку. Слова на 100% повертаються через 2 тижні, а потім через 1, 2 і 4 місяці|If you forget a word you knew, it first loses 10%. A word can gain up to 10% a day in each direction. Words at 100% come back after 2 weeks, then after 1, 2 and 4 months
 Фраза дня|Phrase of the day
 Дослівно|Literally
 А що це насправді|But what does it mean
@@ -416,37 +427,17 @@ export const runs = Object.fromEntries(`
 Скопійовано. Встав у чат|Copied. Paste it into a chat
 Не вдалося поділитися|Could not share
 Фраза серед твоїх слів і прийде в найближчому уроці|The phrase is among your words and will come up in your next lesson
-Тут немає слів для уроку. Увімкни теми в налаштуваннях|There are no words for a lesson. Switch on some topics in the settings
-Майже|Almost
 Урок|Lesson
-Вийти з уроку|Leave the lesson
 Вийти|Leave
-Новий вираз|New phrase
-Нові букви|New letters
-Запам’ятаю|Got it
 Що це означає|What does this mean
 Склади речення німецькою|Build the sentence in German
 Твоє речення|Your sentence
-Майже! Слова ті самі, звичний порядок такий|Almost! Same words, but the usual order is
 Правильно так|The right answer
 Послухати репліку|Listen to this line
-Історія кота Слівка|The story of Slivko the cat
 Торкнися підкресленого слова, щоб побачити переклад|Tap an underlined word to see its meaning
 Завершити урок|Finish the lesson
 Урок пройдено|Lesson complete
-Урок пройдено, далі буде легше|Lesson complete, it will get easier
-повторено|reviewed
-одна сцена|one scene
-Нові слова|New words
 Варто повторити|Worth another look
-Далі в історії|Next in the story
-Пн|Mo
-Вт|Tu
-Ср|We
-Чт|Th
-Пт|Fr
-Сб|Sa
-Нд|Su
 `.trim().split('\n').map(l => l.split('|')));
 // сполучники B1: [значення, де стоїть дієслово]
 const END = 'the verb goes to the end', INV = 'the verb comes right after it';

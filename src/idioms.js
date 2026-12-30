@@ -159,7 +159,7 @@ const PROP = (() => {
   };
 })();
 const GRAY = s => s.replaceAll('#ec9a4e', '#9aa7ad').replaceAll('#b8611f', '#5d6b73').replaceAll('#cf7027', '#6f7f88').replaceAll('#fbdcb8', '#e8edef').replaceAll('#e08a3e', '#8b989f').replaceAll('#f3ab64', '#b4bfc4');
-const catBody = mood => `<g class="kitty ${mood}">${catSit(mood).replace(hat() || '<!>', '').replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`;
+const catBody = mood => `<g class="kitty ${mood}">${catSit(mood).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`;
 function idiomPic(i) {
   const [bg, ...l] = IDIOMS[i].art.split(' ');
   return picBox(`<rect width="200" height="130" fill="${bg}"/>` + l.map(t => {
@@ -176,21 +176,17 @@ const phraseNo = () => { const d = date(); return Math.max(0, Math.round((Date.U
 const idiomNo = n => n % IDIOMS.length;
 function phraseCard() {
   const n = phraseNo(), x = IDIOMS[idiomNo(n)];
-  return `<button class="wod phrase" data-act="phrase" data-id="${n}">${cover(idiomPic(idiomNo(n)))}<span><small>Фраза дня</small><strong lang="de">${esc(x.de)}</strong><span>Дослівно: ${esc(x.lit)}</span><em>А що це насправді?</em></span></button>`;
+  return `<h2 class="cap">Фраза дня</h2><button class="cur phrase" data-act="phrase" data-id="${n}"><strong lang="de">${esc(x.de)}</strong><span>Дослівно: ${esc(x.lit)}</span><em>А що це насправді?</em></button>`;
 }
 const phraseWord = n => S.words.find(w => w.id === 'p' + idiomNo(n) || full(w) === IDIOMS[idiomNo(n)].de);
 function openPhrase(n) {
-  const d = $('#info'), now = phraseNo(); n = Math.min(now, Math.max(0, +n || 0));
-  const x = IDIOMS[idiomNo(n)], turnTo = (k, t) => k >= 0 && k <= now ? `<button class="btn quiet" data-act="phrase" data-id="${k}">${t}</button>` : '';
-  d.innerHTML = `<button class="ic x" data-act="close-info" aria-label="Закрити">${CROSS}</button>${cover(idiomPic(idiomNo(n)), 'wide')}
-<p class="soft where">Фраза дня · ${date(n - now).toLocaleDateString('uk', { day: 'numeric', month: 'long' })}</p><h2 id="it" lang="de">${esc(x.de)}</h2>
-<p class="lit"><b>Дослівно:</b> ${esc(x.lit)}</p><p class="lit"><b>Насправді:</b> ${esc(x.uk)}</p>
-<div class="quote"><p class="ex" lang="de">${esc(x.ex)}</p><p class="soft">${esc(x.exUk)}</p></div>${TTS ? `<div class="says"><button class="say" data-act="phraseSay">${SOUND}Послухати</button></div>` : ''}
-<button class="btn one" data-act="phraseShare">Поділитися</button>${phraseWord(n) ? `<p class="note">${TICK}${phraseWord(n).n ? 'Ця фраза вже є серед твоїх слів.' : 'Фраза серед твоїх слів і прийде в найближчому уроці.'}</p>` : '<button class="btn quiet one" data-act="phraseLearn">Додати до моїх слів</button>'}
-${now ? `<div class="row">${turnTo(n - 1, 'Попередня')}${turnTo(n + 1, 'Наступна')}</div>` : ''}`;
-  d.dataset.id = n;
-  if (!d.open) d.showModal();
-  d.scrollTop = 0;
+  const now = phraseNo(); n = Math.min(now, Math.max(0, +n || 0));
+  const x = IDIOMS[idiomNo(n)], turnTo = (k, t) => k >= 0 && k <= now ? `<button class="say" data-act="phrase" data-id="${k}">${t}</button>` : '';
+  sheet(`${idiomPic(idiomNo(n))}<p class="where">Фраза дня · ${date(n - now).toLocaleDateString('uk', { day: 'numeric', month: 'long' })}</p><h2 id="it" lang="de">${esc(x.de)}</h2>
+<p class="lit"><b>Дослівно:</b> ${esc(x.lit)}</p><p class="lit"><b>Насправді:</b> ${esc(x.uk)}</p>${TTS ? `<div class="says"><button class="say" data-act="phraseSay">${SOUND}Послухати</button></div>` : ''}
+<p class="ex" lang="de">${esc(x.ex)}</p><p class="soft">${esc(x.exUk)}</p>
+${phraseWord(n) ? `<p class="note">${phraseWord(n).n ? 'Ця фраза вже є серед твоїх слів.' : 'Фраза серед твоїх слів і прийде в найближчому уроці.'}</p>` : '<button class="btn" data-act="phraseLearn">Додати до моїх слів</button>'}<button class="btn quiet" data-act="phraseShare">Поділитися</button>
+${now ? `<div class="mini">${turnTo(n - 1, 'Попередня')}${turnTo(n + 1, 'Наступна')}</div>` : ''}`, n);
 }
 const phraseSay = n => { const x = IDIOMS[idiomNo(n)]; say(`${x.de}. ${x.ex}`); };
 async function phraseShare(n) {

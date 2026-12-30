@@ -3,39 +3,45 @@
 <head>
 <meta charset="utf-8">
 <title>Слівце</title>
-<meta name="description" content="Німецькі слова на кожен день: картки, вправи й озвучення українською.">
-<meta name="claude:search" content="Застосунок із картками для вивчення німецьких слів з української. 1638 слів A0–C1 у темах, щоденний урок зі сценою про кота, фраза дня, малюнки, артиклі, приклади й озвучення; картки в двох напрямках, вправи «Напиши», «Артиклі», «Речення», «Диктант», сад слів і налаштування. Кремовий фон, темно-зелені кнопки, кіт на підвіконні. German flashcards, spaced repetition, similar to DuoCards or Anki.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fbf5e7">
+<meta name="description" content="Німецькі слова від A0 до C1: короткі уроки, контрольні й повторення саме тоді, коли слово починає забуватися.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Слівце – німецькі слова щодня">
+<meta property="og:description" content="Короткі уроки від A0 до C1, контрольні після кожного розділу й повторення вчасно.">
+<meta property="og:url" content="https://slivtse.pages.dev/">
+<meta property="og:image" content="https://slivtse.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="uk_UA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
 <style>
 /*style*/
 </style>
 </head>
 <body>
 <div id="warn" hidden>Браузер не дозволяє зберігати дані, тож після закриття сторінки зміни зникнуть.</div>
-<header>
-<a class="brand" href="#learn"><span id="logo"></span>Слівце</a>
 <nav aria-label="Розділи">
-<a href="#learn"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="14" rx="3"/><path d="M8 3h10a3 3 0 0 1 3 3v11"/></svg>Навчання</a>
-<a href="#words"><svg class="i" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zv14"/></svg>Мої слова</a>
-<a href="#progress"><svg class="i" viewBox="0 0 24 24"><path d="M5 20v-6M12 20V9M19 20V4"/></svg>Прогрес</a>
+<a class="brand" href="#learn"><span id="logo"></span>Слівце</a>
+<a href="#learn"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M12 6h6l2 2.500-2 2.500h-6M12 12H6l-2 2.500L6 17h6"/></svg>Навчання</a>
+<a href="#practice"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="7" width="12" height="14" rx="3"/><path d="M8.500 3H17a3 3 0 0 1 3 3v10"/></svg>Вправи</a>
+<a href="#words"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14M5 12h14M5 19h8"/></svg>Слова</a>
+<a href="#me"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1-4 4-6 7.500-6s6.500 2 7.500 6"/></svg>Я</a>
 </nav>
-<a class="gear" href="#settings" aria-label="Налаштування" title="Налаштування"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></a>
-</header>
 <main id="app"></main>
 
 <dialog id="dlg" aria-labelledby="dt">
+<div class="grab"></div><button class="ic x" data-act="close" aria-label="Закрити"></button>
 <h2 id="dt">Нове слово</h2>
 <form id="quick" novalidate autocomplete="off">
 <label for="q-word">Слово українською або німецькою</label><input class="field" id="q-word" maxlength="80" autocapitalize="off" spellcheck="false" placeholder="наприклад, яблуко або Apfel">
 <div id="q-key" hidden><label for="q-code">Код доступу</label><input class="field" id="q-code" maxlength="60" autocapitalize="off" autocorrect="off" spellcheck="false"><p class="note">Вводиться один раз. Він захищає твій ліміт перекладів.</p></div>
 <button class="btn" id="q-go">Перекласти й додати</button>
 <p id="q-msg" role="status"></p>
-<button type="button" class="say" data-act="manual" id="q-man">Заповнити вручну</button> <button type="button" class="say" data-act="close">Скасувати</button>
+<button type="button" class="btn quiet" data-act="manual" id="q-man">Заповнити вручну</button>
 </form>
 <form id="form" novalidate autocomplete="off">
 <fieldset><legend>Артикль</legend><div class="seg" style="--n:4">
@@ -51,26 +57,28 @@
 <label for="f-img">Картинка (необов’язково)</label>
 <div class="photo"><span class="thumb" id="prev"></span><label class="btn quiet">Вибрати<input type="file" id="f-img" accept="image/*" aria-label="Вибрати картинку"></label><button type="button" class="btn quiet" id="noimg" data-act="noimg">Прибрати</button></div>
 <p id="err" role="alert"></p>
-<div class="row"><button type="button" class="btn quiet" data-act="close">Скасувати</button><button class="btn">Зберегти</button></div>
+<button class="btn">Зберегти</button>
 </form>
 </dialog>
 <dialog id="info" aria-labelledby="it"></dialog>
 <dialog id="xfer" aria-labelledby="xt">
+<div class="grab"></div><button class="ic x" data-act="close-x" aria-label="Закрити"></button>
 <h2 id="xt">Вставити код прогресу</h2>
-<form id="xform" novalidate autocomplete="off"><label for="x-code">Код, скопійований у налаштуваннях</label><textarea class="field" id="x-code" rows="6" spellcheck="false" autocapitalize="off"></textarea>
+<form id="xform" novalidate autocomplete="off"><label for="x-code">Код, скопійований у «Перенести прогрес»</label><textarea class="field" id="x-code" rows="6" spellcheck="false" autocapitalize="off"></textarea>
 <p class="note">Поточний прогрес на цьому пристрої буде замінено.</p><p id="x-err" role="alert"></p>
-<div class="row"><button type="button" class="btn quiet" data-act="close-x">Скасувати</button><button class="btn">Замінити</button></div></form>
+<button class="btn">Замінити</button></form>
 </dialog>
 <dialog id="bug" aria-labelledby="bt">
+<div class="grab"></div><button class="ic x" data-act="close-bug" aria-label="Закрити"></button>
 <h2 id="bt">Помилка в слові</h2><p class="uk" id="b-word"></p>
 <form id="bform" novalidate autocomplete="off"><fieldset><legend>Що не так?</legend><div class="seg" style="--n:2">
 <label><input type="radio" name="kind" value="uk" id="b-uk" checked><span>переклад</span></label><label><input type="radio" name="kind" value="ex" id="b-ex"><span>приклад</span></label>
 <label><input type="radio" name="kind" value="art" id="b-art"><span>артикль</span></label><label><input type="radio" name="kind" value="other" id="b-other"><span>інше</span></label></div></fieldset>
 <label for="b-note">Як правильно? (необов’язково)</label><textarea class="field" id="b-note" rows="3" maxlength="200"></textarea>
 <p class="note">Автор отримає слово й твій коментар, але не твоє ім’я.</p><p id="b-err" role="alert"></p>
-<div class="row"><button type="button" class="btn quiet" data-act="close-bug">Скасувати</button><button class="btn" id="b-go">Надіслати</button></div></form>
+<button class="btn" id="b-go">Надіслати</button></form>
 </dialog>
-<div id="toast" role="status" hidden></div>
+<div id="toast" role="status" popover="manual" hidden></div>
 
 <script>
 {

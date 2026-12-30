@@ -95,7 +95,15 @@ const average = l => l.length ? Math.round(l.reduce((s, w) => s + pct(w), 0) / l
 const today = () => S.log[day()] || { r: 0 };
 const isDue = w => w.n && w.due <= day();
 const ago = s => { const [y, m, d] = s.split('-').map(Number); return Math.round((date() - new Date(y, m - 1, d)) / 864e5); };   // скільки днів минуло від дати
-const streak = () => { let n = 0; for (let i = S.log[day()] ? 0 : -1; S.log[day(i)]; i--) n++; return n; };
+// днів поспіль; один пропуск на тиждень серію не обриває
+const streak = () => {
+  let n = 0, skip = 9;
+  for (let i = S.log[day()] ? 0 : -1; ; i--) {
+    if (S.log[day(i)]) n++;
+    else if (skip - i >= 7 && S.log[day(i - 1)]) skip = i;
+    else return n;
+  }
+};
 
 /* ---------- чесний прогрес ---------- */
 // Скільки слів людина справді пам’ятає – оцінка за кривою забування FSRS (на ній працює Anki): пам’ять слабшає з кожним днем, а що вищий рівень слова, то повільніше.
@@ -107,11 +115,11 @@ const remembered = () => Math.round(S.words.reduce((s, w) => s + recall(w), 0));
 const firm = w => w.n > 0 && stab(Math.min(w.a, w.b)) >= 7;   // міцно: і за тиждень без повторень слово ще майже напевно згадається
 
 /* ---------- налаштування ---------- */
-// round – слів у раунді, goal – карток на день, fresh – нових слів на день (0 – без меж),
-// rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, hide – приховані теми,
+// round – слів у раунді вправ і повторень в уроці, pace – скільки кроків шляху на день,
+// rate – швидкість голосу, look – світла, темна чи як у системі, acc – колір, hide – приховані теми,
 // lvl – слова якого рівня вчимо ('' – ще не питали), aim – навіщо людині німецька, first – незнайомі слова з тесту, вони йдуть першими,
 // conj – сполучники якого рівня питати на B2 і C1: 'B1', 'B2', 'C1' чи 'all' ('' – свого рівня), add – слова з набору, які людина додала сама, low – чи повторювати вивчене з попереднього рівня: 'on', 'off' або '' (типово: так, починаючи з рівня B2)
-const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'auto', cat: true, hide: [], lvl: LANG === 'uk' ? '' : 'B1', aim: [], first: [], add: [], low: '', conj: '' };
+const OPT = { round: 10, pace: 1, rate: .9, buzz: true, look: 'auto', acc: 'green', hide: [], lvl: LANG === 'uk' ? '' : 'B1', aim: [], first: [], add: [], low: '', conj: '' };
 const opt = k => S.opt?.[k] ?? OPT[k];
 // optAt – коли налаштування міняли востаннє: з двох пристроїв діють новіші
 const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; S.optAt = Date.now(); save(); };
@@ -144,7 +152,7 @@ const low = () => lvl() > 0 && (opt('low') ? opt('low') === 'on' : lvl() > 3);
 const near = w => { const r = rankOf(w) - lvl(); return r === 0 || r === -1 && low(); };
 const chosen = w => opt('add').includes(w.id) || opt('first').includes(w.id) && near(w);
 const fits = w => !meta(w) || rankOf(w) === lvl() || chosen(w) || w.n > 0 && near(w);
-const TOPICS = [['all', 'Усі разом', 'Vielfalt'], ['hard', 'Складні', 'Aufwand'], ['mine', 'Мої слова', '#mine'], ...GROUPS, ['other', 'З інших рівнів', 'Vielfalt']];
+const TOPICS = [['all', 'Усі теми'], ['hard', 'Складні'], ['mine', 'Мої слова'], ...GROUPS, ['other', 'З інших рівнів']];
 const here = t => HERE[lvl()].has(t);          // тема є на обраному рівні
 const topicName = t => TOPICS.find(x => x[0] === t)[1];
 const hidden = t => opt('hide').includes(t);
@@ -158,7 +166,3 @@ const topics = () => {
   return l.sort((x, y) => at(x) - at(y));
 };
 const topic = () => topics().some(([t]) => t === S.topic) ? S.topic : 'all';
-// «загалом» рахуємо за темами, які вже розпочато: нові теми не псують показник
-const opened = () => { const l = visible(), on = new Set(['mine', ...l.filter(w => w.n).map(topicOf)]); return l.filter(w => on.has(topicOf(w))); };
-// скільки нових слів ще можна взяти сьогодні
-const quota = () => opt('fresh') ? Math.max(0, opt('fresh') - (today().f || 0)) : Infinity;

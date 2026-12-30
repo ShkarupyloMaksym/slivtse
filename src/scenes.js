@@ -1,4 +1,4 @@
-/* ---------- історія кота Слівка: сцени для «Уроку дня» ---------- */
+/* ---------- історія кота Слівка: діалог наприкінці розділу ---------- */
 // # рівень | назва | слова рівня, які варто вивчити перед сценою. Далі репліки: S – Слівко, M – його подруга Міла, інші – з емодзі.
 // [слово|переклад] можна натиснути. Рядок «?» – питання, перша відповідь правильна.
 const SCENES = `
@@ -282,13 +282,13 @@ S: Wunderbar. Dann würde ich gern über mein Gehalt [verhandeln|вести пе
 S: Ich habe neun Leben. Acht davon sind noch frei.
 👩‍💼 Chefin: Das nenne ich Reserven.
 ? Чим Слівко доводить свою витривалість? | Жартом про дев’ять життів | Дипломом | Досвідом на старій роботі
-# B2 | Цвіль на кухні | Schimmel, undicht, offensichtlich, Eigentümer
+# B2 | Хто заплатить за ремонт? | Schimmel, undicht, offensichtlich, Eigentümer
 S: In der Küche ist [Schimmel|цвіль], und das Fenster ist [undicht|нещільне].
 🧔 Hausverwalter: Sie lüften [offensichtlich|очевидно] zu wenig.
 S: Ich? Ich sitze jeden Tag stundenlang am offenen Fenster!
 🧔 Hausverwalter: Hm. Dann liegt es wohl doch an der [Dämmung|утеплення].
 S: Schön. Und die Rechnung schicken Sie bitte an den [Eigentümer|власник].
-? Хто має платити за ремонт? | Власник | Слівко | Страхова
+? Кому Слівко просить надіслати рахунок? | Власникові | Собі | Страховій
 # B2 | Небезпечна кігтеточка | reklamieren, Nachweis, Rückerstattung, angemessen
 S: Ich möchte diesen Kratzbaum [reklamieren|подати рекламацію].
 👩‍💼 Verkäuferin: Was ist denn der Grund?

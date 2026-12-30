@@ -212,9 +212,7 @@ const met = k => { const w = linkWord(k); return !w || w.n > 0 || CONJ.some((c, 
 const conjPool = () => conjAll().filter(i => met(CONJ[i].word));
 const low1 = (s, de) => de.startsWith('___') ? s[0].toUpperCase() + s.slice(1) : s;
 function conjShow(next) {
-  ses = null; quiz = null; les = null; conj = next;
-  if (view() !== 'learn') location.hash = '#learn';
-  render(); $('#focus')?.focus({ preventScroll: true }); scrollTo(0, 0);
+  enter(() => { ses = null; quiz = null; les = null; conj = next; render(); $('#focus')?.focus({ preventScroll: true }); scrollTo(0, 0); });
 }
 const conjHub = () => conjShow({ hub: true });
 // картки: спершу нові сполучники, а коли всі знайомі – ті, що знаєш найгірше
@@ -231,13 +229,12 @@ function conjSent() {
 }
 function conjHome() {
   const l = linkWords(), neu = l.filter(w => !met(w.de)).length, n = conjPool().length, all = conjAll().length;
-  const learn = main => `<button class="btn ${main ? '' : 'quiet'} big" data-act="conjLearn">${neu ? `1. Вивчити переклад: ${neu}` : 'Повторити картки'}</button>`;
-  const sent = main => `<button class="btn ${main ? '' : 'quiet'} big" data-act="conjSent" ${n ? '' : 'disabled'}>${neu ? '2. ' : ''}Вставити в речення</button>`;
-  return `<section class="links"><div class="lt"><h1 id="focus" tabindex="-1">Сполучники</h1><button class="ic" data-act="conjStop" aria-label="На головну" title="На головну">${CROSS}</button></div>
+  const learn = main => `<button class="btn ${main ? '' : 'quiet'}" data-act="conjLearn">${neu ? `1. Вивчити переклад: ${neu}` : 'Повторити картки'}</button>`;
+  const sent = main => `<button class="btn ${main ? '' : 'quiet'}" data-act="conjSent" ${n ? '' : 'disabled'}>${neu ? '2. ' : ''}Вставити в речення</button>`;
+  return `<div class="bar sub on"><button class="back" data-act="conjStop">${CHEV}Вправи</button><span class="mid" aria-hidden="true">Сполучники</span><div></div></div><section class="page in"><h1 class="hid" id="focus" tabindex="-1">Сполучники</h1><p class="lead">${neu ? 'Спершу картки з перекладом і прикладом, потім ті самі сполучники в реченнях.' : 'Усі сполучники вже знайомі. Тепер закріплюй їх у реченнях.'}</p>
 ${lvl() > 3 ? seg('conj', conjSet(), conjSets().map(k => [k, k === 'all' ? 'разом' : k])) : ''}
-<p class="lead soft">${neu ? 'Спершу картки з перекладом і прикладом, потім ті самі сполучники в реченнях.' : 'Усі сполучники вже знайомі. Тепер закріплюй їх у реченнях.'}</p>
-<div class="steps">${neu ? learn(true) + sent(false) : sent(true) + learn(false)}</div><p class="note">${n < all ? `Відкрито речень: ${n} з ${all}. Решта відкриється після карток.` : `Речень: ${all}.`}</p>
-<ul class="tough">${l.map(w => `<li>${rowBtn(w)}</li>`).join('')}</ul></section>`;
+<div class="acts one">${neu ? learn(true) + sent(false) : sent(true) + learn(false)}</div><p class="note">${n < all ? `Відкрито речень: ${n} з ${all}. Решта відкриється після карток.` : `Речень: ${all}.`}</p>
+<div class="grp">${l.map(w => rowBtn(w)).join('')}</div></section>`;
 }
 function conjPick(word) {
   if (!conj || conj.open || !conj.q.length) return;
@@ -246,8 +243,8 @@ function conjPick(word) {
   S.log[date] = { ...l, r: l.r + 1 };
   if (good) conj.ok++; else if (!conj.bad.includes(i)) conj.bad.push(i);
   if (!again || !good) S.cj = { ...S.cj, [i]: good ? Math.min(3, strength(i) + 1) : 0 };
-  save(); buzz(good); render(); if (TTS && !mute) say(whole1(CONJ[i]), true);
-  $('#go')?.focus({ preventScroll: true }); whole();
+  save(); buzz(good); reseat(render); if (TTS && !mute) say(whole1(CONJ[i]), true);
+  $('#go')?.focus({ preventScroll: true });
 }
 // речення повністю, для голосу й переказу про помилку
 const whole1 = c => { const p = c.word.split(' … '); let k = 0; return c.de.replace(/___/g, () => low1(p[k] ?? '', k++ ? '' : c.de)); };
@@ -264,15 +261,13 @@ function conjView() {
   const { i } = conj.q[0], c = CONJ[i], o = conj.open, good = conj.typed === c.word, parts = c.word.split(' … '), n = conj.ids.length;
   conj.q[0].opts ||= shuffle([...c.all]);
   let k = 0;
-  const line = c.de.split('___').map(esc).join('\0').replace(/\0/g, () => `<span class="hole ${o ? 'on' : ''}">${o ? low1(parts[k], k++ ? '' : c.de) : '&nbsp;'.repeat(parts.length > 1 ? 5 : 9)}</span>`);
-  return `<section class="study drill conj"><div class="top"><div class="track" role="progressbar" aria-label="Пройдено речень" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${conj.ok}"><i style="width:${conj.ok / n * 100}%"></i></div><span>${conj.ok} з ${n}</span><button class="ic" data-act="conjStop" aria-label="Завершити вправу" title="Завершити">${CROSS}</button></div>
-${deck('card', `${o ? `<div class="corner"><button class="ic flag" data-act="bug" data-id="c${i}" aria-label="Помилка в реченні" title="Помилка в реченні">${FLAG}</button></div>` : ''}<div id="focus" tabindex="-1"><p class="ask">Встав сполучник · ${c.l}</p><p class="line" lang="de">${line}</p>${o ? `<p class="soft">${esc(c.uk)}</p>${TTS ? `<button class="say" data-act="conjSay">${SOUND}Послухати</button>` : ''}` : ''}</div>${o ? `<div class="ans" tabindex="-1"><p class="verdict ${good ? '' : 'bad'}" role="status">${good ? 'Правильно!' : `Твоя відповідь: <s lang="de">${esc(conj.typed)}</s>`}</p>${rule(c.word)}${good ? '' : rule(conj.typed, true)}</div>` : ''}`)}
-<div class="acts ${o ? '' : 'by-gap'}">${o ? '<button class="btn one" data-act="conjNext" id="go">Далі</button>' : conj.q[0].opts.map(w => `<button class="btn quiet" data-act="conjPick" data-id="${w}" lang="de">${low1(w, w.includes('…') ? '' : c.de)}</button>`).join('')}</div></section>`;
+  const line = c.de.split('___').map(esc).join('\0').replace(/\0/g, () => holeHtml(o && low1(parts[k], k++ ? '' : c.de)));
+  return stage({ cls: 'conj', top: topRow(conj.ok / n * 100, `${conj.ok} з ${n}`, 'conjStop', { mic: false }), label: `Сполучники · ${c.l}`, ask: 'Встав сполучник', body: `<p class="line" lang="de">${line}</p>${o ? `<p class="soft">${esc(c.uk)}</p>` : ''}`,
+    acts: `<div class="ops">${conj.q[0].opts.map(w => optBtn('conjPick', w, low1(w, w.includes('…') ? '' : c.de), 'lang="de"', o && { pick: conj.typed, right: c.word })).join('')}</div>`,
+    fb: o ? feedback(good, good ? 'Правильно' : 'Запам’ятай', `${rule(c.word)}${good ? '' : rule(conj.typed, true)}`, 'conjNext', TTS ? `<button class="say" data-act="conjSay">${SOUND}Послухати</button>` : '', flagBtn('c' + i, 'Помилка в реченні')) : '' });
 }
 function conjEnd() {
   const n = conj.ids.length, first = n - conj.bad.length, words = [...new Set(conj.bad.map(i => CONJ[i].word))], pool = conjAll(), firm = pool.filter(i => strength(i) > 1).length;
-  return `<section class="end"><div class="hello">${catSit()}<p class="bubble" lang="de">${first >= n * .8 ? 'Super gemacht!' : first >= n * .5 ? 'Gut gemacht!' : 'Nicht aufgeben!'}</p></div>
-<h1 id="focus" tabindex="-1">Сполучники</h1><p class="lead soft">З першої спроби – ${first} з ${n}. Засвоєно речень: ${firm} з ${pool.length}.</p>
-${words.length ? `<div class="box rules"><h2>Повтори правила</h2>${words.map(w => rule(w)).join('')}</div>` : ''}
-<div class="row"><button class="btn" data-act="conjSent">Наступний раунд</button><button class="btn quiet" data-act="conjStop">До сполучників</button></div></section>`;
+  return endView({ p: Math.round(first / n * 100), title: 'Сполучники', lead: `Засвоєно речень: ${firm} з ${pool.length}.`, nums: [[n, pl(n, 'речення', 'речення', 'речень')], [`${first} з ${n}`, 'з першої спроби'], dayFact()],
+    extra: words.length ? `<h2 class="cap">Повтори правила</h2><div class="grp rules">${words.map(w => rule(w)).join('')}</div>` : '', acts: '<button class="btn" data-act="conjSent">Наступний раунд</button><button class="btn quiet" data-act="conjStop">До сполучників</button>' });
 }

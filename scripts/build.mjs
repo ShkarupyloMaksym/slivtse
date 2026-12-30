@@ -2,7 +2,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { aims, fix, links, runs, topics } from '../src/en/ui.mjs';
 const read = f => readFile(new URL('../src/' + f, import.meta.url), 'utf8');
-const NAMES = ['words.js', 'packs.js', 'core.js', 'learn.js', 'art.js', 'fest.js', 'pics.js', 'views.js', 'level.js', 'conj.js', 'idioms.js', 'scenes.js', 'lesson.js', 'dialogs.js', 'telegram.js', 'main.js'];
+const NAMES = ['words.js', 'packs.js', 'core.js', 'path.js', 'learn.js', 'art.js', 'pics.js', 'views.js', 'level.js', 'conj.js', 'idioms.js', 'scenes.js', 'lesson.js', 'dialogs.js', 'telegram.js', 'main.js'];
 const [page, style, ...js] = await Promise.all(['index.html', 'style.css', ...NAMES].map(read));
 const put = async (name, page, parts, css = style) => {
   const out = page.replace('/*style*/', () => css.trim()).replace('/*script*/', () => parts.map(s => s.trim()).join('\n\n'));
@@ -17,7 +17,7 @@ const words = new Map((await lines('words.txt')).map(l => { const [de, en, ex] =
 const data = new Function(js[0] + '\n' + js[1] + '\nreturn { START, BASE, LEVELS, META, GROUPS, AIMS, HERE, PICK, TEST };')();
 // номери слів ті самі, що й в українській версії; неперекладені слова лишаються порожніми й не показуються
 data.START = data.START.map(([art, de, , ex, , emo], i) => { const t = data.META[i].l === 3 && words.get(de); return t ? [art, de, t[0], ex, t[1], ...(emo ? [emo] : [])] : [art, de, '', '', '']; });
-data.GROUPS = data.GROUPS.filter(g => topics[g[0]]).map(([t, , c, from]) => [t, topics[t], c, from]);
+data.GROUPS = data.GROUPS.filter(g => topics[g[0]]).map(([t]) => [t, topics[t]]);
 data.AIMS = data.AIMS.map(([k, , l]) => [k, aims[k], l]);
 const gaps = data.START.filter((w, i) => data.META[i].l === 3 && !w[2]).map(w => w[1]);
 if (gaps.length) { console.error('Немає англійського перекладу слів B1: ' + gaps.join(', ')); process.exit(1); }

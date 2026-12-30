@@ -3,19 +3,27 @@ let timer, undo;
 function toast(text, back, label = 'Повернути') {
   const t = $('#toast'); undo = back; t.textContent = text; t.hidden = false;
   if (back) { t.insertAdjacentHTML('beforeend', '<button data-act="undo"></button>'); t.lastChild.textContent = label; }
+  try { t.hidePopover(); t.showPopover(); } catch {}   // поверх відкритого вікна
   clearTimeout(timer); timer = setTimeout(() => t.hidden = true, back ? 7000 : 4000);
 }
 
 /* ---------- картка слова ---------- */
 function openInfo(id) {
-  const w = find(id), d = $('#info');
+  const w = find(id);
   if (!w) return;
-  d.innerHTML = infoHtml(w); d.dataset.id = w.id;
-  if (!d.open) d.showModal();
-  d.scrollTop = 0;
+  sheet(infoHtml(w), w.id);
 }
 // клац повз вікно закриває його
-for (const d of [$('#info'), $('#xfer'), $('#bug')]) d.addEventListener('click', e => { if (e.target === d) d.close(); });
+for (const d of document.querySelectorAll('dialog')) {
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  // за верхній край вікно можна стягнути вниз
+  let y0 = null, dy = 0;
+  d.addEventListener('pointerdown', e => { if (e.target.closest('.grab')) { y0 = e.clientY; dy = 0; d.setPointerCapture(e.pointerId); d.style.transition = 'none'; } });
+  d.addEventListener('pointermove', e => { if (y0 !== null) { dy = Math.max(0, e.clientY - y0); d.style.translate = `0 ${dy}px`; } });
+  const drop = () => { if (y0 === null) return; y0 = null; d.style.transition = ''; d.style.translate = ''; if (dy > 70) d.close(); };
+  d.addEventListener('pointerup', drop); d.addEventListener('pointercancel', drop);
+}
+document.querySelectorAll('dialog .x').forEach(b => { b.innerHTML = CROSS; });
 
 /* ---------- форма ---------- */
 let img = '';
@@ -26,7 +34,7 @@ function pick(file) {
   i.onload = () => {
     const k = Math.min(1, 480 / Math.max(i.width, i.height)), cv = document.createElement('canvas');
     cv.width = Math.max(1, i.width * k); cv.height = Math.max(1, i.height * k);
-    const x = cv.getContext('2d'); x.fillStyle = '#fffdf8'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(i, 0, 0, cv.width, cv.height);
+    const x = cv.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(i, 0, 0, cv.width, cv.height);
     img = cv.toDataURL('image/jpeg', .8); URL.revokeObjectURL(url); preview();
   };
   i.onerror = () => { URL.revokeObjectURL(url); $('#err').textContent = 'Не вдалося відкрити картинку. Спробуй JPG або PNG.'; };
@@ -70,7 +78,7 @@ $('#quick').addEventListener('submit', async e => {
   if (twin) return exists(twin, t => say2(t, true));
   const w = { id: newId(), art, de, uk, ex, exUk, emo, img: '', ...blank() };
   added(w); save();
-  $('#dlg').close(); render(); scrollTo(0, 0);
+  $('#dlg').close(); render();
   toast(`Додано: ${full(w)} – ${w.uk}`, () => openForm(find(w.id)), 'Змінити');
 });
 $('#dlg').addEventListener('close', () => { asking++; $('#q-go').disabled = false; });
@@ -113,6 +121,7 @@ const BUGS = { uk: 'переклад', ex: 'приклад', art: 'артикл�
 const bugged = id => { const c = /^c\d+$/.test(id) && CONJ[id.slice(1)]; return c ? { id: 'b' + (9000 + +id.slice(1)), art: '', de: whole1(c), uk: c.word } : find(id); };
 function openBug(id) {
   const w = bugged(id);
+  if (!w) return;
   $('#info').close(); $('#bug').dataset.id = id;
   $('#b-word').innerHTML = `${deHtml(w)} – ${esc(w.uk)}${w.ex ? `<br><span lang="de">${esc(w.ex)}</span>` : ''}`;
   $('#b-uk').checked = true; $('#b-note').value = ''; $('#b-err').textContent = ''; $('#b-go').disabled = false;
@@ -147,7 +156,7 @@ function openCode(text = '') {
 function swap(next, text, photos = true) {
   const old = S, img = Object.fromEntries(S.words.filter(w => w.img).map(w => [w.id, w.img]));
   if (photos) next.words.forEach(w => { if (img[w.id] && !w.img) w.img = img[w.id]; });
-  S = { ...next, base: old.base }; ses = null; conj = null; les = null; device('-les', ''); save(); applyLook(); render();
+  S = { ...next, base: old.base }; ses = null; conj = null; les = null; quiz = null; device('-les', ''); save(); applyLook(); render();
   toast(text, () => { S = { ...old, base: S.base }; save(); applyLook(); render(); });
 }
 $('#xform').addEventListener('submit', e => {
@@ -158,10 +167,9 @@ $('#xform').addEventListener('submit', e => {
     $('#xfer').close(); swap({ ...d, hi: true }, 'Прогрес замінено.');
   } catch { $('#x-err').textContent = 'Це не схоже на код прогресу. Скопіюй його повністю.'; }
 });
-const wipe = () => swap({ ...S, log: {}, cj: {}, sc: {}, words: S.words.map(w => ({ ...w, ...blank() })) }, 'Прогрес скинуто.');
+const wipe = () => swap({ ...S, log: {}, cj: {}, ts: {}, words: S.words.map(w => ({ ...w, ...blank() })) }, 'Прогрес скинуто.');
 // зовсім з початку: набір як у нової людини, знову вітання кота й питання про рівень
 function restart() {
-  quiz = null; query = ''; sort = ''; listTopic = 'all';
+  query = ''; sort = ''; listTopic = 'all'; go('learn'); shownView = '';
   swap(fresh(), 'Усе стерто, починаємо з початку.', false);
-  location.hash = '#learn'; scrollTo(0, 0);
 }

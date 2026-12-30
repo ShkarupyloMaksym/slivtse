@@ -20,20 +20,21 @@ function start(kind = 'cards') {
   const weak = w => w.bad && pct(w) < 60 ? -.5 : 0, turn = turnOf();
   const due = mix(pool.filter(isDue), weak), neu = newbies(pool), rest = mix(pool.filter(w => w.n && !isDue(w)), w => pct(w) / 25);
   const done = w => w['u' + SIDE[kind]] === day();   // сьогодні в цьому напрямку вже було
-  // картки: повторення й нові разом (хоча б третина нових, доки дозволяє денна межа); вправи: спершу вже знайомі слова
-  const may = neu.slice(0, quota()), few = Math.min(may.length, Math.max(Math.ceil(size * .3), size - due.length));
-  let pick = (kind === 'art' ? mix(pool, w => (w.g || 0) * .8 + (w.n ? 0 : 1 + Math.max(0, turn(w)))) : kind === 'cards' ? [...due.slice(0, size - few), ...may.slice(0, few), ...rest]
+  // картки: повторення й нові разом (хоча б третина нових); вправи: спершу вже знайомі слова
+  const few = Math.min(neu.length, Math.max(Math.ceil(size * .3), size - due.length));
+  let pick = (kind === 'art' ? mix(pool, w => (w.g || 0) * .8 + (w.n ? 0 : 1 + Math.max(0, turn(w)))) : kind === 'cards' ? [...due.slice(0, size - few), ...neu.slice(0, few), ...rest]
     : (l => [...l.filter(w => !done(w)), ...neu, ...l.filter(done)])([...due, ...rest])).slice(0, size);
   if (!pick.length) pick = neu.slice(0, size);
   begin(kind, pick);
 }
 // link – раунд сполучників, після нього кличемо до речень
 function begin(kind, pick, link) {
-  conj = null; les = null;
-  ses = { kind, ...(link && { link }), q: shuffle(pick).map(w => ({ id: w.id, d: SIDE[kind] })), ids: pick.map(w => w.id), was: Object.fromEntries(pick.map(w => [w.id, pct(w)])),
-    ok: [], miss: [], tries: {}, seen: [], steps: 0, t: 0, open: false, mood: '' };
-  if (view() !== 'learn') location.hash = '#learn';
-  render(); focusWord(); rise(); voice();
+  enter(() => {
+    conj = null; les = null; quiz = null;
+    ses = { kind, ...(link && { link }), q: shuffle(pick).map(w => ({ id: w.id, d: SIDE[kind] })), ids: pick.map(w => w.id), was: Object.fromEntries(pick.map(w => [w.id, pct(w)])),
+      ok: [], miss: [], tries: {}, seen: [], steps: 0, t: 0, open: false, mood: '' };
+    render(); focusWord(); rise(); voice();
+  });
 }
 // Картка в черзі: d – напрямок. Відкладена має min (раніше не показувати) і at (коли показати); again – промах; x – підмішане пройдене слово.
 function next() {
@@ -97,7 +98,15 @@ function back() {
   save(); render(); focusWord();
 }
 // торкнулися картки чи посунули її в будь-який бік: показуємо переклад, оцінка буде потім
-function reveal(dx, dy) { if (ses && !ses.open && ses.kind === 'cards') { ses.open = true; render(); turn(dx, dy); if (ses.q[0].d === 'b') voice(); $('.ans')?.focus({ preventScroll: true }); whole(); } }
+// картки є в раунді й у знайомстві з новими словами
+const deckNow = () => ses?.kind === 'cards' && ses.q.length ? ses : les?.q[0]?.k === 'meet' ? les : null;
+function reveal(dx, dy) {
+  const s = deckNow();
+  if (!s || s.open) return;
+  s.open = true; if (s === les) keepLes();
+  render(); turn(dx, dy); if (s === ses && ses.q[0].d === 'b') voice(); $('.ans')?.focus({ preventScroll: true }); whole();
+}
+const answerCard = (know, dx) => ses ? rate(know, dx) : know ? lesKnew(dx) : lesNext(dx);
 // довгий приклад на малому екрані: підсуваємо сторінку, щоб переклад було видно повністю
 const whole = () => { const o = $('.ans').getBoundingClientRect().bottom - $('.acts').getBoundingClientRect().top + 10; if (o > 0) scrollBy(0, o); };
 const focusWord = () => { ($('#t-word') || $('#focus'))?.focus({ preventScroll: true }); scrollTo(0, 0); };
@@ -126,7 +135,7 @@ function check(typed) {
   if (!ses || !TYPED(ses.kind) || ses.open) return;
   const w = find(ses.q[0].id);
   ses.typed = typed.trim().slice(0, 80); ses.result = judge(typed, w); ses.open = true;
-  render(); turn(); voice(); $('#go')?.focus({ preventScroll: true }); scrollTo(0, 0);
+  reseat(render); voice(); $('#go')?.focus({ preventScroll: true });
 }
 
 /* ---------- вправи «артиклі» та «речення» ---------- */
@@ -244,33 +253,38 @@ function choose(id) {
   if (!ses || ses.open) return;
   const w = find(ses.q[0].id), art = ses.kind === 'art', ok = art ? id === w.art : id === w.id;
   ses.typed = art ? id : (ses.kind === 'gap' && ses.q[0].opts?.find(([i]) => i === id)?.[1]) || find(id)?.de || ''; ses.typedId = id; ses.result = ok ? 'ok' : 'no'; ses.open = true;
-  if (art && ok) { if (TTS && !mute) say(full(w), true); return rate(true); }   // правильний артикль: одразу далі
-  if (ses.kind === 'pick' && ok) return rate(true);
-  render(); turn(); if (TTS && !mute) say(art || ses.kind === 'pick' ? full(w) : w.ex, true);
-  $('#go')?.focus({ preventScroll: true }); scrollTo(0, 0);
+  if (ok && ses.kind !== 'gap') {                  // правильний артикль чи картинка: мить зеленого – і далі
+    const c = ses.q[0];
+    if (art && TTS && !mute) say(full(w), true);
+    render(); return setTimeout(() => { if (ses?.open && ses.q[0] === c) rate(true); }, 420);
+  }
+  reseat(render); if (TTS && !mute) say(art || ses.kind === 'pick' ? full(w) : w.ex, true);
+  $('#go')?.focus({ preventScroll: true });
 }
 
 /* ---------- рух карток ---------- */
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-const turn = (dx = 0, dy = 0) => { if (!still.matches) $('.deck .card')?.animate([{ transform: `translate(${dx}px,${dy}px) rotate(${dx / 22}deg) rotateY(${dx > 0 ? 80 : -80}deg)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' }); };
+const SPRING = 'cubic-bezier(.32,.72,0,1)';
+const turn = (dx = 0, dy = 0) => { if (!still.matches && (dx || dy)) $('.deck .card')?.animate([{ transform: `translate(${dx}px,${dy}px) rotate(${dx / 22}deg)` }, { transform: 'none' }], { duration: 380, easing: SPRING }); };
 // копія картки відлітає вбік, а справжня наступна вже на екрані: рух нічого не затримує
-function fly(easy, dx = 0, text = easy ? 'Знаю' : 'Ще раз') {
+function fly(easy, dx = 0, text = easy ? 'Знаю' : 'Не знаю') {
   const c = $('.deck .card');
   if (!c || still.matches) return;
   c.style.transform = '';
   const b = c.getBoundingClientRect(), g = c.cloneNode(true), to = (easy ? -1 : 1) * (innerWidth * .6 + b.width);
   g.removeAttribute('data-act'); g.querySelectorAll('[data-act],[id]').forEach(e => { e.removeAttribute('data-act'); e.removeAttribute('id'); });
   g.classList.add('ghost'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
-  const st = g.querySelector(easy ? '.know' : '.again'); if (st && text) { st.textContent = easy && (ses?.kind === 'art' || ses?.kind === 'pick') ? full(find(ses.q[0].id)) : text; st.style.opacity = 1; }
+  const st = g.querySelector(easy ? '.know' : '.again'); if (st && text) { st.textContent = text; st.style.opacity = 1; }
   Object.assign(g.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' });
   document.body.append(g);
   const end = () => g.remove();
-  g.animate([{ transform: `translateX(${dx}px) rotate(${dx / 22}deg)` }, { transform: `translate(${to}px,30px) rotate(${easy ? -22 : 22}deg)` }], { duration: 380, easing: 'cubic-bezier(.4,.1,.7,.6)' }).onfinish = end;
+  g.animate([{ transform: `translateX(${dx}px) rotate(${dx / 22}deg)` }, { transform: `translate(${to}px,24px) rotate(${easy ? -18 : 18}deg)` }], { duration: 420, easing: 'cubic-bezier(.3,.3,.6,1)' }).onfinish = end;
   setTimeout(end, 600);
 }
-const rise = () => { if (!still.matches) $('.deck .card')?.animate([{ transform: 'translateY(10px) scale(.94) rotate(-1.2deg)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.9,.3,1.2)' }); };
+// наступна картка піднімається зі стосу
+const rise = () => { if (!still.matches) $('.deck .card')?.animate([{ transform: 'translateY(12px) scale(.955)' }, { transform: 'none' }], { duration: 420, easing: SPRING }); };
 let drag = null, eatClick = false;
-const SURE = 56;   // стільки пікселів убік – і відповідь зараховано; тоді ж напис «Знаю» чи «Не знаю» стає повністю видимим
+const SURE = 56;   // стільки пікселів убік – і відповідь зараховано; тоді ж напис на картці стає повністю видимим
 // якщо сторінка вміщається на екран, прокручувати нічого: браузер не перехоплює рух, і навскісний жест теж рахується
 const fit = () => document.body.classList.toggle('fit', document.documentElement.scrollHeight <= innerHeight + 1);
 addEventListener('resize', fit); document.fonts?.ready.then(fit);
@@ -278,11 +292,11 @@ addEventListener('resize', fit); document.fonts?.ready.then(fit);
 document.addEventListener('pointerdown', e => {
   eatClick = false;
   const c = $('.deck .card'), from = e.target.closest(e.pointerType === 'mouse' ? '.deck .card' : '#app');
-  if (c && from && ses?.kind === 'cards' && e.isPrimary && !e.button) drag = { c, id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, dy: 0, on: false, min: e.target.closest('button') ? 16 : 8 };
+  if (c && from && deckNow() && e.isPrimary && !e.button) drag = { c, id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, dy: 0, on: false, min: e.target.closest('button') ? 16 : 8 };
 });
 document.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return;
-  const { c, min } = drag, free = document.body.classList.contains('fit'), dx = e.clientX - drag.x, dy = !ses.open && free ? e.clientY - drag.y : 0;
+  const { c, min } = drag, free = document.body.classList.contains('fit'), dx = e.clientX - drag.x, dy = !deckNow()?.open && free ? e.clientY - drag.y : 0;
   if (!drag.on) {
     if (!free && Math.abs(e.clientY - drag.y) > Math.max(12, Math.abs(dx))) { drag = null; return; }
     if (Math.hypot(dx, dy) < min) return;
@@ -290,7 +304,7 @@ document.addEventListener('pointermove', e => {
   }
   drag.dx = dx; drag.dy = dy;
   c.style.transform = `translate(${dx}px,${dy}px) rotate(${dx / 22}deg)`;
-  if (!ses.open) return;
+  if (!deckNow()?.open) return;
   const k = Math.min(1, Math.abs(dx) / SURE);
   c.querySelector('.know').style.opacity = dx < 0 ? k : 0; c.querySelector('.again').style.opacity = dx > 0 ? k : 0;
 });
@@ -300,10 +314,10 @@ const drop = e => {
   if (!on) return;
   eatClick = true;
   // закрита картка від будь-якого руху показує переклад; відкрита: вліво – знаю, вправо – не знаю
-  if (up && !ses.open) return reveal(dx, dy);
-  if (up && (Math.abs(dx) >= SURE || Math.abs(dx) > 24 && Math.abs(dx) / (e.timeStamp - t) > .35)) return rate(dx < 0, dx);
+  if (up && !deckNow()?.open) return reveal(dx, dy);
+  if (up && (Math.abs(dx) >= SURE || Math.abs(dx) > 24 && Math.abs(dx) / (e.timeStamp - t) > .35)) return answerCard(dx < 0, dx);
   c.style.transform = ''; c.querySelectorAll('.stamp').forEach(s => s.style.opacity = 0);
-  if (!still.matches) c.animate([{ transform: `translate(${dx}px,${dy}px) rotate(${dx / 22}deg)` }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
+  if (!still.matches) c.animate([{ transform: `translate(${dx}px,${dy}px) rotate(${dx / 22}deg)` }, { transform: 'none' }], { duration: 380, easing: SPRING });
 };
 document.addEventListener('pointerup', drop); document.addEventListener('pointercancel', drop);
 document.addEventListener('click', e => { if (eatClick) { eatClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
@@ -314,13 +328,21 @@ let utter; if (TTS) speechSynthesis.getVoices();
 const device = (k, v) => { try { if (v === undefined) return localStorage.getItem(KEY + k) || ''; localStorage.setItem(KEY + k, v); } catch {} return ''; };   // те, що стосується лише цього пристрою
 let mute = device('-mute') === '1';
 const voices = () => TTS ? speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang)) : [];
-function say(text, auto, slow) {
+let pressed = null, waitVoice = 0;                // кнопка, якою ввімкнули голос: поки він звучить, вона підсвічена
+const voiceBtn = on => { document.querySelectorAll('.talking').forEach(b => b.classList.remove('talking')); if (on) pressed?.classList.add('talking'); };
+function say(text, auto, slow, again) {
   const all = speechSynthesis.getVoices(), de = voices(), v = de.find(x => x.name === device('-voice')) || de.find(x => /^de[-_]DE/i.test(x.lang)) || de[0];
   if (all.length && !v) return auto || toast('На цьому пристрої немає німецького голосу. Його можна додати в налаштуваннях системи.');
   if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
-  utter = new SpeechSynthesisUtterance(text); utter.lang = 'de-DE'; utter.rate = slow ? .5 : opt('rate'); if (v) utter.voice = v;
-  utter.onerror = e => { if (!auto && !/cancel|interrupt/.test(e.error)) toast('Не вдалося озвучити слово.'); };
-  speechSynthesis.speak(utter);
+  if (auto) pressed = null;
+  const u = utter = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = slow ? .5 : opt('rate'); if (v) u.voice = v;
+  clearTimeout(waitVoice);
+  u.onstart = () => { clearTimeout(waitVoice); voiceBtn(true); };
+  u.onend = () => { if (utter === u) voiceBtn(false); };
+  u.onerror = e => { clearTimeout(waitVoice); if (utter === u) voiceBtn(false); if (!auto && !/cancel|interrupt/.test(e.error)) toast('Не вдалося озвучити слово.'); };
+  speechSynthesis.speak(u);
+  // буває, що браузер мовчки пропускає перше слово: пробуємо ще раз, а потім кажемо про це
+  if (!auto) waitVoice = setTimeout(() => { if (utter !== u || speechSynthesis.speaking) return; speechSynthesis.cancel(); again ? toast('Голос не відповідає. Перевір звук на пристрої або спробуй інший браузер.') : say(text, false, slow, true); }, 1500);
 }
 // автоматично звучить лише те, що вже видно: німецький бік одразу, український – після відповіді; диктант звучить завжди
 function voice() {
