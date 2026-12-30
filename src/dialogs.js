@@ -57,7 +57,7 @@ $('#quick').addEventListener('submit', async e => {
   $('#q-go').disabled = true; say2('Перекладаю…');
   let res = null, d = null;
   try {
-    res = await fetch(API + '/api/word', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ word, code: use }), signal: AbortSignal.timeout(55000) });
+    res = await fetch(API + '/api/word', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ word, code: use, lang: LANG }), signal: AbortSignal.timeout(55000) });
     d = await res.json();
   } catch {}
   if (me !== asking) return;                       // вікно вже закрили

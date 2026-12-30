@@ -1,5 +1,12 @@
 /* ---------- основа ---------- */
-const KEY = 'slivtse-v1', SET = 'lv-own';
+// мова перекладів і написів; для англійської сторінки (public/en.html) збірка підставляє 'en'. Прогрес у кожної мови свій
+const LANG = 'uk';
+const KEY = 'slivtse-v1' + (LANG === 'uk' ? '' : '-' + LANG), SET = LANG === 'uk' ? 'lv-own' : 'en-b1';
+// обрана мова спільна для обох сторінок: головна адреса сама переходить на англійську
+const langNow = v => { try { if (v) localStorage.setItem('slivtse-lang', v); return localStorage.getItem('slivtse-lang') || 'uk'; } catch { return LANG; } };
+const goLang = v => { const u = new URL(v === 'uk' ? './' : 'en.html', location.href); u.search = location.search; if (/tgWebApp/.test(location.hash)) u.hash = location.hash; location.replace(u); };
+const leaving = LANG === 'uk' && langNow() !== 'uk';
+if (leaving) goLang(langNow());
 const MAX = 5;                      // рівень 5 в обох напрямках – це 100%
 const GAIN = [1, .7, .5, .3, .1];   // рівень за правильну відповідь: з першої спроби +10%, з другої 7, далі 5, 3 і 1%
 const GAP = [1, 1, 2, 3, 7, 14];    // пауза в днях для 0, 20, 40, 60, 80 і 100%
@@ -35,7 +42,7 @@ const full = w => (w.art ? w.art + ' ' : '') + w.de;
 const blank = () => ({ a: 0, b: 0, n: 0, due: '', bad: 0, ua: '', ub: '', s: 0, g: 0, sa: 0, sb: 0 });
 const FIELDS = Object.keys(blank());
 const builtin = i => { const [art, de, uk, ex, exUk, emo] = START[i]; return { id: 'b' + i, art, de, uk, ex, exUk, ...(emo && { emo }) }; };
-const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ...blank() })), log: {} });
+const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ...blank() })).filter(w => w.uk), log: {} });   // англійською перекладено ще не всі слова
 // перехід зі старіших версій: власні слова, історія й прогрес лишаються, нові теми додаються
 const ZEROS = new Set(START.flatMap((x, i) => i < 1071 && META[i].l === 0 ? ['b' + i] : []));
 function upgrade(d, raw) {
@@ -88,7 +95,7 @@ const isDue = w => w.n && w.due <= day();
 // rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, hide – приховані теми,
 // lvl – слова якого рівня вчимо ('' – ще не питали), aim – навіщо людині німецька, first – незнайомі слова з тесту, вони йдуть першими,
 // conj – сполучники якого рівня питати на B2: 'B1', 'B2' чи 'all', add – слова з набору, які людина додала сама, low – чи повторювати вивчене з попереднього рівня: 'on', 'off' або '' (типово: так, починаючи з рівня B2)
-const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, hide: [], lvl: '', aim: [], first: [], add: [], low: '', conj: 'B2' };
+const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, hide: [], lvl: LANG === 'uk' ? '' : 'B1', aim: [], first: [], add: [], low: '', conj: 'B2' };
 const opt = k => S.opt?.[k] ?? OPT[k];
 // optAt – коли налаштування міняли востаннє: з двох пристроїв діють новіші
 const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; S.optAt = Date.now(); save(); };
@@ -109,6 +116,8 @@ const slip = (w, d) => { if (touch(w, d)) w[d] = r1(Math.max(0, w[d] - 1)); };
 // у літер вголос читаємо слово-приклад, а не саму літеру
 const letter = w => topicOf(w) === 'a0abc';
 const spoken = w => letter(w) ? w.ex : full(w);
+// рівні, слова яких перекладено обраною мовою
+const READY = LEVELS.map((_, l) => META.some((m, i) => m.l === l && START[i][2]));
 const metas = new Map(META.map((m, i) => ['b' + i, m]));
 const meta = w => metas.get(w.id);
 const topicOf = w => meta(w)?.t || 'mine';

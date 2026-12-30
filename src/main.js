@@ -42,6 +42,7 @@ document.addEventListener('change', e => {
   if (t.id === 'ltopic') { listTopic = v; showRows(); }
   else if (t.id === 'sort') { sort = v; showRows(); }
   else if (t.dataset.opt === 'lvl') { pickLevel(LEVELS.indexOf(v)); render(); $('#' + t.id).focus({ preventScroll: true }); }
+  else if (t.dataset.opt === 'lang') { save(); langNow(v); goLang(v); }
   else if ('low' in t.dataset) setOpt('low', on ? 'on' : 'off');
   else if (t.dataset.aim) { const a = opt('aim').filter(k => k !== t.dataset.aim); setOpt('aim', on ? [...a, t.dataset.aim] : a); }
   else if (t.dataset.opt) { setOpt(t.dataset.opt, t.type === 'checkbox' ? on : isNaN(v) ? v : +v); if (t.dataset.opt === 'look') applyLook(); if (t.dataset.opt === 'conj') conjStart(); }
@@ -88,8 +89,10 @@ badge.observe(document.documentElement, { childList: true }); badge.observe(docu
 
 /* ---------- початок ---------- */
 $('#logo').innerHTML = LOGO;
-applyLook(); store();
+applyLook();
+if (!leaving) store();
 let starting = inTG;
-if (inTG) telegram().finally(() => { starting = false; }); else render();
+if (leaving) app.innerHTML = '';
+else if (inTG) telegram().finally(() => { starting = false; }); else render();
 // у звичайному браузері сторінка відкривається й без інтернету
 if (!inTG && 'serviceWorker' in navigator && /\.(pages\.dev|netlify\.app)$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});

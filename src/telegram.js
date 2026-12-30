@@ -2,6 +2,8 @@
 const inTG = (() => { try { return /tgWebApp/.test(location.hash) || !!sessionStorage.getItem('__telegram__initParams'); } catch { return false; } })();
 let TGA = null, icon = false, box = null, cloud = null, slot = 'a', timerC, busy = false, fails = 0, told = false, note = '';
 const can = v => { try { return !!TGA?.isVersionAtLeast(v); } catch { return false; } };
+// у кожної мови в хмарі свої комірки
+const CELL = LANG === 'uk' ? '' : LANG + '_';
 const call = (m, ...a) => new Promise((ok, no) => { const t = setTimeout(() => no(Error('TIMEOUT')), 15000); cloud[m](...a, (e, v) => { clearTimeout(t); e ? no(Error(e.message || e)) : ok(v); }); });
 const dirty = () => (S.at || 0) > (S.base || 0);   // base – час копії, з якою пристрій востаннє звірявся
 
@@ -9,7 +11,7 @@ const dirty = () => (S.at || 0) > (S.base || 0);   // base – час копії
 const same = (w, i) => START[i] && [w.art, w.de, w.uk, w.ex, w.exUk].every((x, k) => x === START[i][k]);
 function pack() {
   const t = day();
-  return JSON.stringify({ v: 2, set: S.set, log: S.log, topic: S.topic, opt: S.opt, optAt: S.optAt, hi: S.hi, ...(S.cj && { cj: S.cj }), words: S.words.map(({ img, ...w }) => {
+  return JSON.stringify({ v: 2, ...(LANG !== 'uk' && { lang: LANG }), set: S.set, log: S.log, topic: S.topic, opt: S.opt, optAt: S.optAt, hi: S.hi, ...(S.cj && { cj: S.cj }), words: S.words.map(({ img, ...w }) => {
     const i = /^b\d+$/.test(w.id) ? +w.id.slice(1) : -1, a = w.ua === t, b = w.ub === t;
     if (!same(w, i)) return w;
     if (!w.n && !w.g) return i;
@@ -22,7 +24,7 @@ function pack() {
 const num = (x, max = 1e6) => Math.min(max, Math.max(0, +x || 0)), str = (x, n) => String(x ?? '').slice(0, n), dayStr = x => /^\d{4}-\d\d-\d\d$/.test(x) ? x : '';
 const cleanFields = w => ({ a: num(w.a, MAX), b: num(w.b, MAX), n: num(w.n), due: dayStr(w.due), bad: num(w.bad), ua: dayStr(w.ua), ub: dayStr(w.ub), s: num(w.s, 99), g: num(w.g, 3), sa: num(w.sa, MAX), sb: num(w.sb, MAX) });
 function unpack(d) {
-  if (!Array.isArray(d.words) || !d.log || typeof d.log !== 'object') throw Error('BAD_COPY');
+  if ((d.lang || 'uk') !== LANG || !Array.isArray(d.words) || !d.log || typeof d.log !== 'object') throw Error('BAD_COPY');
   const list = d.words.map(x => {
     if (typeof x === 'object' && !Array.isArray(x)) {
       if (!x.id || !x.de) throw Error('BAD_COPY');
@@ -57,12 +59,12 @@ function merge(d) {
   S = { ...S, ...o, ...(Object.keys(cj).length && { cj }), hi: S.hi || d.hi, words: [...mine.values()], log, at: Date.now() };
 }
 async function pull() {
-  const m = await call('getItem', 'meta');
+  const m = await call('getItem', CELL + 'meta');
   if (!m) return;
   const { at, n, slot: from } = JSON.parse(m);
   slot = from;
   if (at === S.base) return;
-  const keys = Array.from({ length: n }, (_, i) => from + i), got = await call('getItems', keys), d = unpack(JSON.parse(keys.map(k => got[k]).join('')));
+  const keys = Array.from({ length: n }, (_, i) => CELL + from + i), got = await call('getItems', keys), d = unpack(JSON.parse(keys.map(k => got[k]).join('')));
   if (dirty()) merge(d);
   else {
     const img = Object.fromEntries(S.words.filter(w => w.img).map(w => [w.id, w.img]));
@@ -82,8 +84,8 @@ async function sync(manual) {
     if (dirty()) {
       const at = S.at, part = split(pack()), to = slot === 'a' ? 'b' : 'a';
       if (part.length > 400) throw Error('TOO_BIG');
-      for (let i = 0; i < part.length; i++) await call('setItem', to + i, part[i]);
-      await call('setItem', 'meta', JSON.stringify({ at, n: part.length, slot: to }));
+      for (let i = 0; i < part.length; i++) await call('setItem', CELL + to + i, part[i]);
+      await call('setItem', CELL + 'meta', JSON.stringify({ at, n: part.length, slot: to }));
       slot = to; S.base = at; store();
     }
     fails = 0; status('Збережено о ' + new Date().toLocaleTimeString('uk', { hour: '2-digit', minute: '2-digit' }));

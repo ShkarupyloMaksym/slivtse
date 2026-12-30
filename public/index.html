@@ -139,6 +139,7 @@ main{max-width:1160px;margin:auto;padding:30px 28px 72px}
 .kitty{display:block;width:128px}
 .bubble{position:relative;background:var(--paper);color:var(--ink);border-radius:20px;padding:10px 18px;font-weight:800;font-size:19px;box-shadow:0 4px 16px var(--shade)}
 .bubble::before{content:"";position:absolute;left:-9px;top:20px;border:10px solid transparent;border-right-color:var(--paper);border-left:0}
+.welcome>.seg:has(#o-lang-uk){max-width:340px;margin:14px 0 4px}
 .levels{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
 .levels button{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:22px;background:var(--paper);border:2px solid var(--line);line-height:1.3}.levels button:hover{border-color:var(--leaf);background:var(--mint)}
 .levels b{font-size:27px;font-weight:800;color:var(--green)}
@@ -2144,7 +2145,14 @@ const TEST = ['gelb grün schwarz weiß Gurke Erdbeere Kuh Ente Hase Huhn Mittwo
   .map(s => s.split(' ').map(w => START.findIndex(x => x[1] === w.replace('_', ' '))));
 
 /* ---------- основа ---------- */
-const KEY = 'slivtse-v1', SET = 'lv-own';
+// мова перекладів і написів; для англійської сторінки (public/en.html) збірка підставляє 'en'. Прогрес у кожної мови свій
+const LANG = 'uk';
+const KEY = 'slivtse-v1' + (LANG === 'uk' ? '' : '-' + LANG), SET = LANG === 'uk' ? 'lv-own' : 'en-b1';
+// обрана мова спільна для обох сторінок: головна адреса сама переходить на англійську
+const langNow = v => { try { if (v) localStorage.setItem('slivtse-lang', v); return localStorage.getItem('slivtse-lang') || 'uk'; } catch { return LANG; } };
+const goLang = v => { const u = new URL(v === 'uk' ? './' : 'en.html', location.href); u.search = location.search; if (/tgWebApp/.test(location.hash)) u.hash = location.hash; location.replace(u); };
+const leaving = LANG === 'uk' && langNow() !== 'uk';
+if (leaving) goLang(langNow());
 const MAX = 5;                      // рівень 5 в обох напрямках – це 100%
 const GAIN = [1, .7, .5, .3, .1];   // рівень за правильну відповідь: з першої спроби +10%, з другої 7, далі 5, 3 і 1%
 const GAP = [1, 1, 2, 3, 7, 14];    // пауза в днях для 0, 20, 40, 60, 80 і 100%
@@ -2180,7 +2188,7 @@ const full = w => (w.art ? w.art + ' ' : '') + w.de;
 const blank = () => ({ a: 0, b: 0, n: 0, due: '', bad: 0, ua: '', ub: '', s: 0, g: 0, sa: 0, sb: 0 });
 const FIELDS = Object.keys(blank());
 const builtin = i => { const [art, de, uk, ex, exUk, emo] = START[i]; return { id: 'b' + i, art, de, uk, ex, exUk, ...(emo && { emo }) }; };
-const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ...blank() })), log: {} });
+const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ...blank() })).filter(w => w.uk), log: {} });   // англійською перекладено ще не всі слова
 // перехід зі старіших версій: власні слова, історія й прогрес лишаються, нові теми додаються
 const ZEROS = new Set(START.flatMap((x, i) => i < 1071 && META[i].l === 0 ? ['b' + i] : []));
 function upgrade(d, raw) {
@@ -2233,7 +2241,7 @@ const isDue = w => w.n && w.due <= day();
 // rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, hide – приховані теми,
 // lvl – слова якого рівня вчимо ('' – ще не питали), aim – навіщо людині німецька, first – незнайомі слова з тесту, вони йдуть першими,
 // conj – сполучники якого рівня питати на B2: 'B1', 'B2' чи 'all', add – слова з набору, які людина додала сама, low – чи повторювати вивчене з попереднього рівня: 'on', 'off' або '' (типово: так, починаючи з рівня B2)
-const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, hide: [], lvl: '', aim: [], first: [], add: [], low: '', conj: 'B2' };
+const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, hide: [], lvl: LANG === 'uk' ? '' : 'B1', aim: [], first: [], add: [], low: '', conj: 'B2' };
 const opt = k => S.opt?.[k] ?? OPT[k];
 // optAt – коли налаштування міняли востаннє: з двох пристроїв діють новіші
 const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; S.optAt = Date.now(); save(); };
@@ -2254,6 +2262,8 @@ const slip = (w, d) => { if (touch(w, d)) w[d] = r1(Math.max(0, w[d] - 1)); };
 // у літер вголос читаємо слово-приклад, а не саму літеру
 const letter = w => topicOf(w) === 'a0abc';
 const spoken = w => letter(w) ? w.ex : full(w);
+// рівні, слова яких перекладено обраною мовою
+const READY = LEVELS.map((_, l) => META.some((m, i) => m.l === l && START[i][2]));
 const metas = new Map(META.map((m, i) => ['b' + i, m]));
 const meta = w => metas.get(w.id);
 const topicOf = w => meta(w)?.t || 'mine';
@@ -3008,6 +3018,7 @@ const MODES = [
   ['gap', 'Речення', 'встав слово', '<path d="M5 8h30a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H18l-8 7v-7H5a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z" fill="#5c9a68"/><path d="M8 15h8M26 15h6M8 21h14" stroke="#fff" stroke-width="2.600"/><path d="M18 16h6" stroke="#f6c65b" stroke-width="3.400"/>'],
   ['hear', 'Диктант', 'почуй і напиши', '<path d="M7 24v-5a13 13 0 0 1 26 0v5" fill="none" stroke="#1f4d3a" stroke-width="3.600"/><rect x="4" y="21" width="9" height="14" rx="4.500" fill="#ec8a3c"/><rect x="27" y="21" width="9" height="14" rx="4.500" fill="#ec8a3c"/><path d="M17 26q3-3 0-6M22 28q5-5 0-10" fill="none" stroke="#5c9a68" stroke-width="2.600"/>']];
 const seg = (name, val, list) => `<div class="seg" style="--n:${list.length}" role="radiogroup">${list.map(([v, t]) => `<label><input type="radio" name="o-${name}" id="o-${name}-${v}" data-opt="${name}" value="${v}" ${String(v) === String(val) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
+const langSeg = () => seg('lang', LANG, [['uk', 'Українська'], ['en', 'English']]);
 const flip = (attr, on, title, sub = '', pre = '') => `<label class="sw">${pre}<span><strong>${title}</strong>${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" role="switch" ${attr} ${on ? 'checked' : ''}><i aria-hidden="true"></i></label>`;
 const topicFlips = () => TOPICS.filter(([t]) => !['all', 'hard', 'other'].includes(t) && words4(t).length).map(([t, name, p]) => flip(`data-topic="${t}" id="t-${t}"`, !hidden(t), name, `${words(words4(t).length)}, ${average(words4(t))}%`, cover(drawn(p)))).join('');
 
@@ -3157,10 +3168,11 @@ const boxHead = (art, t) => `<div class="bh">${cover(art)}<h2>${t}</h2></div>`;
 function settings() {
   const v = voices();
   return `<div class="sets"><h1>Налаштування</h1>
-<section class="box">${boxHead(drawn('Kenntnisse'), 'Рівень')}<p class="soft">Обери рівень, слова якого хочеш учити: зазвичай це наступний після твого. Прогрес інших рівнів зберігається й чекає.</p>
-${seg('lvl', LEVELS[lvl()], LEVELS.map(l => [l, l]))}<button class="btn quiet" data-act="test">Пройти тест на рівень</button>
-${lvl() ? flip('data-low id="s-low"', low(), `Повторювати вивчене з ${LEVELS[lvl() - 1]}`, `нові слова – лише з ${LEVELS[lvl()]}`) : ''}
+<section class="box">${boxHead(drawn('Kenntnisse'), 'Рівень')}${READY[0] ? `<p class="soft">Обери рівень, слова якого хочеш учити: зазвичай це наступний після твого. Прогрес інших рівнів зберігається й чекає.</p>
+${seg('lvl', LEVELS[lvl()], LEVELS.map(l => [l, l]))}<button class="btn quiet" data-act="test">Пройти тест на рівень</button>` : '<p class="soft">Поки доступний лише рівень B1. Інші додамо згодом.</p>'}
+${READY[lvl() - 1] ? flip('data-low id="s-low"', low(), `Повторювати вивчене з ${LEVELS[lvl() - 1]}`, `нові слова – лише з ${LEVELS[lvl()]}`) : ''}
 <h3>Навіщо тобі німецька? Ці теми йдуть першими</h3>${aimChips()}</section>
+<section class="box">${boxHead(drawn('Gesellschaft'), 'Мова')}${langSeg()}<p class="note">Англійською поки є лише рівень B1. Прогрес для кожної мови окремий, він зберігається.</p></section>
 <section class="box">${boxHead(drawn('Vielfalt'), 'Теми')}<p class="soft">Вимкнена тема зникає з навчання, списків і саду. Її прогрес зберігається: увімкни тему, і все повернеться. Тут теми обраного рівня.</p><div class="picks">${topicFlips()}</div></section>
 <section class="box">${boxHead(drawn('sich vorbereiten'), 'Навчання')}
 <h3>Слів у раунді</h3>${seg('round', opt('round'), [[5, '5'], [10, '10'], [15, '15'], [20, '20']])}
@@ -3200,7 +3212,7 @@ function pickLevel(i) {
   setOpt('lvl', LEVELS[i]);
 }
 // усі слова рівня вже почато: час запропонувати наступний
-const ready = () => { const l = S.words.filter(w => rankOf(w) === lvl() && !hidden(topicOf(w))); return lvl() < 5 && l.length > 0 && l.every(w => w.n); };
+const ready = () => { const l = S.words.filter(w => rankOf(w) === lvl() && !hidden(topicOf(w))); return READY[lvl() + 1] && l.length > 0 && l.every(w => w.n); };
 
 // слово є в наборі, але сховане через рівень або вимкнену тему: додаємо його до навчання
 function bring(w) {
@@ -3316,13 +3328,14 @@ const ASK = [['З нуля', 'ще нічого не знаю'], ['A0', 'віт�
 const askLevel = () => {
   const old = S.hi || S.words.some(w => w.n);
   return `<section class="welcome"><div class="hello">${catSit()}<p class="bubble" lang="de">${old ? 'Neu!' : 'Hallo!'}</p></div>
+${old ? '' : langSeg()}
 <h1>${old ? 'Який у тебе рівень?' : 'Привіт! Який у тебе рівень німецької?'}</h1><p class="lead soft">${old ? `Слів стало ${START.length}, від A0 до C1. Вкажи рівень, і нові слова будуть саме для тебе. Твій прогрес лишається.` : 'Це «Слівце»: німецькі слова на кожен день. Під твій рівень підберемо, з чого почати.'}</p>
 <div class="levels">${ASK.map(([l, t], i) => `<button data-act="level" data-id="${i}"><b>${l}</b><span>${t}<em>вчитимеш слова ${LEVELS[i]}</em></span></button>`).join('')}</div>
 <button class="btn big quiet" data-act="test">Не знаю – пройти тест на 2&nbsp;хвилини</button>${old ? '<button class="say" data-act="level" data-id="3">Пізніше</button>' : ''}</section>`;
 };
 const aimChips = () => `<div class="seg aims">${AIMS.map(([k, t]) => `<label><input type="checkbox" data-aim="${k}" id="aim-${k}" ${opt('aim').includes(k) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
 const welcome = () => `<section class="welcome"><div class="hello">${catSit()}<p class="bubble" lang="de">Super!</p></div>
-<h1>Навіщо тобі німецька?</h1><p class="lead soft">Ці теми підуть першими. Можна вибрати кілька або пропустити, а змінити будь-коли в налаштуваннях.</p>
+${LANG === 'uk' ? '' : langSeg()}<h1>Навіщо тобі німецька?</h1><p class="lead soft">Ці теми підуть першими. Можна вибрати кілька або пропустити, а змінити будь-коли в налаштуваннях.</p>
 ${aimChips()}
 <h2>Скільки карток на день?</h2>${seg('goal', opt('goal'), [[10, '10'], [20, '20'], [30, '30'], [50, '50']])}
 <button class="btn big" data-act="hello">Почати</button></section>`;
@@ -3579,7 +3592,7 @@ $('#quick').addEventListener('submit', async e => {
   $('#q-go').disabled = true; say2('Перекладаю…');
   let res = null, d = null;
   try {
-    res = await fetch(API + '/api/word', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ word, code: use }), signal: AbortSignal.timeout(55000) });
+    res = await fetch(API + '/api/word', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ word, code: use, lang: LANG }), signal: AbortSignal.timeout(55000) });
     d = await res.json();
   } catch {}
   if (me !== asking) return;                       // вікно вже закрили
@@ -3686,6 +3699,8 @@ const wipe = () => swap({ ...S, log: {}, cj: {}, words: S.words.map(w => ({ ...w
 const inTG = (() => { try { return /tgWebApp/.test(location.hash) || !!sessionStorage.getItem('__telegram__initParams'); } catch { return false; } })();
 let TGA = null, icon = false, box = null, cloud = null, slot = 'a', timerC, busy = false, fails = 0, told = false, note = '';
 const can = v => { try { return !!TGA?.isVersionAtLeast(v); } catch { return false; } };
+// у кожної мови в хмарі свої комірки
+const CELL = LANG === 'uk' ? '' : LANG + '_';
 const call = (m, ...a) => new Promise((ok, no) => { const t = setTimeout(() => no(Error('TIMEOUT')), 15000); cloud[m](...a, (e, v) => { clearTimeout(t); e ? no(Error(e.message || e)) : ok(v); }); });
 const dirty = () => (S.at || 0) > (S.base || 0);   // base – час копії, з якою пристрій востаннє звірявся
 
@@ -3693,7 +3708,7 @@ const dirty = () => (S.at || 0) > (S.base || 0);   // base – час копії
 const same = (w, i) => START[i] && [w.art, w.de, w.uk, w.ex, w.exUk].every((x, k) => x === START[i][k]);
 function pack() {
   const t = day();
-  return JSON.stringify({ v: 2, set: S.set, log: S.log, topic: S.topic, opt: S.opt, optAt: S.optAt, hi: S.hi, ...(S.cj && { cj: S.cj }), words: S.words.map(({ img, ...w }) => {
+  return JSON.stringify({ v: 2, ...(LANG !== 'uk' && { lang: LANG }), set: S.set, log: S.log, topic: S.topic, opt: S.opt, optAt: S.optAt, hi: S.hi, ...(S.cj && { cj: S.cj }), words: S.words.map(({ img, ...w }) => {
     const i = /^b\d+$/.test(w.id) ? +w.id.slice(1) : -1, a = w.ua === t, b = w.ub === t;
     if (!same(w, i)) return w;
     if (!w.n && !w.g) return i;
@@ -3706,7 +3721,7 @@ function pack() {
 const num = (x, max = 1e6) => Math.min(max, Math.max(0, +x || 0)), str = (x, n) => String(x ?? '').slice(0, n), dayStr = x => /^\d{4}-\d\d-\d\d$/.test(x) ? x : '';
 const cleanFields = w => ({ a: num(w.a, MAX), b: num(w.b, MAX), n: num(w.n), due: dayStr(w.due), bad: num(w.bad), ua: dayStr(w.ua), ub: dayStr(w.ub), s: num(w.s, 99), g: num(w.g, 3), sa: num(w.sa, MAX), sb: num(w.sb, MAX) });
 function unpack(d) {
-  if (!Array.isArray(d.words) || !d.log || typeof d.log !== 'object') throw Error('BAD_COPY');
+  if ((d.lang || 'uk') !== LANG || !Array.isArray(d.words) || !d.log || typeof d.log !== 'object') throw Error('BAD_COPY');
   const list = d.words.map(x => {
     if (typeof x === 'object' && !Array.isArray(x)) {
       if (!x.id || !x.de) throw Error('BAD_COPY');
@@ -3741,12 +3756,12 @@ function merge(d) {
   S = { ...S, ...o, ...(Object.keys(cj).length && { cj }), hi: S.hi || d.hi, words: [...mine.values()], log, at: Date.now() };
 }
 async function pull() {
-  const m = await call('getItem', 'meta');
+  const m = await call('getItem', CELL + 'meta');
   if (!m) return;
   const { at, n, slot: from } = JSON.parse(m);
   slot = from;
   if (at === S.base) return;
-  const keys = Array.from({ length: n }, (_, i) => from + i), got = await call('getItems', keys), d = unpack(JSON.parse(keys.map(k => got[k]).join('')));
+  const keys = Array.from({ length: n }, (_, i) => CELL + from + i), got = await call('getItems', keys), d = unpack(JSON.parse(keys.map(k => got[k]).join('')));
   if (dirty()) merge(d);
   else {
     const img = Object.fromEntries(S.words.filter(w => w.img).map(w => [w.id, w.img]));
@@ -3766,8 +3781,8 @@ async function sync(manual) {
     if (dirty()) {
       const at = S.at, part = split(pack()), to = slot === 'a' ? 'b' : 'a';
       if (part.length > 400) throw Error('TOO_BIG');
-      for (let i = 0; i < part.length; i++) await call('setItem', to + i, part[i]);
-      await call('setItem', 'meta', JSON.stringify({ at, n: part.length, slot: to }));
+      for (let i = 0; i < part.length; i++) await call('setItem', CELL + to + i, part[i]);
+      await call('setItem', CELL + 'meta', JSON.stringify({ at, n: part.length, slot: to }));
       slot = to; S.base = at; store();
     }
     fails = 0; status('Збережено о ' + new Date().toLocaleTimeString('uk', { hour: '2-digit', minute: '2-digit' }));
@@ -3860,6 +3875,7 @@ document.addEventListener('change', e => {
   if (t.id === 'ltopic') { listTopic = v; showRows(); }
   else if (t.id === 'sort') { sort = v; showRows(); }
   else if (t.dataset.opt === 'lvl') { pickLevel(LEVELS.indexOf(v)); render(); $('#' + t.id).focus({ preventScroll: true }); }
+  else if (t.dataset.opt === 'lang') { save(); langNow(v); goLang(v); }
   else if ('low' in t.dataset) setOpt('low', on ? 'on' : 'off');
   else if (t.dataset.aim) { const a = opt('aim').filter(k => k !== t.dataset.aim); setOpt('aim', on ? [...a, t.dataset.aim] : a); }
   else if (t.dataset.opt) { setOpt(t.dataset.opt, t.type === 'checkbox' ? on : isNaN(v) ? v : +v); if (t.dataset.opt === 'look') applyLook(); if (t.dataset.opt === 'conj') conjStart(); }
@@ -3906,9 +3922,11 @@ badge.observe(document.documentElement, { childList: true }); badge.observe(docu
 
 /* ---------- початок ---------- */
 $('#logo').innerHTML = LOGO;
-applyLook(); store();
+applyLook();
+if (!leaving) store();
 let starting = inTG;
-if (inTG) telegram().finally(() => { starting = false; }); else render();
+if (leaving) app.innerHTML = '';
+else if (inTG) telegram().finally(() => { starting = false; }); else render();
 // у звичайному браузері сторінка відкривається й без інтернету
 if (!inTG && 'serviceWorker' in navigator && /\.(pages\.dev|netlify\.app)$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

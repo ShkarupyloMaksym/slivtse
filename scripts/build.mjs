@@ -1,7 +1,40 @@
-// Складає src/ в одну сторінку public/index.html: node scripts/build.mjs
+// Складає src/ у дві сторінки: public/index.html (з української) і public/en.html (з англійської). Запуск: node scripts/build.mjs
 import { readFile, writeFile } from 'node:fs/promises';
+import { aims, fix, links, runs, topics } from '../src/en/ui.mjs';
 const read = f => readFile(new URL('../src/' + f, import.meta.url), 'utf8');
-const [page, style, ...js] = await Promise.all(['index.html', 'style.css', 'words.js', 'packs.js', 'core.js', 'learn.js', 'art.js', 'fest.js', 'pics.js', 'views.js', 'level.js', 'conj.js', 'dialogs.js', 'telegram.js', 'main.js'].map(read));
-const out = page.replace('/*style*/', () => style.trim()).replace('/*script*/', () => js.map(s => s.trim()).join('\n\n'));
-await writeFile(new URL('../public/index.html', import.meta.url), out);
-console.log(`public/index.html: ${(Buffer.byteLength(out) / 1024).toFixed(0)} КБ`);
+const NAMES = ['words.js', 'packs.js', 'core.js', 'learn.js', 'art.js', 'fest.js', 'pics.js', 'views.js', 'level.js', 'conj.js', 'dialogs.js', 'telegram.js', 'main.js'];
+const [page, style, ...js] = await Promise.all(['index.html', 'style.css', ...NAMES].map(read));
+const put = async (name, page, parts, css = style) => {
+  const out = page.replace('/*style*/', () => css.trim()).replace('/*script*/', () => parts.map(s => s.trim()).join('\n\n'));
+  await writeFile(new URL('../public/' + name, import.meta.url), out);
+  console.log(`public/${name}: ${(Buffer.byteLength(out) / 1024).toFixed(0)} КБ`);
+};
+await put('index.html', page, js);
+
+/* ---------- англійська сторінка: той самий код, інші написи й переклади ---------- */
+const lines = async f => (await read('en/' + f)).trim().split('\n');
+const words = new Map((await lines('words.txt')).map(l => { const [de, en, ex] = l.split('|'); return [de, [en, ex]]; }));
+const data = new Function(js[0] + '\n' + js[1] + '\nreturn { START, BASE, LEVELS, META, GROUPS, AIMS, HERE, PICK, TEST };')();
+// номери слів ті самі, що й в українській версії; неперекладені слова лишаються порожніми й не показуються
+data.START = data.START.map(([art, de, , ex, , emo], i) => { const t = data.META[i].l === 3 && words.get(de); return t ? [art, de, t[0], ex, t[1], ...(emo ? [emo] : [])] : [art, de, '', '', '']; });
+data.GROUPS = data.GROUPS.filter(g => topics[g[0]]).map(([t, , c, from]) => [t, topics[t], c, from]);
+data.AIMS = data.AIMS.map(([k, , l]) => [k, aims[k], l]);
+const lit = v => v instanceof Set ? `new Set(${JSON.stringify([...v])})` : v[0] instanceof Set ? `[${v.map(lit)}]` : JSON.stringify(v);
+// B1-речення йдуть першими, тож їхні номери теж збігаються
+const say = await lines('conj.txt');
+const conj = js[NAMES.indexOf('conj.js')].replace(/(const CONJ = `\n)([\s\S]*?)(\n`\.trim)/, (_, a, list, z) => a + list.split('\n').filter(l => l.startsWith('B1|')).map((l, i) => l.slice(0, l.lastIndexOf('|') + 1) + say[i]).join('\n') + z)
+  .replace(/const END = [\s\S]*?\n};/, () => `const LINKS = ${JSON.stringify(links)};`);
+const bare = s => s.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[^*]*[А-яіїєґ][^*]*\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s+\/\/ [^\n]*[а-яіїєґ][^\n'"`]*$/gm, '');
+const used = new Set(), missing = new Set();
+const translate = s => {
+  s = bare(s);
+  for (const [a, b] of fix) if (s.includes(a)) { used.add(a); s = s.replaceAll(a, () => b); }
+  return s.replace(/[А-Яа-яІіЇїЄєҐґ](?:[^<>`"'$\\{}\n]*[А-Яа-яІіЇїЄєҐґ])?/g, t => { if (!(t in runs)) missing.add(t); return runs[t]; }).replaceAll('«', '“').replaceAll('»', '”');
+};
+const code = NAMES.slice(2).map((n, i) => translate(n === 'conj.js' ? conj : js[i + 2])).map(s => s.replace("const LANG = 'uk'", "const LANG = 'en'"));
+const enPage = translate(page);
+for (const [a, , maybe] of fix) if (!used.has(a) && !maybe) missing.add('fix: ' + a);
+if (missing.size) { console.error('Немає англійського тексту:\n' + [...missing].join('\n')); process.exit(1); }
+await put('en.html', enPage, [Object.entries(data).map(([k, v]) => `const ${k} = ${lit(v)};`).join('\n'), ...code], bare(style));
+const mani = JSON.parse(await readFile(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
+await writeFile(new URL('../public/manifest-en.webmanifest', import.meta.url), JSON.stringify({ ...mani, name: 'Slivtse – German words', short_name: 'Slivtse', description: 'German words for every day', lang: 'en', start_url: './en.html' }, null, 2) + '\n');

@@ -6,7 +6,7 @@ function pickLevel(i) {
   setOpt('lvl', LEVELS[i]);
 }
 // усі слова рівня вже почато: час запропонувати наступний
-const ready = () => { const l = S.words.filter(w => rankOf(w) === lvl() && !hidden(topicOf(w))); return lvl() < 5 && l.length > 0 && l.every(w => w.n); };
+const ready = () => { const l = S.words.filter(w => rankOf(w) === lvl() && !hidden(topicOf(w))); return READY[lvl() + 1] && l.length > 0 && l.every(w => w.n); };
 
 // слово є в наборі, але сховане через рівень або вимкнену тему: додаємо його до навчання
 function bring(w) {
@@ -122,13 +122,14 @@ const ASK = [['З нуля', 'ще нічого не знаю'], ['A0', 'віт�
 const askLevel = () => {
   const old = S.hi || S.words.some(w => w.n);
   return `<section class="welcome"><div class="hello">${catSit()}<p class="bubble" lang="de">${old ? 'Neu!' : 'Hallo!'}</p></div>
+${old ? '' : langSeg()}
 <h1>${old ? 'Який у тебе рівень?' : 'Привіт! Який у тебе рівень німецької?'}</h1><p class="lead soft">${old ? `Слів стало ${START.length}, від A0 до C1. Вкажи рівень, і нові слова будуть саме для тебе. Твій прогрес лишається.` : 'Це «Слівце»: німецькі слова на кожен день. Під твій рівень підберемо, з чого почати.'}</p>
 <div class="levels">${ASK.map(([l, t], i) => `<button data-act="level" data-id="${i}"><b>${l}</b><span>${t}<em>вчитимеш слова ${LEVELS[i]}</em></span></button>`).join('')}</div>
 <button class="btn big quiet" data-act="test">Не знаю – пройти тест на 2&nbsp;хвилини</button>${old ? '<button class="say" data-act="level" data-id="3">Пізніше</button>' : ''}</section>`;
 };
 const aimChips = () => `<div class="seg aims">${AIMS.map(([k, t]) => `<label><input type="checkbox" data-aim="${k}" id="aim-${k}" ${opt('aim').includes(k) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
 const welcome = () => `<section class="welcome"><div class="hello">${catSit()}<p class="bubble" lang="de">Super!</p></div>
-<h1>Навіщо тобі німецька?</h1><p class="lead soft">Ці теми підуть першими. Можна вибрати кілька або пропустити, а змінити будь-коли в налаштуваннях.</p>
+${LANG === 'uk' ? '' : langSeg()}<h1>Навіщо тобі німецька?</h1><p class="lead soft">Ці теми підуть першими. Можна вибрати кілька або пропустити, а змінити будь-коли в налаштуваннях.</p>
 ${aimChips()}
 <h2>Скільки карток на день?</h2>${seg('goal', opt('goal'), [[10, '10'], [20, '20'], [30, '30'], [50, '50']])}
 <button class="btn big" data-act="hello">Почати</button></section>`;

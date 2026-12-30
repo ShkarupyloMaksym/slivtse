@@ -18,6 +18,7 @@ const MODES = [
   ['gap', 'Речення', 'встав слово', '<path d="M5 8h30a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H18l-8 7v-7H5a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z" fill="#5c9a68"/><path d="M8 15h8M26 15h6M8 21h14" stroke="#fff" stroke-width="2.600"/><path d="M18 16h6" stroke="#f6c65b" stroke-width="3.400"/>'],
   ['hear', 'Диктант', 'почуй і напиши', '<path d="M7 24v-5a13 13 0 0 1 26 0v5" fill="none" stroke="#1f4d3a" stroke-width="3.600"/><rect x="4" y="21" width="9" height="14" rx="4.500" fill="#ec8a3c"/><rect x="27" y="21" width="9" height="14" rx="4.500" fill="#ec8a3c"/><path d="M17 26q3-3 0-6M22 28q5-5 0-10" fill="none" stroke="#5c9a68" stroke-width="2.600"/>']];
 const seg = (name, val, list) => `<div class="seg" style="--n:${list.length}" role="radiogroup">${list.map(([v, t]) => `<label><input type="radio" name="o-${name}" id="o-${name}-${v}" data-opt="${name}" value="${v}" ${String(v) === String(val) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
+const langSeg = () => seg('lang', LANG, [['uk', 'Українська'], ['en', 'English']]);
 const flip = (attr, on, title, sub = '', pre = '') => `<label class="sw">${pre}<span><strong>${title}</strong>${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" role="switch" ${attr} ${on ? 'checked' : ''}><i aria-hidden="true"></i></label>`;
 const topicFlips = () => TOPICS.filter(([t]) => !['all', 'hard', 'other'].includes(t) && words4(t).length).map(([t, name, p]) => flip(`data-topic="${t}" id="t-${t}"`, !hidden(t), name, `${words(words4(t).length)}, ${average(words4(t))}%`, cover(drawn(p)))).join('');
 
@@ -167,10 +168,11 @@ const boxHead = (art, t) => `<div class="bh">${cover(art)}<h2>${t}</h2></div>`;
 function settings() {
   const v = voices();
   return `<div class="sets"><h1>Налаштування</h1>
-<section class="box">${boxHead(drawn('Kenntnisse'), 'Рівень')}<p class="soft">Обери рівень, слова якого хочеш учити: зазвичай це наступний після твого. Прогрес інших рівнів зберігається й чекає.</p>
-${seg('lvl', LEVELS[lvl()], LEVELS.map(l => [l, l]))}<button class="btn quiet" data-act="test">Пройти тест на рівень</button>
-${lvl() ? flip('data-low id="s-low"', low(), `Повторювати вивчене з ${LEVELS[lvl() - 1]}`, `нові слова – лише з ${LEVELS[lvl()]}`) : ''}
+<section class="box">${boxHead(drawn('Kenntnisse'), 'Рівень')}${READY[0] ? `<p class="soft">Обери рівень, слова якого хочеш учити: зазвичай це наступний після твого. Прогрес інших рівнів зберігається й чекає.</p>
+${seg('lvl', LEVELS[lvl()], LEVELS.map(l => [l, l]))}<button class="btn quiet" data-act="test">Пройти тест на рівень</button>` : '<p class="soft">Поки доступний лише рівень B1. Інші додамо згодом.</p>'}
+${READY[lvl() - 1] ? flip('data-low id="s-low"', low(), `Повторювати вивчене з ${LEVELS[lvl() - 1]}`, `нові слова – лише з ${LEVELS[lvl()]}`) : ''}
 <h3>Навіщо тобі німецька? Ці теми йдуть першими</h3>${aimChips()}</section>
+<section class="box">${boxHead(drawn('Gesellschaft'), 'Мова')}${langSeg()}<p class="note">Англійською поки є лише рівень B1. Прогрес для кожної мови окремий, він зберігається.</p></section>
 <section class="box">${boxHead(drawn('Vielfalt'), 'Теми')}<p class="soft">Вимкнена тема зникає з навчання, списків і саду. Її прогрес зберігається: увімкни тему, і все повернеться. Тут теми обраного рівня.</p><div class="picks">${topicFlips()}</div></section>
 <section class="box">${boxHead(drawn('sich vorbereiten'), 'Навчання')}
 <h3>Слів у раунді</h3>${seg('round', opt('round'), [[5, '5'], [10, '10'], [15, '15'], [20, '20']])}

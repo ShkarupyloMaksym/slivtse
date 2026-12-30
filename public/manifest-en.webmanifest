@@ -1,0 +1,28 @@
+{
+  "name": "Slivtse – German words",
+  "short_name": "Slivtse",
+  "description": "German words for every day",
+  "lang": "en",
+  "start_url": "./en.html",
+  "display": "standalone",
+  "background_color": "#fbf5e7",
+  "theme_color": "#fbf5e7",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
