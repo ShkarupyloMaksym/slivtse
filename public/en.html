@@ -676,6 +676,8 @@ function next() {
   const { q, t } = ses, soon = l => l.sort((a, b) => a.at - b.at)[0];
   if (!q.length) return;
   let c = q.find(c => c.again && c.at <= t) || soon(q.filter(c => c.at <= t)) || q.find(c => !c.at) || soon(q.filter(c => c.min <= t));
+
+  c ||= soon(q.filter(c => c.id !== ses.seen.at(-1)));
   if (!c) {
 
     const id = ses.ok.filter(id => find(id) && id !== ses.seen.at(-1) && !q.some(c => c.id === id)).sort((a, b) => ses.seen.lastIndexOf(a) - ses.seen.lastIndexOf(b))[0];
@@ -1430,8 +1432,7 @@ ${ready() ? `<a class="btn quiet up" href="#settings">You have started all ${LEV
 <div class="low"><div class="wk"><h2>Your week</h2><ul class="week">${week}</ul></div>${wordOfDay()}</div></section>`;
 }
 
-
-const topRow = (total, k) => `<div class="top"><div class="track" role="progressbar" aria-label="Words done" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${ses.ok.length}"><i style="width:${Math.min(100, ses.steps / total * k)}%"></i></div><span>${ses.ok.length} of ${total}</span>${TTS && ses.kind !== 'hear' ? `<button class="ic" data-act="mute" aria-pressed="${!mute}" aria-label="Automatic audio" title="${mute ? 'Audio is off' : 'Audio is on'}">${mute ? MUTED : SOUND}</button>` : ''}${ses.prev ? `<button class="ic" data-act="back" aria-label="Undo the last answer" title="Undo the last answer">${BACK}</button>` : ''}<button class="ic" data-act="stop" aria-label="Finish learning" title="Finish">${CROSS}</button></div>`;
+const topRow = (total, k) => { const all = total * 100 / k; return `<div class="top"><div class="track" role="progressbar" aria-label="Correct answers" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${ses.steps}"><i style="width:${Math.min(100, ses.steps / all * 100)}%"></i></div><span>${ses.steps} of ${all}</span>${TTS && ses.kind !== 'hear' ? `<button class="ic" data-act="mute" aria-pressed="${!mute}" aria-label="Automatic audio" title="${mute ? 'Audio is off' : 'Audio is on'}">${mute ? MUTED : SOUND}</button>` : ''}${ses.prev ? `<button class="ic" data-act="back" aria-label="Undo the last answer" title="Undo the last answer">${BACK}</button>` : ''}<button class="ic" data-act="stop" aria-label="Finish learning" title="Finish">${CROSS}</button></div>`; };
 const wordP = (t, x = '', html) => `<p class="word ${t.length > 17 ? 'long xl' : t.length > 11 ? 'long' : ''}" ${x}>${html || esc(t)}</p>`;
 const listenBtn = (slow = true) => TTS ? `<div class="says"><button class="say" data-act="say">${SOUND}Listen</button>${slow ? '<button class="say" data-act="slow">Slowly</button>' : ''}</div>` : '';
 
@@ -1479,7 +1480,7 @@ function study() {
     : o ? `<button class="btn" data-act="easy"><span>← I know it</span><small>${gain}</small></button><button class="btn hard" data-act="hard"><span>Don’t know →</span><small>will come again</small></button>`
     : '<button class="btn one" data-act="reveal">Show translation</button>';
   return `<section class="study ${wr ? 'write' : ''}">${topRow(total, ses.kind === 'cards' ? 50 : 100)}
-${deck(`card ${a ? '' : 'back'} ${o || wr ? '' : 'shut'}`, `<div class="corner">${ses.kind === 'cards' && !w.n ? `<button class="knew" data-act="knew">${TICK}I know this</button>` : `<span class="pct">${pct(w)}%${k > 1 ? ` · try ${k}` : ''}</span>`}${o && meta(w) ? `<button class="ic flag" data-act="bug" data-id="${esc(id)}" aria-label="Report a mistake" title="Report a mistake">${FLAG}</button>` : ''}</div>
+${deck(`card ${a ? '' : 'back'} ${o || wr ? '' : 'shut'}`, `<div class="corner">${ses.kind === 'cards' && !w.n ? `<button class="knew" data-act="knew">${TICK}I know this</button>` : card.x ? '<span class="pct">review</span>' : `<span class="pct">${pct(w)}%${k > 1 ? ` · try ${k}` : ''}</span>`}${o && meta(w) ? `<button class="ic flag" data-act="bug" data-id="${esc(id)}" aria-label="Report a mistake" title="Report a mistake">${FLAG}</button>` : ''}</div>
 ${wr ? '' : '<span class="stamp know" aria-hidden="true">I know it</span><span class="stamp again" aria-hidden="true">Don’t know</span>'}
 <div id="focus" tabindex="-1" class="${o && !a ? 'side' : ''}"><p class="ask">${hear ? 'Write what you hear' : letter(w) ? (a ? 'How is this pronounced?' : 'Which letters are these?') : a ? 'What is this in English?' : wr ? 'Write it in German' : 'What is this in German?'}</p>${face}</div>
 ${a ? listenBtn(!o) : ''}${typing}${o ? `<div class="ans" tabindex="-1">${answer}</div>` : wr ? '' : '<p class="tip">Tap, or swipe either way</p>'}`, o || wr ? '' : 'data-act="reveal"')}

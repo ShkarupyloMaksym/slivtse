@@ -2360,8 +2360,10 @@ function next() {
   const { q, t } = ses, soon = l => l.sort((a, b) => a.at - b.at)[0];
   if (!q.length) return;
   let c = q.find(c => c.again && c.at <= t) || soon(q.filter(c => c.at <= t)) || q.find(c => !c.at) || soon(q.filter(c => c.min <= t));
+  // інших карток ще замало: беремо найближчу відкладену, аби не те саме слово двічі поспіль
+  c ||= soon(q.filter(c => c.id !== ses.seen.at(-1)));
   if (!c) {
-    // інших карток ще замало: повторюємо слово раунду, яке не бачили найдовше
+    // лишилося тільки щойно побачене слово: між його картками показуємо одне пройдене, яке не бачили найдовше
     const id = ses.ok.filter(id => find(id) && id !== ses.seen.at(-1) && !q.some(c => c.id === id)).sort((a, b) => ses.seen.lastIndexOf(a) - ses.seen.lastIndexOf(b))[0];
     c = id ? { id, d: ses.kind === 'cards' ? 'ab'[rnd(2)] : SIDE[ses.kind], x: true } : soon([...q]);
   }
@@ -3121,7 +3123,8 @@ ${ready() ? `<a class="btn quiet up" href="#settings">Усі слова ${LEVELS
 }
 
 /* ---------- навчання ---------- */
-const topRow = (total, k) => `<div class="top"><div class="track" role="progressbar" aria-label="Пройдено слів" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${ses.ok.length}"><i style="width:${Math.min(100, ses.steps / total * k)}%"></i></div><span>${ses.ok.length} з ${total}</span>${TTS && ses.kind !== 'hear' ? `<button class="ic" data-act="mute" aria-pressed="${!mute}" aria-label="Автоматичне озвучення" title="${mute ? 'Озвучення вимкнено' : 'Озвучення ввімкнено'}">${mute ? MUTED : SOUND}</button>` : ''}${ses.prev ? `<button class="ic" data-act="back" aria-label="Виправити останню відповідь" title="Виправити останню відповідь">${BACK}</button>` : ''}<button class="ic" data-act="stop" aria-label="Завершити навчання" title="Завершити">${CROSS}</button></div>`;
+// рахуємо правильні відповіді: у картках кожне слово питаємо двічі, з німецької й з української (k = 50)
+const topRow = (total, k) => { const all = total * 100 / k; return `<div class="top"><div class="track" role="progressbar" aria-label="Правильних відповідей" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${ses.steps}"><i style="width:${Math.min(100, ses.steps / all * 100)}%"></i></div><span>${ses.steps} з ${all}</span>${TTS && ses.kind !== 'hear' ? `<button class="ic" data-act="mute" aria-pressed="${!mute}" aria-label="Автоматичне озвучення" title="${mute ? 'Озвучення вимкнено' : 'Озвучення ввімкнено'}">${mute ? MUTED : SOUND}</button>` : ''}${ses.prev ? `<button class="ic" data-act="back" aria-label="Виправити останню відповідь" title="Виправити останню відповідь">${BACK}</button>` : ''}<button class="ic" data-act="stop" aria-label="Завершити навчання" title="Завершити">${CROSS}</button></div>`; };
 const wordP = (t, x = '', html) => `<p class="word ${t.length > 17 ? 'long xl' : t.length > 11 ? 'long' : ''}" ${x}>${html || esc(t)}</p>`;
 const listenBtn = (slow = true) => TTS ? `<div class="says"><button class="say" data-act="say">${SOUND}Послухати</button>${slow ? '<button class="say" data-act="slow">Повільно</button>' : ''}</div>` : '';
 // у сполучників одразу кажемо, де стоїть дієслово
@@ -3169,7 +3172,7 @@ function study() {
     : o ? `<button class="btn" data-act="easy"><span>← Знаю</span><small>${gain}</small></button><button class="btn hard" data-act="hard"><span>Не знаю →</span><small>покажу ще раз</small></button>`
     : '<button class="btn one" data-act="reveal">Показати переклад</button>';
   return `<section class="study ${wr ? 'write' : ''}">${topRow(total, ses.kind === 'cards' ? 50 : 100)}
-${deck(`card ${a ? '' : 'back'} ${o || wr ? '' : 'shut'}`, `<div class="corner">${ses.kind === 'cards' && !w.n ? `<button class="knew" data-act="knew">${TICK}Вже знаю</button>` : `<span class="pct">${pct(w)}%${k > 1 ? ` · спроба ${k}` : ''}</span>`}${o && meta(w) ? `<button class="ic flag" data-act="bug" data-id="${esc(id)}" aria-label="Помилка в слові" title="Помилка в слові">${FLAG}</button>` : ''}</div>
+${deck(`card ${a ? '' : 'back'} ${o || wr ? '' : 'shut'}`, `<div class="corner">${ses.kind === 'cards' && !w.n ? `<button class="knew" data-act="knew">${TICK}Вже знаю</button>` : card.x ? '<span class="pct">повторення</span>' : `<span class="pct">${pct(w)}%${k > 1 ? ` · спроба ${k}` : ''}</span>`}${o && meta(w) ? `<button class="ic flag" data-act="bug" data-id="${esc(id)}" aria-label="Помилка в слові" title="Помилка в слові">${FLAG}</button>` : ''}</div>
 ${wr ? '' : '<span class="stamp know" aria-hidden="true">Знаю</span><span class="stamp again" aria-hidden="true">Не знаю</span>'}
 <div id="focus" tabindex="-1" class="${o && !a ? 'side' : ''}"><p class="ask">${hear ? 'Напиши, що чуєш' : letter(w) ? (a ? 'Як це читається?' : 'Які це букви?') : a ? 'Як це українською?' : wr ? 'Напиши німецькою' : 'Як це німецькою?'}</p>${face}</div>
 ${a ? listenBtn(!o) : ''}${typing}${o ? `<div class="ans" tabindex="-1">${answer}</div>` : wr ? '' : '<p class="tip">Торкнися або змахни в будь-який бік</p>'}`, o || wr ? '' : 'data-act="reveal"')}

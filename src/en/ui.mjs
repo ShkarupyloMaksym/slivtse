@@ -147,7 +147,8 @@ export const runs = Object.fromEntries(`
 Вправи|Drills
 Сполучники|Conjunctions
 Твій тиждень|Your week
-Пройдено слів|Words done
+Правильних відповідей|Correct answers
+повторення|review
 Автоматичне озвучення|Automatic audio
 Озвучення вимкнено|Audio is off
 Озвучення ввімкнено|Audio is on

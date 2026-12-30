@@ -40,8 +40,10 @@ function next() {
   const { q, t } = ses, soon = l => l.sort((a, b) => a.at - b.at)[0];
   if (!q.length) return;
   let c = q.find(c => c.again && c.at <= t) || soon(q.filter(c => c.at <= t)) || q.find(c => !c.at) || soon(q.filter(c => c.min <= t));
+  // інших карток ще замало: беремо найближчу відкладену, аби не те саме слово двічі поспіль
+  c ||= soon(q.filter(c => c.id !== ses.seen.at(-1)));
   if (!c) {
-    // інших карток ще замало: повторюємо слово раунду, яке не бачили найдовше
+    // лишилося тільки щойно побачене слово: між його картками показуємо одне пройдене, яке не бачили найдовше
     const id = ses.ok.filter(id => find(id) && id !== ses.seen.at(-1) && !q.some(c => c.id === id)).sort((a, b) => ses.seen.lastIndexOf(a) - ses.seen.lastIndexOf(b))[0];
     c = id ? { id, d: ses.kind === 'cards' ? 'ab'[rnd(2)] : SIDE[ses.kind], x: true } : soon([...q]);
   }
