@@ -71,7 +71,7 @@ function drill(c, w, o, total) {
     const h = hole(w), form = w.ex.slice(h.at, h.at + h.len);
     c.opts ||= options(w);
     body = `<div id="focus" tabindex="-1"><p class="ask">Встав слово</p>${o ? pic(w) : ''}<p class="line" lang="de">${esc(w.ex.slice(0, h.at))}<span class="hole ${o ? 'on' : ''}">${o ? esc(form) : '&nbsp;'.repeat(9)}</span>${esc(w.ex.slice(h.at + h.len))}</p><p class="soft">${esc(w.exUk)}</p></div>${o ? `<div class="ans" tabindex="-1"><p class="verdict ${bad ? 'bad' : ''}" role="status">${bad ? `Твоя відповідь: <s lang="de">${esc(ses.typed)}</s>` : 'Правильно!'}</p><p class="uk">${deHtml(w)} – ${esc(w.uk)}</p>${listenBtn(false)}</div>` : ''}`;
-    acts = o ? `<button class="btn one" data-act="${bad ? 'hard' : 'easy'}" id="go">Далі</button>` : c.opts.filter(find).map(id => `<button class="btn quiet" data-act="choose" data-id="${esc(id)}" lang="de">${esc(find(id).de)}</button>`).join('');
+    acts = o ? `<button class="btn one" data-act="${bad ? 'hard' : 'easy'}" id="go">Далі</button>` : c.opts.map(([id, t]) => `<button class="btn quiet" data-act="choose" data-id="${esc(id)}" lang="de">${esc(t)}</button>`).join('');
   }
   return `<section class="study drill">${topRow(total, 100)}
 ${deck('card', `<span class="stamp know" aria-hidden="true"></span><span class="stamp again" aria-hidden="true"></span>${body}`)}

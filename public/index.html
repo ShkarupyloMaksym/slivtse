@@ -2463,8 +2463,52 @@ function hole(w) {
 // три схожі слова (іменник до іменника, дієслово до дієслова), щоб не вгадувати за формою
 const sort3 = w => w.art ? 'n' : /[a-zäöüß](en|ern|eln)$/.test(w.de) ? 'v' : 'x';
 function options(w) {
-  const near = mix(S.words.filter(o => o.id !== w.id && sort3(o) === sort3(w) && plain(o.de) !== plain(w.de)), o => topicOf(o) === topicOf(w) ? 0 : fits(o) ? .6 : 2);
-  return shuffle([w, ...near.slice(0, 3)]).map(o => o.id);
+  // усі варіанти стоять у тій самій формі, що й слово в реченні: «überweist», а не «überweisen»
+  const h = hole(w), form = w.ex.slice(h.at, h.at + h.len), base = bare(w), like = shape(w, form), up = !w.art && /^\p{Lu}/u.test(form);
+  const near = mix(S.words.filter(o => o.id !== w.id && plain(o.de) !== plain(w.de) && !o.de.includes(' … ')), o => (topicOf(o) === topicOf(w) ? 0 : fits(o) ? .6 : 2) + (like && /^sich /.test(o.de) !== /^sich /.test(w.de) ? 1.5 : 0) + (/^(t|part)$/.test(like) && FIXED.test(bare(o)) !== FIXED.test(base) ? 1 : 0));
+  const out = [[w.id, form]], seen = new Set([plain(form)]);
+  for (const o of near) {
+    const t = like ? shaped(o, like) : sort3(o) === sort3(w) && bare(o);
+    if (!t || seen.has(plain(t))) continue;
+    seen.add(plain(t)); out.push([o.id, up ? t[0].toUpperCase() + t.slice(1) : t]);
+    if (out.length === 4) break;
+  }
+  return shuffle(out);
+}
+const bare = w => w.de.replace(/^sich /, '');
+// прикметники й прислівники, схожі на дієслова
+const PLAINEN = /^(verschieden|angemessen|trocken|offen|selten|bescheiden|geschlossen|gestern|morgen|sieben|gelassen|zufrieden|nüchtern|verdorben|geschwollen|abgelegen|verlegen|inzwischen|modern|schüchtern|unbeholfen|vorhanden|umstritten|hingegen|aufgeschlossen|sondern|sofern)$/;
+const FIXED = /^(be|emp|ent|er|ge|ver|wider|zer|miss|über|unter)/;                       // невідокремлювані префікси: дієприкметник без ge-
+const SPLIT = /^(ab|an|auf|aus|bei|dar|durch|ein|fern|fest|her|hin|kennen|los|mit|nach|statt|teil|um|vor|weg|weh|weiter|zu|zurück|zusammen)/;
+// у «er»-формі змінюють корінь, тож звичайне правило для них хибне
+const SHIFT = /(geben|nehmen|sprechen|brechen|stechen|helfen|essen|fressen|messen|gessen|lesen|sehen|fahren|schlafen|tragen|schlagen|laden|lassen|halten|fallen|fehlen|stehlen|treffen|werfen|werben|sterben|gelten|braten|raten|backen|waschen|wachsen|laufen|treten|graben|fangen|geschehen|schelten|wissen|mögen|können|müssen|wollen|sollen|dürfen|werden|haben|sein|tun|schmelzen)$/;
+const WEAK = /^(arbeiten|kochen|lachen|suchen|machen|träumen|sammeln|putzen|lernen|spielen|warten|tanzen|feiern|malen|weinen|üben|sparen)$/;
+// сильні дієслова: їхній дієприкметник не на -t
+const STRONG = /(heben|schieben|gleichen|verlieren|frieren|schreiben|winden|scheiden|stehen|bieten|zeihen|lingen|ginnen|winnen|weisen|deihen|kommen)$/;
+// слова, які в множині майже не вживають
+const ONLY1 = /^(Hitze|Liebe|Bevölkerung|Kindheit|Gleichberechtigung|Einwanderung|Mülltrennung|Obdachlosigkeit|Auslastung|Verschmutzung|Erschöpfung|Dämmerung|Zuneigung|Umgebung|Einarbeitung|Tragweite|Teilhabe|Ausbeutung|Einsamkeit|Einbürgerung|Nachfrage|Gesundheit)$/;
+const NOTADJ = /^(hoffentlich|endlich|eigentlich|wenig|lediglich)$/;
+const isVerb = w => !w.art && sort3(w) === 'v' && /^\p{Ll}/u.test(w.de) && !PLAINEN.test(w.de);
+// у якій формі слово стоїть у реченні: '' – у словниковій
+function shape(w, form) {
+  const b = bare(w), f = form.toLowerCase();
+  if (f === b.toLowerCase()) return '';
+  if (w.art) return / (einen|einem|den|dem) $/.test(w.ex.slice(0, hole(w).at)) ? '' : 'pl';
+  if (!isVerb(w)) return f.startsWith(b.toLowerCase()) ? '+' + f.slice(b.length) : f.match(/e[rsnm]?$/) ? '+' + f.match(/e[rsnm]?$/)[0] : '';
+  return /^ge/.test(f) && !/^ge/.test(b) ? 'ge' : /st$/.test(f) && / du /.test(w.ex) ? 'st' : /t$/.test(f) ? /\b(ist|hat|haben|werden)\b/.test(w.ex) ? 'part' : 't' : /e$/.test(f) ? 'e' : 'stem';
+}
+// інше слово в такій самій формі; null – якщо за правилом її не утворити
+function shaped(o, like) {
+  const b = bare(o);
+  if (like === 'pl') return o.art === 'die' && /(ung|heit|keit|schaft|ion|[^eiaou]e)$/.test(b) && !ONLY1.test(b) ? b + (b.endsWith('e') ? 'n' : 'en') : null;
+  if (like[0] === '+') return !o.art && /(ig|lich|isch|bar|sam|los|voll|haft|iv)$/.test(b) && !NOTADJ.test(b) ? b + like.slice(1) : null;
+  if (!isVerb(o) || / /.test(b) || SPLIT.test(b)) return null;
+  const soft = /(eln|ern)$/.test(b), stem = b.slice(0, soft ? -1 : -2), e = !soft && /([td]|[^aeiouäöülrhmn][mn]|chn)$/.test(stem) ? 'e' : '';
+  if (like === 'stem') return soft ? stem : null;
+  if (like === 'e') return /(wissen|mögen|können|müssen|wollen|sollen|dürfen|sein|tun)$/.test(b) ? null : b.endsWith('eln') ? stem.slice(0, -2) + 'le' : stem + 'e';
+  if (like === 'ge') return WEAK.test(b) ? 'ge' + stem + e + 't' : null;
+  if (SHIFT.test(b) || like === 'part' && (STRONG.test(b) || !FIXED.test(b))) return null;
+  return stem + e + (like === 'st' && !/[sßzx]$/.test(stem) ? 'st' : 't');
 }
 // «Картинка»: чотири різні малюнки, найперше з тієї самої теми
 function pictures(w) {
@@ -2484,7 +2528,7 @@ function why(w) {
 function choose(id) {
   if (!ses || ses.open) return;
   const w = find(ses.q[0].id), art = ses.kind === 'art', ok = art ? id === w.art : id === w.id;
-  ses.typed = art ? id : find(id)?.de || ''; ses.typedId = id; ses.result = ok ? 'ok' : 'no'; ses.open = true;
+  ses.typed = art ? id : (ses.kind === 'gap' && ses.q[0].opts?.find(([i]) => i === id)?.[1]) || find(id)?.de || ''; ses.typedId = id; ses.result = ok ? 'ok' : 'no'; ses.open = true;
   if (art && ok) { if (TTS && !mute) say(full(w), true); return rate(true); }   // правильний артикль: одразу далі
   if (ses.kind === 'pick' && ok) return rate(true);
   render(); turn(); if (TTS && !mute) say(art || ses.kind === 'pick' ? full(w) : w.ex, true);
@@ -3101,7 +3145,7 @@ function drill(c, w, o, total) {
     const h = hole(w), form = w.ex.slice(h.at, h.at + h.len);
     c.opts ||= options(w);
     body = `<div id="focus" tabindex="-1"><p class="ask">Встав слово</p>${o ? pic(w) : ''}<p class="line" lang="de">${esc(w.ex.slice(0, h.at))}<span class="hole ${o ? 'on' : ''}">${o ? esc(form) : '&nbsp;'.repeat(9)}</span>${esc(w.ex.slice(h.at + h.len))}</p><p class="soft">${esc(w.exUk)}</p></div>${o ? `<div class="ans" tabindex="-1"><p class="verdict ${bad ? 'bad' : ''}" role="status">${bad ? `Твоя відповідь: <s lang="de">${esc(ses.typed)}</s>` : 'Правильно!'}</p><p class="uk">${deHtml(w)} – ${esc(w.uk)}</p>${listenBtn(false)}</div>` : ''}`;
-    acts = o ? `<button class="btn one" data-act="${bad ? 'hard' : 'easy'}" id="go">Далі</button>` : c.opts.filter(find).map(id => `<button class="btn quiet" data-act="choose" data-id="${esc(id)}" lang="de">${esc(find(id).de)}</button>`).join('');
+    acts = o ? `<button class="btn one" data-act="${bad ? 'hard' : 'easy'}" id="go">Далі</button>` : c.opts.map(([id, t]) => `<button class="btn quiet" data-act="choose" data-id="${esc(id)}" lang="de">${esc(t)}</button>`).join('');
   }
   return `<section class="study drill">${topRow(total, 100)}
 ${deck('card', `<span class="stamp know" aria-hidden="true"></span><span class="stamp again" aria-hidden="true"></span>${body}`)}
