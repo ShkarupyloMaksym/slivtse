@@ -47,14 +47,12 @@ function mind(gain = 0) {
 <span class="mb" aria-hidden="true">${kinds.map(([k, , v]) => v ? `<i class="${k}" style="flex-grow:${v}"></i>` : '').join('')}</span>${n ? `<span class="ml">${kinds.map(([k, t, v]) => `<span class="${k}">${t} ${v}</span>`).join('')}</span>` : ''}
 <span class="soft">${forecast(c[0])}</span></a>`;
 }
-// головна кнопка: сьогоднішній урок, незакінчений або ще один
+// головна кнопка – стежка: пройдені уроки, кіт на сьогоднішньому, далі наступні
 function lessonBtn() {
-  const on = kept(), done = today().l || 0, cat = `<span class="lc">${catPeek(done && !on ? 'yes' : 'idle')}</span>`;
-  if (on) return `<button class="lesson-go" data-act="lesson">${cat}<span><strong>Продовжити урок</strong><small>пройдено ${on.done} з ${on.n}</small></span></button>`;
-  const ch = choice(), n = ch.neu.length, m = ch.old.length;
-  if (!n && !m) return '';
-  const what = [n && `${n} ${pl(n, 'нове слово', 'нові слова', 'нових слів')}`, m && `${m} на повторення`, ch.sc && `сцена «${ch.sc.title}»`].filter(Boolean).join(', ');
-  return `<button class="lesson-go ${done ? 'extra' : ''}" data-act="lesson">${cat}<span><strong>${done ? 'Ще один урок' : 'Урок дня'}</strong><small>≈ ${minutes(ch)} ${pl(minutes(ch), 'хвилина', 'хвилини', 'хвилин')}: ${what}</small></span></button>`;
+  const on = kept(), done = today().l || 0, no = scDone(lvl()) + 1, sc = sceneAt();
+  if (!on) { const { neu, old } = choice(); if (!neu.length && !old.length) return ''; }
+  const from = Math.max(1, no - 2), way = Array.from({ length: 5 }, (_, i) => from + i).map(n => n < no ? `<i class="was">${TICK}</i>` : n > no ? `<i>${n}</i>` : `<i class="now">${catPeek(done && !on ? 'yes' : 'idle')}</i>`).join('');
+  return `<button class="lesson-go" data-act="lesson"><span class="way" aria-hidden="true">${way}</span>${sc ? `<strong>${esc(sc.title)}</strong>` : ''}<span class="btn">${on ? `Продовжити урок ${no}` : `Почати урок ${no}`}</span></button>`;
 }
 function home() {
   if (!opt('lvl')) return askLevel();

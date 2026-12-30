@@ -25,7 +25,6 @@ function choice() {
   const old = [...due, ...mix(pool.filter(w => w.n && !isDue(w)), w => pct(w) / 25)].slice(0, size - neu.length);
   return { neu, old, sc };
 }
-const minutes = ({ neu, old }) => Math.max(2, Math.round((neu.length * 3 + old.length + 1) * .3));
 
 /* ---------- завдання ---------- */
 // речення по словах; null – задовге, закоротке або з кількох речень

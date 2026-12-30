@@ -386,18 +386,12 @@ export const runs = Object.fromEntries(`
 Ти вже пам’ятаєш приблизно|You already remember about
 На всіх рівнях ти пам’ятаєш приблизно|On all levels you remember about
 Попереду рівень|Coming up: level
-Продовжити урок|Continue the lesson
-пройдено|done
+Продовжити урок|Continue lesson
+Почати урок|Start lesson
 нове слово|new word
 нові слова|new words
 нових слів|new words
-на повторення|to review
-сцена|scene
 Ще один урок|Another lesson
-Урок дня|Lesson of the day
-хвилина|minute
-хвилини|minutes
-хвилин|minutes
 Це вже звичка|That’s a habit now
 Так тримати|Keep it up
 Вправи за темою|Drills by topic
