@@ -3262,7 +3262,8 @@ ${v.length > 1 ? `<h3><label for="s-who">Голос</label></h3><select class="f
 ${flip('data-opt="cat" id="s-cat"', opt('cat'), 'Кіт на картці', 'радіє правильним відповідям')}${TGA ? flip('data-opt="buzz" id="s-buzz"', opt('buzz'), 'Вібрація', 'легкий відгук після відповіді') : ''}</section>
 ${box ? `<section class="box">${boxHead(drawn('Nachricht'), 'Telegram')}${icon ? '<button class="btn quiet" data-act="icon">Іконка на головний екран</button>' : ''}<p class="note"><strong>Хмара Telegram:</strong> <span id="sync" role="status">${esc(note)}</span></p><button class="btn quiet" data-act="sync">Зберегти зараз</button></section>` : ''}
 <section class="box">${boxHead(drawn('Fortschritt'), 'Мій прогрес')}<p class="soft">Код прогресу допоможе перенести навчання в інший браузер або зберегти копію. Власні фото до слів у нього не входять.</p>
-<div class="row"><button class="btn quiet" data-act="copy">Скопіювати код</button><button class="btn quiet" data-act="paste">Вставити код</button><button class="btn hard" data-act="reset">Почати спочатку</button></div></section></div>`;
+<div class="row"><button class="btn quiet" data-act="copy">Скопіювати код</button><button class="btn quiet" data-act="paste">Вставити код</button><button class="btn hard" data-act="reset">Скинути відсотки</button></div>
+<h3>Почати з самого початку</h3><p class="soft">Зітре прогрес, налаштування й власні слова. Кіт знову привітається й запитає твій рівень.</p><button class="btn hard" data-act="restart">Почати спочатку</button></section></div>`;
 }
 
 /* ---------- показ ---------- */
@@ -3782,9 +3783,9 @@ function openCode(text = '') {
   $('#xfer').showModal(); $('#x-code').focus(); if (text) $('#x-code').select();
 }
 // замінити весь стан із можливістю повернути
-function swap(next, text) {
+function swap(next, text, photos = true) {
   const old = S, img = Object.fromEntries(S.words.filter(w => w.img).map(w => [w.id, w.img]));
-  next.words.forEach(w => { if (img[w.id] && !w.img) w.img = img[w.id]; });
+  if (photos) next.words.forEach(w => { if (img[w.id] && !w.img) w.img = img[w.id]; });
   S = { ...next, base: old.base }; ses = null; conj = null; save(); applyLook(); render();
   toast(text, () => { S = { ...old, base: S.base }; save(); applyLook(); render(); });
 }
@@ -3797,6 +3798,12 @@ $('#xform').addEventListener('submit', e => {
   } catch { $('#x-err').textContent = 'Це не схоже на код прогресу. Скопіюй його повністю.'; }
 });
 const wipe = () => swap({ ...S, log: {}, cj: {}, words: S.words.map(w => ({ ...w, ...blank() })) }, 'Прогрес скинуто.');
+// зовсім з початку: набір як у нової людини, знову вітання кота й питання про рівень
+function restart() {
+  quiz = null; query = ''; sort = ''; listTopic = 'all';
+  swap(fresh(), 'Усе стерто, починаємо з початку.', false);
+  location.hash = '#learn'; scrollTo(0, 0);
+}
 
 /* ---------- Telegram: у міні-застосунку прогрес іде ще й у хмару Telegram, тож спільний для телефона й комп’ютера ---------- */
 const inTG = (() => { try { return /tgWebApp/.test(location.hash) || !!sessionStorage.getItem('__telegram__initParams'); } catch { return false; } })();
@@ -3962,7 +3969,8 @@ const act = {
   knew, knewInfo, bug: openBug, 'close-bug': () => $('#bug').close(),
   icon() { try { TGA.addToHomeScreen(); } catch { toast('Ця версія Telegram не вміє додавати іконку.'); } },
   sync: () => sync(true), copy: copyCode, paste: () => openCode(), 'close-x': () => $('#xfer').close(),
-  reset: () => toast('Скинути весь прогрес? Слова залишаться.', wipe, 'Скинути')
+  reset: () => toast('Скинути весь прогрес? Слова залишаться.', wipe, 'Скинути'),
+  restart: () => toast('Стерти прогрес, налаштування й власні слова та почати з вибору рівня?', restart, 'Стерти все')
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act[b.dataset.act](b.dataset.id || b.closest('[data-id]')?.dataset.id); });
 // друге натискання на налаштування повертає на головну

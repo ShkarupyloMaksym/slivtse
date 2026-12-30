@@ -188,7 +188,8 @@ ${v.length > 1 ? `<h3><label for="s-who">Голос</label></h3><select class="f
 ${flip('data-opt="cat" id="s-cat"', opt('cat'), 'Кіт на картці', 'радіє правильним відповідям')}${TGA ? flip('data-opt="buzz" id="s-buzz"', opt('buzz'), 'Вібрація', 'легкий відгук після відповіді') : ''}</section>
 ${box ? `<section class="box">${boxHead(drawn('Nachricht'), 'Telegram')}${icon ? '<button class="btn quiet" data-act="icon">Іконка на головний екран</button>' : ''}<p class="note"><strong>Хмара Telegram:</strong> <span id="sync" role="status">${esc(note)}</span></p><button class="btn quiet" data-act="sync">Зберегти зараз</button></section>` : ''}
 <section class="box">${boxHead(drawn('Fortschritt'), 'Мій прогрес')}<p class="soft">Код прогресу допоможе перенести навчання в інший браузер або зберегти копію. Власні фото до слів у нього не входять.</p>
-<div class="row"><button class="btn quiet" data-act="copy">Скопіювати код</button><button class="btn quiet" data-act="paste">Вставити код</button><button class="btn hard" data-act="reset">Почати спочатку</button></div></section></div>`;
+<div class="row"><button class="btn quiet" data-act="copy">Скопіювати код</button><button class="btn quiet" data-act="paste">Вставити код</button><button class="btn hard" data-act="reset">Скинути відсотки</button></div>
+<h3>Почати з самого початку</h3><p class="soft">Зітре прогрес, налаштування й власні слова. Кіт знову привітається й запитає твій рівень.</p><button class="btn hard" data-act="restart">Почати спочатку</button></section></div>`;
 }
 
 /* ---------- показ ---------- */

@@ -365,6 +365,13 @@ export const runs = Object.fromEntries(`
 Ця версія Telegram не вміє додавати іконку|This Telegram version can’t add an icon
 Скинути весь прогрес? Слова залишаться|Reset all progress? The words will stay
 Скинути|Reset
+Скинути відсотки|Reset percentages
+Почати з самого початку|Start from the very beginning
+Зітре прогрес, налаштування й власні слова. Кіт знову привітається й запитає твій рівень|This erases your progress, settings and own words. The cat will greet you again
+Стерти прогрес, налаштування й власні слова та почати з вибору рівня?|Erase progress, settings and own words and start from the beginning?
+Стерти прогрес, налаштування й власні слова та почати з вибору рівня|Erase progress, settings and own words and start from the beginning
+Стерти все|Erase all
+Усе стерто, починаємо з початку|Everything erased, starting afresh
 Залиш хоча б одну тему|Keep at least one topic
 Вставити в речення|Use in sentences
 До сполучників|Back to conjunctions

@@ -144,9 +144,9 @@ function openCode(text = '') {
   $('#xfer').showModal(); $('#x-code').focus(); if (text) $('#x-code').select();
 }
 // замінити весь стан із можливістю повернути
-function swap(next, text) {
+function swap(next, text, photos = true) {
   const old = S, img = Object.fromEntries(S.words.filter(w => w.img).map(w => [w.id, w.img]));
-  next.words.forEach(w => { if (img[w.id] && !w.img) w.img = img[w.id]; });
+  if (photos) next.words.forEach(w => { if (img[w.id] && !w.img) w.img = img[w.id]; });
   S = { ...next, base: old.base }; ses = null; conj = null; save(); applyLook(); render();
   toast(text, () => { S = { ...old, base: S.base }; save(); applyLook(); render(); });
 }
@@ -159,3 +159,9 @@ $('#xform').addEventListener('submit', e => {
   } catch { $('#x-err').textContent = 'Це не схоже на код прогресу. Скопіюй його повністю.'; }
 });
 const wipe = () => swap({ ...S, log: {}, cj: {}, words: S.words.map(w => ({ ...w, ...blank() })) }, 'Прогрес скинуто.');
+// зовсім з початку: набір як у нової людини, знову вітання кота й питання про рівень
+function restart() {
+  quiz = null; query = ''; sort = ''; listTopic = 'all';
+  swap(fresh(), 'Усе стерто, починаємо з початку.', false);
+  location.hash = '#learn'; scrollTo(0, 0);
+}

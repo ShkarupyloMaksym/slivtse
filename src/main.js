@@ -26,7 +26,8 @@ const act = {
   knew, knewInfo, bug: openBug, 'close-bug': () => $('#bug').close(),
   icon() { try { TGA.addToHomeScreen(); } catch { toast('Ця версія Telegram не вміє додавати іконку.'); } },
   sync: () => sync(true), copy: copyCode, paste: () => openCode(), 'close-x': () => $('#xfer').close(),
-  reset: () => toast('Скинути весь прогрес? Слова залишаться.', wipe, 'Скинути')
+  reset: () => toast('Скинути весь прогрес? Слова залишаться.', wipe, 'Скинути'),
+  restart: () => toast('Стерти прогрес, налаштування й власні слова та почати з вибору рівня?', restart, 'Стерти все')
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act[b.dataset.act](b.dataset.id || b.closest('[data-id]')?.dataset.id); });
 // друге натискання на налаштування повертає на головну
