@@ -3,7 +3,8 @@ const act = {
   start: () => start(ses?.kind || 'cards'), write: () => start('write'), art: () => start('art'), gap: () => start('gap'), hear: () => start('hear'), pick: () => start('pick'),
   hardest() { S.topic = 'hard'; save(); start('cards'); },
   reveal: () => reveal(), choose, back, easy: () => rate(true), hard: () => rate(false), giveup: () => check(''),
-  stop() { ses = null; if (TTS) speechSynthesis.cancel(); render(); scrollTo(0, 0); },
+  // з карток сполучників повертаємося до їхньої сторінки
+  stop() { conj = ses?.link ? { hub: true } : null; ses = null; if (TTS) speechSynthesis.cancel(); render(); scrollTo(0, 0); },
   conjSay: () => say(whole1(CONJ[conj.q[0].i])),
   say: id => say(spoken(find(id || ses.q[0].id))), slow: id => say(spoken(find(id || ses.q[0].id)), false, true),
   festSay() { const [art, de] = fest() || []; if (de) say(full({ art, de })); },
@@ -21,7 +22,7 @@ const act = {
   manual() { const v = $('#q-word').value.trim(); mode(false); if (v) { $(/[а-яіїєґ]/i.test(v) ? '#f-uk' : '#f-de').value = v; preview(); } $('#f-de').focus(); },
   undo() { const f = undo; undo = null; $('#toast').hidden = true; f?.(); },
   hello() { S.hi = true; save(); render(); scrollTo(0, 0); },
-  level(i) { pickLevel(+i); render(); scrollTo(0, 0); }, test, answer, take, conj: conjStart, conjPick, conjNext, conjStop() { conj = null; if (TTS) speechSynthesis.cancel(); render(); scrollTo(0, 0); }, quit() { quiz = null; render(); scrollTo(0, 0); },
+  level(i) { pickLevel(+i); render(); scrollTo(0, 0); }, test, answer, take, conj: conjHub, conjLearn, conjSent, conjPick, conjNext, conjStop() { conj = conj && !conj.hub ? { hub: true } : null; if (TTS) speechSynthesis.cancel(); render(); scrollTo(0, 0); }, quit() { quiz = null; render(); scrollTo(0, 0); },
   knew, knewInfo, bug: openBug, 'close-bug': () => $('#bug').close(),
   icon() { try { TGA.addToHomeScreen(); } catch { toast('Ця версія Telegram не вміє додавати іконку.'); } },
   sync: () => sync(true), copy: copyCode, paste: () => openCode(), 'close-x': () => $('#xfer').close(),
@@ -30,6 +31,8 @@ const act = {
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act[b.dataset.act](b.dataset.id || b.closest('[data-id]')?.dataset.id); });
 // друге натискання на налаштування повертає на головну
 document.addEventListener('click', e => { if (e.target.closest('.gear') && view() === 'settings') { e.preventDefault(); location.hash = '#learn'; } });
+// «Навчання» зі сторінки сполучників веде на головну
+document.addEventListener('click', e => { if (conj?.hub && view() === 'learn' && e.target.closest('a[href="#learn"]')) act.conjStop(); });
 // рядок тем довший за вузьке вікно: коліщатко миші гортає його вбік
 app.addEventListener('wheel', e => {
   const l = e.target.closest('.topics');
@@ -45,7 +48,7 @@ document.addEventListener('change', e => {
   else if (t.dataset.opt === 'lang') { save(); langNow(v); goLang(v); }
   else if ('low' in t.dataset) setOpt('low', on ? 'on' : 'off');
   else if (t.dataset.aim) { const a = opt('aim').filter(k => k !== t.dataset.aim); setOpt('aim', on ? [...a, t.dataset.aim] : a); }
-  else if (t.dataset.opt) { setOpt(t.dataset.opt, t.type === 'checkbox' ? on : isNaN(v) ? v : +v); if (t.dataset.opt === 'look') applyLook(); if (t.dataset.opt === 'conj') conjStart(); }
+  else if (t.dataset.opt) { setOpt(t.dataset.opt, t.type === 'checkbox' ? on : isNaN(v) ? v : +v); if (t.dataset.opt === 'look') applyLook(); if (t.dataset.opt === 'conj') conjHub(); }
   else if (t.dataset.topic) {
     const id = t.dataset.topic;
     if (!on && !S.words.some(w => topicOf(w) !== id && fits(w) && !hidden(topicOf(w)))) { t.checked = true; return toast('Залиш хоча б одну тему.'); }

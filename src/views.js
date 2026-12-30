@@ -50,6 +50,8 @@ ${ready() ? `<a class="btn quiet up" href="#settings">Усі слова ${LEVELS
 const topRow = (total, k) => `<div class="top"><div class="track" role="progressbar" aria-label="Пройдено слів" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${ses.ok.length}"><i style="width:${Math.min(100, ses.steps / total * k)}%"></i></div><span>${ses.ok.length} з ${total}</span>${TTS && ses.kind !== 'hear' ? `<button class="ic" data-act="mute" aria-pressed="${!mute}" aria-label="Автоматичне озвучення" title="${mute ? 'Озвучення вимкнено' : 'Озвучення ввімкнено'}">${mute ? MUTED : SOUND}</button>` : ''}${ses.prev ? `<button class="ic" data-act="back" aria-label="Виправити останню відповідь" title="Виправити останню відповідь">${BACK}</button>` : ''}<button class="ic" data-act="stop" aria-label="Завершити навчання" title="Завершити">${CROSS}</button></div>`;
 const wordP = (t, x = '', html) => `<p class="word ${t.length > 17 ? 'long xl' : t.length > 11 ? 'long' : ''}" ${x}>${html || esc(t)}</p>`;
 const listenBtn = (slow = true) => TTS ? `<div class="says"><button class="say" data-act="say">${SOUND}Послухати</button>${slow ? '<button class="say" data-act="slow">Повільно</button>' : ''}</div>` : '';
+// у сполучників одразу кажемо, де стоїть дієслово
+const verb = w => meta(w) && Object.hasOwn(LINKS, w.de) ? `<p class="verb">${LINKS[w.de][1]}</p>` : '';
 const exHtml = w => (w.ex ? `<p class="ex" lang="de">${esc(w.ex)}</p>` : '') + (w.exUk ? `<p class="soft">${esc(w.exUk)}</p>` : '');
 const deck = (c, body, attr = '') => `<div class="deck ${opt('cat') ? 'with-cat' : ''}">${opt('cat') ? catPeek(ses?.mood || '') : ''}<div class="${c}" ${attr}>${body}</div></div>`;
 const EAR = '<button class="ear" data-act="say" aria-label="Послухати ще раз"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>';
@@ -87,7 +89,7 @@ function study() {
     : '';
   const typing = wr && !o ? `<form id="typing" novalidate autocomplete="off"><input class="field" id="t-word" lang="de" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Німецьке слово" placeholder="${w.art ? 'слово з артиклем' : 'німецьке слово'}"><div class="chips">${[...(w.art ? ['der', 'die', 'das'] : []), 'ä', 'ö', 'ü', 'ß'].map(c => `<button type="button" class="${c}" data-chip="${c}" lang="de">${c}</button>`).join('')}</div></form>` : '';
   const face = hear ? (o ? pic(w) : EAR + '<button class="say" data-act="slow">Повільно</button>') : a ? tab + wordP(w.de, 'lang="de"') : `${letter(w) ? '' : pic(w)}${wordP(w.uk)}`;
-  const answer = a ? `<div class="side">${pic(w)}<div>${verdict}<p class="uk">${esc(w.uk)}</p>${exHtml(w)}</div></div>` : `${verdict}${tab}${wordP(w.de, 'lang="de"', bad && ses.typed && marks(ses.typed, w))}${hear ? `<p class="uk">${esc(w.uk)}</p>` : ''}${listenBtn()}${exHtml(w)}`;
+  const answer = a ? `<div class="side">${pic(w)}<div>${verdict}<p class="uk">${esc(w.uk)}</p>${verb(w)}${exHtml(w)}</div></div>` : `${verdict}${tab}${wordP(w.de, 'lang="de"', bad && ses.typed && marks(ses.typed, w))}${hear ? `<p class="uk">${esc(w.uk)}</p>` : ''}${listenBtn()}${verb(w)}${exHtml(w)}`;
   const gain = plus > 0 ? `+${plus}%` : 'правильно';
   const acts = wr ? (o ? `<button class="btn ${bad ? '' : 'one'}" data-act="${bad ? 'hard' : 'easy'}" id="go">Далі</button>${bad ? '<button class="btn quiet" data-act="easy">Зарахувати<small>це теж правильно</small></button>' : ''}` : '<button class="btn" form="typing">Перевірити</button><button class="btn hard" data-act="giveup">Не знаю</button>')
     : o ? `<button class="btn" data-act="easy"><span>← Знаю</span><small>${gain}</small></button><button class="btn hard" data-act="hard"><span>Не знаю →</span><small>покажу ще раз</small></button>`
@@ -108,7 +110,7 @@ function finish() {
 <div class="plot"><div class="hello">${catSit()}<p class="bubble" lang="de">${de}</p></div><div class="beds">${l.map((w, i) => `<button data-act="info" data-id="${esc(w.id)}" style="--i:${i}" aria-label="${esc(full(w))}, ${pct(w)}%">${sprout(w)}</button>`).join('')}</div></div>
 <h1 id="focus" tabindex="-1">${uk}</h1><p class="lead soft">З першої спроби – ${n} з ${l.length}.${bad.length ? free ? ' Слова з помилками траплятимуться частіше.' : ' Слова з помилками повернуться вже завтра.' : !free && l.every(w => pct(w) <= ses.was[w.id] && pct(w) < 100) ? ' Відсотки цих слів сьогодні вже зросли, далі – завтра: вони додаються раз на день.' : ''}</p>
 <ul class="tough">${l.map(w => `<li>${rowBtn(w, `<span class="diff">${free ? '' : `<b>${pct(w)}%</b>${pct(w) === ses.was[w.id] ? '' : ` <em>${pct(w) > ses.was[w.id] ? '+' : '−'}${Math.abs(pct(w) - ses.was[w.id])}</em>`}`}<small>${tries(w) === 1 ? 'з 1-ї спроби' : `спроб: ${tries(w)}`}</small></span>`)}</li>`).join('')}</ul>
-<div class="row"><button class="btn" data-act="${kind === 'cards' ? 'start' : kind}">Наступний раунд</button><button class="btn quiet" data-act="stop">На головну</button></div>${ses.prev ? `<button class="say" data-act="back">${BACK}Виправити останню відповідь</button>` : ''}</section>`;
+<div class="row">${ses.link ? '<button class="btn" data-act="conjSent">Вставити в речення</button><button class="btn quiet" data-act="stop">До сполучників</button>' : `<button class="btn" data-act="${kind === 'cards' ? 'start' : kind}">Наступний раунд</button><button class="btn quiet" data-act="stop">На головну</button>`}</div>${ses.prev ? `<button class="say" data-act="back">${BACK}Виправити останню відповідь</button>` : ''}</section>`;
 }
 
 /* ---------- мої слова ---------- */
@@ -142,7 +144,7 @@ const nextTime = w => {
   return n === 1 ? 'Повторення завтра' : `Повторення через ${days(n)}`;
 };
 const infoHtml = w => `<button class="ic x" data-act="close-info" aria-label="Закрити">${CROSS}</button>${cover(pic(w), 'wide')}
-${meta(w) ? `<p class="soft where">${LEVELS[rankOf(w)]} · ${topicName(topicOf(w))}</p>` : ''}<h2 id="it">${deHtml(w)}</h2><p class="uk">${esc(w.uk)}</p>${listenBtn()}${exHtml(w)}
+${meta(w) ? `<p class="soft where">${LEVELS[rankOf(w)]} · ${topicName(topicOf(w))}</p>` : ''}<h2 id="it">${deHtml(w)}</h2><p class="uk">${esc(w.uk)}</p>${listenBtn()}${verb(w)}${exHtml(w)}
 <dl><dt>З німецької</dt><dd><i><b style="width:${w.a * 20}%"></b></i>${Math.round(w.a * 20)}%</dd><dt>З української</dt><dd><i><b style="width:${w.b * 20}%"></b></i>${Math.round(w.b * 20)}%</dd></dl>
 <p class="note">${nextTime(w)}.${w.n ? ` Відповідей: ${w.n}, помилок: ${w.bad}.` : ''}</p>
 ${pct(w) < 100 ? `<button class="btn quiet one" data-act="knewInfo" data-id="${esc(w.id)}">${TICK}Вже знаю це слово</button>` : ''}<div class="row"><button class="btn quiet" data-act="edit" data-id="${esc(w.id)}">${EDIT}Змінити</button><button class="btn hard" data-act="del" data-id="${esc(w.id)}">${BIN}Видалити</button></div>${meta(w) ? `<button class="say" data-act="bug" data-id="${esc(w.id)}">${FLAG}Помилка в слові</button>` : ''}`;
@@ -193,7 +195,7 @@ ${box ? `<section class="box">${boxHead(drawn('Nachricht'), 'Telegram')}${icon ?
 const view = () => ['words', 'progress', 'settings'].find(v => '#' + v === location.hash) || 'learn';
 function render() {
   const v = view(), b = document.body.classList;
-  b.toggle('learn', v === 'learn' && (quiz ? !quiz.done : conj ? conj.q.length > 0 : !!ses?.q.length)); b.toggle('at-home', v === 'learn' && !ses && !quiz && !conj); b.toggle('swipe', v === 'learn' && ses?.kind === 'cards' && !!ses.q.length);
+  b.toggle('learn', v === 'learn' && (quiz ? !quiz.done : conj ? conj.q?.length > 0 : !!ses?.q.length)); b.toggle('at-home', v === 'learn' && !ses && !quiz && !conj); b.toggle('swipe', v === 'learn' && ses?.kind === 'cards' && !!ses.q.length);
   app.innerHTML = v === 'words' ? list() : v === 'progress' ? progress() : v === 'settings' ? settings() : quiz ? quizView() : conj ? conjView() : ses ? study() : home();
   if (v === 'words') watchRows();
   document.querySelectorAll('nav a, .gear').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));

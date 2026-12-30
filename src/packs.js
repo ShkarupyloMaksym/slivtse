@@ -1320,7 +1320,24 @@ const PACKS = [
 ['','zudem','до того ж, крім того','Der Weg ist lang und zudem steil.','Шлях довгий і до того ж крутий.','🧗'],
 ['','insbesondere','особливо, зокрема','Das betrifft insbesondere junge Familien.','Це стосується зокрема молодих родин.','🔍'],
 ['','stets','завжди, незмінно','Er ist stets gut vorbereitet.','Він завжди добре підготовлений.','📋'],
-['','allenfalls','щонайбільше, хіба що','Das kostet allenfalls zehn Euro.','Це коштує щонайбільше десять євро.','🤏']]]
+['','allenfalls','щонайбільше, хіба що','Das kostet allenfalls zehn Euro.','Це коштує щонайбільше десять євро.','🤏']]],
+['B1','b1conj',[
+['','weil','тому що, бо','Ich bleibe zu Hause, weil ich krank bin.','Я залишаюся вдома, бо хворію.','💭'],
+['','damit','щоб (мета)','Ich erkläre es noch einmal, damit alle es verstehen.','Я поясню ще раз, щоб усі зрозуміли.','🎯'],
+['','während','поки, у той час як','Während ich koche, hört er Musik.','Поки я готую, він слухає музику.','⏳'],
+['','bevor','перш ніж, до того як','Iss etwas, bevor du gehst.','Поїж щось, перш ніж іти.','⏮️'],
+['','nachdem','після того як','Nachdem wir gegessen hatten, gingen wir spazieren.','Після того як ми поїли, ми пішли гуляти.','⏭️'],
+['','sondern','а, але (після заперечення)','Das ist nicht rot, sondern orange.','Це не червоне, а помаранчеве.','🔀']]],
+['B2','b2conj',[
+['','sofern','за умови, що; якщо','Ich komme mit, sofern ich Zeit habe.','Я піду з вами, якщо матиму час.','☑️'],
+['','indem','тим, що; у такий спосіб, що','Man lernt am besten, indem man viel spricht.','Найкраще вчитися, багато розмовляючи.','🛠️'],
+['','sodass','так що (наслідок)','Es schneite stark, sodass die Schule ausfiel.','Йшов сильний сніг, так що занять у школі не було.','🌨️'],
+['','je … desto','що …, то …','Je mehr ich lese, desto mehr verstehe ich.','Що більше я читаю, то більше розумію.','📈'],
+['','weder … noch','ні …, ні …','Er trinkt weder Kaffee noch Tee.','Він не п’є ні кави, ні чаю.','🚫'],
+['','sowohl … als auch','як …, так і …','Sie spricht sowohl Englisch als auch Polnisch.','Вона говорить як англійською, так і польською.','➕'],
+['','zwar … aber','хоч і …, але …','Das Zimmer ist zwar klein, aber hell.','Кімната хоч і маленька, але світла.','⚖️']]],
+['B2','b2link',[
+['','teilweise','частково','Die Straße ist teilweise gesperrt.','Вулицю частково перекрито.','🧩']]]
 ];
 const LEVELS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1'];
 // рівні перших 215 слів за порядком тем: 2 – A2, 3 – B1, 4 – B2, 5 – C1
@@ -1353,7 +1370,7 @@ const SORT = {
 // те саме для A2, B1 і B2
 const SORT2 = {
   a2act: 'vergessen, sich erinnern, versuchen, passieren, verlieren, sich beeilen, ändern, vergleichen, bestätigen, anbieten, empfehlen, verschieben, beenden, wechseln, erreichen, Lösung, Ziel, Meinung, Sache, Nachricht, Vorschlag, Unterschied',
-  a2link: 'plötzlich, endlich, wahrscheinlich, deshalb, fast, hoffentlich, mindestens, sogar, anders, außerdem, besonders, eigentlich, genug, niemand, überall, wirklich, zuerst, zuletzt, wenigstens, natürlich, meistens',
+  a2link: 'plötzlich, endlich, wahrscheinlich, fast, hoffentlich, mindestens, sogar, anders, außerdem, besonders, eigentlich, genug, niemand, überall, wirklich, zuerst, zuletzt, wenigstens, natürlich, meistens',
   a2adj: 'verschieden, schwierig, sicher, stark, schwach, dick, dünn, voll, leer, weich, hart, dunkel',
   a2people: 'Nachbar, Verwandten, nett, fleißig, arm, reich, berühmt, beliebt, klug, dumm, faul, freundlich, streng, streiten, traurig, Angst, sich ärgern, weinen, verliebt, zufrieden, sich beschweren, sich kümmern',
   a2home: 'Vermieter, Heizung, reparieren, Müll, Haushalt, Erdgeschoss, putzen, aufräumen, Wand, Umzug, Keller, Handtuch, Wäsche, Seife, Schere, schmutzig, sauber, wecken',
@@ -1368,9 +1385,10 @@ const SORT2 = {
   a2free: 'Eintrittskarte, Verein, malen, Ausstellung, Wettbewerb, Traum, träumen, Witz, Wunsch, schenken, Fest, Spaß, sammeln, zeichnen, spannend, langweilig, stattfinden'
 };
 const SORT3 = {
+  b1conj: 'obwohl, trotzdem',
   b1act: 'vermeiden, Verhalten, verzichten, Eindruck, sich weigern, feststellen, ablehnen, Gewohnheit, vorschlagen, sich entscheiden, überprüfen, gelingen, verbieten, sich irren, Entscheidung, hinweisen, sich bemühen, ersetzen, widersprechen',
   b1cause: 'Zusammenhang, Voraussetzung, Vorteil, Nachteil, Ursache, Folge, Möglichkeit, Ausnahme, Zweck, Absicht, Einfluss, Maßnahme, entstehen, verursachen, abhängig, erfordern, Herausforderung, Entwicklung, beeinflussen, verhindern',
-  b1link: 'allerdings, inzwischen, trotzdem, übrigens, jedoch, obwohl, eindeutig, ausschließlich, vermutlich, mittlerweile, selten, gemeinsam, gründlich',
+  b1link: 'allerdings, inzwischen, übrigens, jedoch, eindeutig, ausschließlich, vermutlich, mittlerweile, selten, gemeinsam, gründlich',
   b1job: 'Vorstellungsgespräch, Arbeitgeber, Fähigkeit, einstellen, Weiterbildung, Lebenslauf, Probezeit, befristet, Abschluss, zuverlässig, Fremdsprache, fließend, Nachhilfe, Aussprache, sich konzentrieren',
   b1work: 'Überstunde, Besprechung, erledigen, Feierabend, Arbeitszeit, anstrengend, Schicht, Betrieb, Werkzeug, vertreten, Zusammenarbeit, Betriebsrat, entlassen, Leistung, Verantwortung, Fortschritt',
   b1docs: 'Antrag, Frist, Behörde, Bescheinigung, beantragen, Unterlagen, Genehmigung, zuständig, verlängern, Gebühr, Amt, Bescheid, Einkommen, Versicherung, Geburtsurkunde, Stempel, Mahnung, Steuererklärung',
@@ -1384,9 +1402,10 @@ const SORT3 = {
   b1news: 'Umwelt, Bevölkerung, Regierung, Wahl, Gesetz, behaupten, Umfrage, unterstützen, öffentlich, Steuer, Gesellschaft, Bürger, Krieg, Frieden, Zeuge, streiken, Veranstaltung, Ereignis, Mehrheit, Verdacht, Gericht, fordern, veröffentlichen, Zuschauer, Unterhaltung, Auftritt'
 };
 const SORT4 = {
+  b2conj: 'dennoch, folglich, hingegen, andernfalls',
   b2argue: 'überzeugend, Widerspruch, entscheidend, umstritten, Umgang, Ansicht, bezweifeln, verdeutlichen, offensichtlich, einschätzen, berücksichtigen, angemessen, wesentlich, Überblick, Erwartung, ausführlich, grundsätzlich',
   b2cause: 'scheitern, Aufwand, Auswirkung, umsetzen, überwinden, erweitern, widmen, beitragen, bewältigen, gewährleisten, Umstand, Ausmaß, Anteil, Grundlage, Bestandteil, sich auswirken, sich herausstellen, sich anpassen, einschränken, sich verzögern, auslösen, entsprechen, Anlass, nachlassen, verfügen',
-  b2link: 'dennoch, hingegen, folglich, keinesfalls, ohnehin, vorhanden, verfügbar, erheblich, vorübergehend, überflüssig, gelegentlich, demnächst, andernfalls, lediglich',
+  b2link: 'keinesfalls, ohnehin, vorhanden, verfügbar, erheblich, vorübergehend, überflüssig, gelegentlich, demnächst, lediglich',
   b2career: 'belastbar, Anforderung, Führungskraft, Fachkraft, Beförderung, Kündigungsfrist, verhandeln, Einarbeitung, Elternzeit, Krankmeldung, überfordert, Berufserfahrung, Stundenlohn, Arbeitsklima, teamfähig, Zeitdruck',
   b2law: 'Aufenthaltstitel, einreichen, ablaufen, Vollmacht, Einbürgerung, Meldebescheinigung, vorlegen, beglaubigen, Zuschuss, Bußgeld, Bearbeitung, Einspruch, Vereinbarung, Nachweis, betreffen, Datenschutz, Zugriff',
   b2home: 'undicht, geräumig, Eigentümer, Abrechnung, Hausordnung, Schimmel, Rohrbruch, Dämmung, abgelegen',
@@ -1399,14 +1418,15 @@ const SORT4 = {
   b2service: 'reklamieren, verschwenden, Rückerstattung, Rate, Umsatz, Anschaffung, Vorrat, stornieren, verdorben, Beilage, würzen, Fahrgast, erkunden, Einstellung, abstürzen'
 };
 // [теми, рівень слова, новий рівень]
-[[ZERO, 1, 0], [SORT, 1, 1], [SORT2, 2, 2], [SORT3, 3, 3], [SORT4, 4, 4]].forEach(([map, was, l]) => Object.entries(map).forEach(([t, list]) => { const set = new Set(list.split(', ')); META.forEach((m, i) => { if (m.l === was && set.has(START[i][1])) Object.assign(m, { t, l }); }); }));
+// «deshalb» учимо разом з іншими сполучниками B1
+[[ZERO, 1, 0], [SORT, 1, 1], [{ b1conj: 'deshalb' }, 2, 3], [SORT2, 2, 2], [SORT3, 3, 3], [SORT4, 4, 4]].forEach(([map, was, l]) => Object.entries(map).forEach(([t, list]) => { const set = new Set(list.split(', ')); META.forEach((m, i) => { if (m.l === was && set.has(START[i][1])) Object.assign(m, { t, l }); }); }));
 // [тема, назва, обкладинка, з яких наборів слова]. У кожного рівня свої теми: перші дві літери назви – рівень, решта (від base) – C1
 const GROUPS = [['a0hi', 'Привітання'], ['a0say', 'Перші фрази'], ['a0num', 'Цифри'], ['a0col', 'Кольори'], ['a0abc', 'Букви й звуки'], ['a0fam', 'Сім’я'], ['a0fruit', 'Фрукти'], ['a0veg', 'Овочі'], ['a0pet', 'Тварини'], ['a0day', 'Дні й місяці'],
   ['a1verb', 'Важливі дієслова'], ['a1people', 'Люди'], ['a1home', 'Дім і кімнати'], ['a1furn', 'Меблі'], ['a1food', 'Їжа й напої'], ['a1shop', 'Покупки'], ['a1wear', 'Одяг'], ['a1body', 'Тіло і здоров’я'], ['a1time', 'Час'],
   ['a1city', 'Місто й транспорт'], ['a1nature', 'Погода й природа'], ['a1work', 'Школа й робота'], ['a1doc', 'Про себе й документи'], ['a1adj', 'Який? Яка? Яке?'],
   ['a2act', 'Щоденні дії', 'Erfahrung'], ['a2people', 'Люди й характер', '#people'], ['a2home', 'Прибирання й дім', 'Haushalt'], ['a2kitchen', 'Кухня й посуд'], ['a2shop', 'Одяг і покупки'], ['a2city', 'Місто й дорога'], ['a2travel', 'Подорожі', 'Ausflug'], ['a2body', 'Тіло й хвороби', 'untersuchen'], ['a2work', 'Перша робота', 'Bewerbung'], ['a2study', 'Навчання', 'Prüfung'], ['a2free', 'Свята й дозвілля'], ['a2nature', 'Природа й погода'], ['a2adj', 'Який? Яка? Яке?'], ['a2link', 'Слова-зв’язки'],
-  ['b1job', 'Пошук роботи', 'Vorstellungsgespräch'], ['b1work', 'На роботі', 'Besprechung'], ['b1docs', 'Документи й установи', 'Unterlagen'], ['b1rent', 'Оренда квартири', 'Miete'], ['b1doctor', 'У лікаря', 'verschreiben'], ['b1money', 'Гроші й покупки', 'Gebühr'], ['b1road', 'Дорога й погода', 'Stau'], ['b1tech', 'Техніка й інтернет'], ['b1food', 'Їжа й побут'], ['b1feel', 'Почуття й стосунки', 'Streit'], ['b1news', 'Новини й суспільство', 'Nachricht'], ['b1act', 'Рішення й дії', 'feststellen'], ['b1cause', 'Причини й наслідки', 'Ursache'], ['b1link', 'Слова-зв’язки', 'Zusammenhang'],
-  ['b2career', 'Кар’єра й праця', 'Fortschritt'], ['b2law', 'Права й документи', 'Genehmigung'], ['b2home', 'Житло й ремонт', 'undicht'], ['b2health', 'Здоров’я й догляд', 'Behandlung'], ['b2study', 'Навчання й наука', 'Vorlesung'], ['b2char', 'Характер людини', 'großzügig'], ['b2feel', 'Почуття', 'Sehnsucht'], ['b2soc', 'Суспільство й політика', 'Gesellschaft'], ['b2eco', 'Екологія', 'Umwelt'], ['b2service', 'Покупки й послуги'], ['b2argue', 'Аргументи й дискусія', 'überzeugend'], ['b2cause', 'Причини й наслідки', 'Auswirkung'], ['b2link', 'Слова-зв’язки', 'Widerspruch']].map(([t, n, c]) => [t, n, c || '#' + t, [t]]).concat([
+  ['b1job', 'Пошук роботи', 'Vorstellungsgespräch'], ['b1work', 'На роботі', 'Besprechung'], ['b1docs', 'Документи й установи', 'Unterlagen'], ['b1rent', 'Оренда квартири', 'Miete'], ['b1doctor', 'У лікаря', 'verschreiben'], ['b1money', 'Гроші й покупки', 'Gebühr'], ['b1road', 'Дорога й погода', 'Stau'], ['b1tech', 'Техніка й інтернет'], ['b1food', 'Їжа й побут'], ['b1feel', 'Почуття й стосунки', 'Streit'], ['b1news', 'Новини й суспільство', 'Nachricht'], ['b1act', 'Рішення й дії', 'feststellen'], ['b1cause', 'Причини й наслідки', 'Ursache'], ['b1link', 'Слова-зв’язки', 'Zusammenhang'], ['b1conj', 'Сполучники'],
+  ['b2career', 'Кар’єра й праця', 'Fortschritt'], ['b2law', 'Права й документи', 'Genehmigung'], ['b2home', 'Житло й ремонт', 'undicht'], ['b2health', 'Здоров’я й догляд', 'Behandlung'], ['b2study', 'Навчання й наука', 'Vorlesung'], ['b2char', 'Характер людини', 'großzügig'], ['b2feel', 'Почуття', 'Sehnsucht'], ['b2soc', 'Суспільство й політика', 'Gesellschaft'], ['b2eco', 'Екологія', 'Umwelt'], ['b2service', 'Покупки й послуги'], ['b2argue', 'Аргументи й дискусія', 'überzeugend'], ['b2cause', 'Причини й наслідки', 'Auswirkung'], ['b2link', 'Слова-зв’язки', 'Widerspruch'], ['b2conj', 'Сполучники']].map(([t, n, c]) => [t, n, c || '#' + t, [t]]).concat([
   ['base', 'Загальні', 'Kenntnisse', ['base']], ['work', 'Робота й навчання', 'Besprechung', ['work', 'study', 'tech']], ['health', 'Здоров’я й документи', 'Unterlagen', ['health', 'docs']],
   ['home', 'Дім', 'einrichten', ['home', 'c1home']], ['food', 'Їжа й покупки', '#food', ['food', 'shop']], ['trip', 'Дорога й природа', 'Ausflug', ['trip', 'nature']],
   ['people', 'Люди й дозвілля', '#people', ['people', 'feel', 'free']], ['news', 'Суспільство', 'Regierung', ['news']], ['c1talk', 'Розмовне', 'Krimskrams', ['c1talk']], ['c1char', 'Характер', 'Dickkopf', ['c1char']]]);
@@ -1419,7 +1439,7 @@ const DRAWN = new Set(['a0num', 'a0col', 'a0fruit', 'a0veg', 'a0pet', 'a1furn', 
 const PICK = new Set(START.flatMap(([art, de], i) => DRAWN.has(META[i].t) && (art || /^a0/.test(META[i].t)) && !VAGUE.has(de) ? ['b' + i] : []));
 // навіщо людині німецька: ці теми йдуть першими
 const AIMS = [['work', 'Робота', ['work', 'a1work', 'a2work', 'a2study', 'b1job', 'b1work', 'b2career', 'b2study']], ['docs', 'Документи й побут', ['health', 'home', 'food', 'a1doc', 'a1body', 'a1home', 'a1furn', 'a1shop', 'a2home', 'a2body', 'a2shop', 'a2city', 'b1docs', 'b1rent', 'b1doctor', 'b1money', 'b2law', 'b2home', 'b2health', 'b2service']],
-  ['exam', 'Навчання та іспити', ['base', 'news', 'work', 'a1verb', 'a1time', 'a1adj', 'a1work', 'a2act', 'a2link', 'a2adj', 'a2study', 'b1act', 'b1cause', 'b1link', 'b1news', 'b2argue', 'b2cause', 'b2link', 'b2soc', 'b2study']], ['life', 'Спілкування й дозвілля', ['people', 'food', 'trip', 'c1talk', 'c1char', 'a1people', 'a1food', 'a1wear', 'a1city', 'a1nature', 'a2people', 'a2free', 'a2travel', 'a2kitchen', 'b1feel', 'b1food', 'b1road', 'b2feel', 'b2char']]];
+  ['exam', 'Навчання та іспити', ['base', 'news', 'work', 'a1verb', 'a1time', 'a1adj', 'a1work', 'a2act', 'a2link', 'a2adj', 'a2study', 'b1act', 'b1cause', 'b1link', 'b1conj', 'b1news', 'b2argue', 'b2cause', 'b2link', 'b2conj', 'b2soc', 'b2study']], ['life', 'Спілкування й дозвілля', ['people', 'food', 'trip', 'c1talk', 'c1char', 'a1people', 'a1food', 'a1wear', 'a1city', 'a1nature', 'a2people', 'a2free', 'a2travel', 'a2kitchen', 'b1feel', 'b1food', 'b1road', 'b2feel', 'b2char']]];
 // слова тесту: по 16 на рівень, часті й без схожих українських відповідників, щоб не вгадувати за звучанням
 const TEST = ['gelb grün schwarz weiß Gurke Erdbeere Kuh Ente Hase Huhn Mittwoch Junge Mädchen Frau Kirsche Schaf',
   'Schlüssel suchen brauchen Wohnung teuer bezahlen Schwester Arzt Fehler gestern müde Blume Fenster schreiben Rechnung Bahnhof',

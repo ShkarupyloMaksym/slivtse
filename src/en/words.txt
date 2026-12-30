@@ -271,3 +271,10 @@ dadurch|as a result, that way|That way we saved a lot of time.
 sobald|as soon as|I’ll call as soon as I’m there.
 solange|as long as|Stay seated as long as the bus is moving.
 ebenfalls|also, likewise|My colleague also lives here.
+deshalb|that’s why, therefore|I am ill, that’s why I’m staying at home.
+weil|because|I’m staying at home because I’m ill.
+damit|so that (purpose)|I’ll explain it again so that everyone understands it.
+während|while|While I’m cooking, he’s listening to music.
+bevor|before|Eat something before you go.
+nachdem|after|After we had eaten, we went for a walk.
+sondern|but (rather), after a negation|It’s not red but orange.

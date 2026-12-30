@@ -13,9 +13,9 @@ export const fix = [
   ["${/[а-яіїєґ]/i.test(v) ? '#f-uk' : '#f-de'}", "#f-de", true], ["$(/[а-яіїєґ]/i.test(v) ? '#f-uk' : '#f-de')", "$('#f-de')"],
   ["/ти(ся)?(?=[\\s,]|$)/.test(s) ? 'v' : /(ий|ій|на)(,|$)/.test(s) ? 'a' : 'x'", "/^to /.test(s) ? 'v' : 'x'"], ["split(/[^а-яіїєґ’]+/)", "split(/[^a-z’]+/)"],
   ["href=\"manifest.webmanifest\"", "href=\"manifest-en.webmanifest\""], ["<html lang=\"uk\">", "<html lang=\"en\">"],
-  ["Застосунок із картками для вивчення німецьких слів з української. 1424 слова A0–C1 у темах, малюнки, артиклі, приклади й озвучення; картки в двох напрямках, вправи «Напиши», «Артиклі», «Речення», «Диктант», сад слів і налаштування. Кремовий фон, темно-зелені кнопки, кіт на підвіконні. German flashcards", "German flashcards for English speakers: 273 B1 words in topics with examples and audio, drills and conjunction practice"]
+  ["Застосунок із картками для вивчення німецьких слів з української. 1438 слів A0–C1 у темах, малюнки, артиклі, приклади й озвучення; картки в двох напрямках, вправи «Напиши», «Артиклі», «Речення», «Диктант», сад слів і налаштування. Кремовий фон, темно-зелені кнопки, кіт на підвіконні. German flashcards", "German flashcards for English speakers: 280 B1 words in topics with examples and audio, drills and conjunction practice"]
 ];
-export const topics = { b1job: 'Finding a job', b1work: 'At work', b1docs: 'Papers and offices', b1rent: 'Renting a flat', b1doctor: 'At the doctor’s', b1money: 'Money and shopping', b1road: 'Travel and weather', b1tech: 'Tech and internet', b1food: 'Food and home', b1feel: 'Feelings and people', b1news: 'News and society', b1act: 'Decisions', b1cause: 'Causes and effects', b1link: 'Linking words' };
+export const topics = { b1job: 'Finding a job', b1work: 'At work', b1docs: 'Papers and offices', b1rent: 'Renting a flat', b1doctor: 'At the doctor’s', b1money: 'Money and shopping', b1road: 'Travel and weather', b1tech: 'Tech and internet', b1food: 'Food and home', b1feel: 'Feelings and people', b1news: 'News and society', b1act: 'Decisions', b1cause: 'Causes and effects', b1link: 'Linking words', b1conj: 'Conjunctions' };
 export const aims = { work: 'Work', docs: 'Paperwork and daily life', exam: 'Studies and exams', life: 'Talking and free time' };
 export const runs = Object.fromEntries(`
 Слівце|Slivtse
@@ -364,6 +364,15 @@ export const runs = Object.fromEntries(`
 Скинути весь прогрес? Слова залишаться|Reset all progress? The words will stay
 Скинути|Reset
 Залиш хоча б одну тему|Keep at least one topic
+Вставити в речення|Use in sentences
+До сполучників|Back to conjunctions
+Вивчити переклад|Learn the meanings
+Повторити картки|Review the cards
+Спершу картки з перекладом і прикладом, потім ті самі сполучники в реченнях|First cards with the meaning and an example, then the same conjunctions in sentences
+Усі сполучники вже знайомі. Тепер закріплюй їх у реченнях|You have met all the conjunctions. Now practise them in sentences
+Відкрито речень|Sentences unlocked
+Решта відкриється після карток|The rest unlock after the cards
+Речень|Sentences
 Пн|Mo
 Вт|Tu
 Ср|We

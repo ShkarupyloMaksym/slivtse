@@ -24,11 +24,11 @@ function knew() {
   if (!w || w.n) return;
   const date = day(), prev = structuredClone({ ses: { ...ses, prev: null }, w: { ...w, img: undefined }, date, log: S.log[date] });
   fly(true); buzz(true); learned(w);
-  const other = newbies(words4(topic())).find(o => !ses.ids.includes(o.id));
+  const other = !ses.link && newbies(words4(topic())).find(o => !ses.ids.includes(o.id));
   ses.q = ses.q.filter(o => o.id !== w.id); ses.ids = ses.ids.flatMap(id => id !== w.id ? id : other ? other.id : []);
   if (other) { ses.q.push({ id: other.id, d: 'a' }); ses.was[other.id] = pct(other); }
   save();
-  if (!ses.ids.length) { act.stop(); return toast('Тут усі слова тобі вже знайомі.'); }
+  if (!ses.ids.length) { const { link } = ses; act.stop(); return link || toast('Тут усі слова тобі вже знайомі.'); }
   Object.assign(ses, { open: false, mood: 'yes', prev });
   next(); render(); focusWord();
   if (ses.q.length) { rise(); voice(); }

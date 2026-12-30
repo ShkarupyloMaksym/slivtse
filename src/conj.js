@@ -144,14 +144,41 @@ let conj = null;
 const conjOn = () => lvl() === 3 || lvl() === 4;
 // на B2 можна взяти й речення B1
 const conjSet = () => lvl() === 3 ? 'B1' : opt('conj');
-const conjPool = () => CONJ.map((c, i) => i).filter(i => conjSet() === 'all' || CONJ[i].l === conjSet());
+const conjAll = () => CONJ.map((c, i) => i).filter(i => conjSet() === 'all' || CONJ[i].l === conjSet());
 const strength = i => S.cj?.[i] || 0;            // скільки разів поспіль правильно, 0..3
+// Спершу картка з перекладом і прикладом, потім речення: питаємо лише сполучники, які людина вже бачила на картці (або вже ставила правильно)
+const linkWord = k => S.words.find(w => w.de === k && meta(w));
+const linkWords = () => [...new Set(conjAll().map(i => CONJ[i].word))].map(linkWord).filter(Boolean);
+const met = k => { const w = linkWord(k); return !w || w.n > 0 || CONJ.some((c, i) => c.word === k && strength(i) > 0); };
+const conjPool = () => conjAll().filter(i => met(CONJ[i].word));
 const low1 = (s, de) => de.startsWith('___') ? s[0].toUpperCase() + s.slice(1) : s;
-function conjStart() {
-  const pick = mix(conjPool(), i => strength(i)).slice(0, opt('round'));
-  ses = null; quiz = null; conj = { q: pick.map(i => ({ i })), ids: pick, bad: [], ok: 0, open: false, typed: '' };
+function conjShow(next) {
+  ses = null; quiz = null; conj = next;
   if (view() !== 'learn') location.hash = '#learn';
   render(); $('#focus')?.focus({ preventScroll: true }); scrollTo(0, 0);
+}
+const conjHub = () => conjShow({ hub: true });
+// картки: спершу нові сполучники, а коли всі знайомі – ті, що знаєш найгірше
+function conjLearn() {
+  const all = linkWords(), neu = all.filter(w => !met(w.de)), size = opt('round');
+  const pick = neu.length ? neu.slice(0, size < 10 ? size : 12) : mix(all, w => pct(w) / 25).slice(0, size);
+  if (pick.length) begin('cards', pick, true);
+}
+// речення, де й хибні варіанти вже знайомі, йдуть раніше
+function conjSent() {
+  const pick = mix(conjPool(), i => strength(i) + (CONJ[i].all.every(met) ? 0 : .7)).slice(0, opt('round'));
+  if (!pick.length) return conjHub();
+  conjShow({ q: pick.map(i => ({ i })), ids: pick, bad: [], ok: 0, open: false, typed: '' });
+}
+function conjHome() {
+  const l = linkWords(), neu = l.filter(w => !met(w.de)).length, n = conjPool().length, all = conjAll().length;
+  const learn = main => `<button class="btn ${main ? '' : 'quiet'} big" data-act="conjLearn">${neu ? `1. Вивчити переклад: ${neu}` : 'Повторити картки'}</button>`;
+  const sent = main => `<button class="btn ${main ? '' : 'quiet'} big" data-act="conjSent" ${n ? '' : 'disabled'}>${neu ? '2. ' : ''}Вставити в речення</button>`;
+  return `<section class="links"><div class="lt"><h1 id="focus" tabindex="-1">Сполучники</h1><button class="ic" data-act="conjStop" aria-label="На головну" title="На головну">${CROSS}</button></div>
+${lvl() === 4 ? seg('conj', opt('conj'), [['B1', 'B1'], ['B2', 'B2'], ['all', 'разом']]) : ''}
+<p class="lead soft">${neu ? 'Спершу картки з перекладом і прикладом, потім ті самі сполучники в реченнях.' : 'Усі сполучники вже знайомі. Тепер закріплюй їх у реченнях.'}</p>
+<div class="steps">${neu ? learn(true) + sent(false) : sent(true) + learn(false)}</div><p class="note">${n < all ? `Відкрито речень: ${n} з ${all}. Решта відкриється після карток.` : `Речень: ${all}.`}</p>
+<ul class="tough">${l.map(w => `<li>${rowBtn(w)}</li>`).join('')}</ul></section>`;
 }
 function conjPick(word) {
   if (!conj || conj.open || !conj.q.length) return;
@@ -173,20 +200,20 @@ function conjNext() {
 }
 const rule = (w, bad) => `<p class="rule ${bad ? 'bad' : ''}"><b lang="de">${w}</b> – ${LINKS[w][0]}; ${LINKS[w][1]}.</p>`;
 function conjView() {
+  if (conj.hub) return conjHome();
   if (!conj.q.length) return conjEnd();
   const { i } = conj.q[0], c = CONJ[i], o = conj.open, good = conj.typed === c.word, parts = c.word.split(' … '), n = conj.ids.length;
   conj.q[0].opts ||= shuffle([...c.all]);
   let k = 0;
   const line = c.de.split('___').map(esc).join('\0').replace(/\0/g, () => `<span class="hole ${o ? 'on' : ''}">${o ? low1(parts[k], k++ ? '' : c.de) : '&nbsp;'.repeat(parts.length > 1 ? 5 : 9)}</span>`);
   return `<section class="study drill conj"><div class="top"><div class="track" role="progressbar" aria-label="Пройдено речень" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${conj.ok}"><i style="width:${conj.ok / n * 100}%"></i></div><span>${conj.ok} з ${n}</span><button class="ic" data-act="conjStop" aria-label="Завершити вправу" title="Завершити">${CROSS}</button></div>
-${lvl() === 4 && !o ? seg('conj', opt('conj'), [['B1', 'B1'], ['B2', 'B2'], ['all', 'разом']]) : ''}
 ${deck('card', `${o ? `<div class="corner"><button class="ic flag" data-act="bug" data-id="c${i}" aria-label="Помилка в реченні" title="Помилка в реченні">${FLAG}</button></div>` : ''}<div id="focus" tabindex="-1"><p class="ask">Встав сполучник · ${c.l}</p><p class="line" lang="de">${line}</p>${o ? `<p class="soft">${esc(c.uk)}</p>${TTS ? `<button class="say" data-act="conjSay">${SOUND}Послухати</button>` : ''}` : ''}</div>${o ? `<div class="ans" tabindex="-1"><p class="verdict ${good ? '' : 'bad'}" role="status">${good ? 'Правильно!' : `Твоя відповідь: <s lang="de">${esc(conj.typed)}</s>`}</p>${rule(c.word)}${good ? '' : rule(conj.typed, true)}</div>` : ''}`)}
 <div class="acts ${o ? '' : 'by-gap'}">${o ? '<button class="btn one" data-act="conjNext" id="go">Далі</button>' : conj.q[0].opts.map(w => `<button class="btn quiet" data-act="conjPick" data-id="${w}" lang="de">${low1(w, w.includes('…') ? '' : c.de)}</button>`).join('')}</div></section>`;
 }
 function conjEnd() {
-  const n = conj.ids.length, first = n - conj.bad.length, words = [...new Set(conj.bad.map(i => CONJ[i].word))], pool = conjPool(), firm = pool.filter(i => strength(i) > 1).length;
+  const n = conj.ids.length, first = n - conj.bad.length, words = [...new Set(conj.bad.map(i => CONJ[i].word))], pool = conjAll(), firm = pool.filter(i => strength(i) > 1).length;
   return `<section class="end"><div class="hello">${catSit()}<p class="bubble" lang="de">${first >= n * .8 ? 'Super gemacht!' : first >= n * .5 ? 'Gut gemacht!' : 'Nicht aufgeben!'}</p></div>
 <h1 id="focus" tabindex="-1">Сполучники</h1><p class="lead soft">З першої спроби – ${first} з ${n}. Засвоєно речень: ${firm} з ${pool.length}.</p>
 ${words.length ? `<div class="box rules"><h2>Повтори правила</h2>${words.map(w => rule(w)).join('')}</div>` : ''}
-<div class="row"><button class="btn" data-act="conj">Наступний раунд</button><button class="btn quiet" data-act="conjStop">На головну</button></div></section>`;
+<div class="row"><button class="btn" data-act="conjSent">Наступний раунд</button><button class="btn quiet" data-act="conjStop">До сполучників</button></div></section>`;
 }

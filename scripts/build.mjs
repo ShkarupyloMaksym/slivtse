@@ -19,6 +19,8 @@ const data = new Function(js[0] + '\n' + js[1] + '\nreturn { START, BASE, LEVELS
 data.START = data.START.map(([art, de, , ex, , emo], i) => { const t = data.META[i].l === 3 && words.get(de); return t ? [art, de, t[0], ex, t[1], ...(emo ? [emo] : [])] : [art, de, '', '', '']; });
 data.GROUPS = data.GROUPS.filter(g => topics[g[0]]).map(([t, , c, from]) => [t, topics[t], c, from]);
 data.AIMS = data.AIMS.map(([k, , l]) => [k, aims[k], l]);
+const gaps = data.START.filter((w, i) => data.META[i].l === 3 && !w[2]).map(w => w[1]);
+if (gaps.length) { console.error('Немає англійського перекладу слів B1: ' + gaps.join(', ')); process.exit(1); }
 const lit = v => v instanceof Set ? `new Set(${JSON.stringify([...v])})` : v[0] instanceof Set ? `[${v.map(lit)}]` : JSON.stringify(v);
 // B1-речення йдуть першими, тож їхні номери теж збігаються
 const say = await lines('conj.txt');

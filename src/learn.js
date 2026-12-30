@@ -25,8 +25,12 @@ function start(kind = 'cards') {
   let pick = (kind === 'art' ? mix(pool, w => (w.g || 0) * .8 + (w.n ? 0 : 1 + Math.max(0, turn(w)))) : kind === 'cards' ? [...due.slice(0, size - few), ...may.slice(0, few), ...rest]
     : (l => [...l.filter(w => !done(w)), ...neu, ...l.filter(done)])([...due, ...rest])).slice(0, size);
   if (!pick.length) pick = neu.slice(0, size);
+  begin(kind, pick);
+}
+// link – раунд сполучників, після нього кличемо до речень
+function begin(kind, pick, link) {
   conj = null;
-  ses = { kind, q: shuffle(pick).map(w => ({ id: w.id, d: SIDE[kind] })), ids: pick.map(w => w.id), was: Object.fromEntries(pick.map(w => [w.id, pct(w)])),
+  ses = { kind, ...(link && { link }), q: shuffle(pick).map(w => ({ id: w.id, d: SIDE[kind] })), ids: pick.map(w => w.id), was: Object.fromEntries(pick.map(w => [w.id, pct(w)])),
     ok: [], miss: [], tries: {}, seen: [], steps: 0, t: 0, open: false, mood: '' };
   if (view() !== 'learn') location.hash = '#learn';
   render(); focusWord(); rise(); voice();
@@ -95,7 +99,7 @@ const whole = () => { const o = $('.ans').getBoundingClientRect().bottom - $('.a
 const focusWord = () => { ($('#t-word') || $('#focus'))?.focus({ preventScroll: true }); scrollTo(0, 0); };
 
 /* ---------- «напиши слово» й диктант ---------- */
-const plain = s => s.toLowerCase().trim().replace(/[.,!?]+$/, '').replace(/[’'`]/g, '').replace(/\s+/g, ' ').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+const plain = s => s.toLowerCase().trim().replace(/[.,!?]+$/, '').replace(/[’'`]/g, '').replace(/\s*(…|\.\.\.)\s*/g, ' ').replace(/\s+/g, ' ').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
 function judge(typed, w) {
   const t = plain(typed), word = plain(w.de);
   if (t === plain(full(w))) return 'ok';
