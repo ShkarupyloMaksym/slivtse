@@ -6,10 +6,12 @@ const act = {
   // з карток сполучників повертаємося до їхньої сторінки
   stop() { conj = ses?.link ? { hub: true } : null; ses = null; if (TTS) speechSynthesis.cancel(); render(); scrollTo(0, 0); },
   conjSay: () => say(whole1(CONJ[conj.q[0].i])),
-  say: id => say(spoken(find(id || ses.q[0].id))), slow: id => say(spoken(find(id || ses.q[0].id)), false, true),
+  say: id => say(spoken(find(id || (ses || les).q[0].id))), slow: id => say(spoken(find(id || (ses || les).q[0].id)), false, true),
+  lesson, lesDo, lesNext, lesStop, lesFix, lesKnew, lesTile, lesMore, gloss, lineSay, lesGive: () => lesDo(''),
+  phrase: openPhrase, phraseSay, phraseShare, phraseLearn,
   festSay() { const [art, de] = fest() || []; if (de) say(full({ art, de })); },
   demo: () => say('Guten Tag! Schön, dass du da bist.'),
-  mute() { mute = !mute; device('-mute', mute ? '1' : '0'); if (mute && TTS) speechSynthesis.cancel(); const b = $('[data-act=mute]'); b.innerHTML = mute ? MUTED : SOUND; b.setAttribute('aria-pressed', !mute); if (!mute) voice(); },
+  mute() { mute = !mute; device('-mute', mute ? '1' : '0'); if (mute && TTS) speechSynthesis.cancel(); const b = $('[data-act=mute]'); b.innerHTML = mute ? MUTED : SOUND; b.setAttribute('aria-pressed', !mute); if (!mute) les ? lesVoice() : voice(); },
   topic(id) { const x = $('.topics').scrollLeft; S.topic = id; save(); render(); $('.topics').scrollLeft = x; $(`.topics [data-id="${id}"]`).focus({ preventScroll: true }); },
   info: openInfo, 'close-info': () => $('#info').close(),
   add: () => openForm(), close: () => $('#dlg').close(), noimg() { img = ''; preview(); },
@@ -59,7 +61,7 @@ document.addEventListener('change', e => {
   else if (t.id === 's-who') { device('-voice', v); act.demo(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; showRows(); } });
-document.addEventListener('submit', e => { if (e.target.id === 'typing') { e.preventDefault(); const v = $('#t-word').value; if (v.trim()) check(v); else $('#t-word').focus(); } });
+document.addEventListener('submit', e => { if (e.target.id === 'typing') { e.preventDefault(); const v = $('#t-word').value; if (v.trim()) les ? lesDo(v) : check(v); else $('#t-word').focus(); } });
 // підказки der/die/das та ä ö ü ß: не забираємо фокус, щоб клавіатура не ховалася
 document.addEventListener('pointerdown', e => { if (e.target.closest('[data-chip]')) e.preventDefault(); });
 document.addEventListener('click', e => {
@@ -77,13 +79,13 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('hashchange', () => { if (starting) return; render(); scrollTo(0, 0); });
 addEventListener('storage', e => { if (e.key === KEY && e.newValue) { S = load(); applyLook(); if (!$('dialog[open]')) render(); } });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && view() === 'learn' && !ses && !starting) render(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && view() === 'learn' && !ses && !les && !starting) render(); });
 // повернулися до застосунку: забираємо з хмари те, що змінилося на іншому пристрої
 const again = async () => {
   if (!box || document.hidden && !dirty()) return;
   const was = S.base;
   await sync();
-  if (S.base !== was && !document.hidden && !ses && !['words', 'settings'].includes(view()) && !$('dialog[open]')) render();
+  if (S.base !== was && !document.hidden && !ses && !les && !['words', 'settings'].includes(view()) && !$('dialog[open]')) render();
 };
 document.addEventListener('visibilitychange', again); addEventListener('focus', again);
 // безкоштовний хостинг показує внизу свою плашку: піднімаємо меню й кнопки над нею, доки її не закрито

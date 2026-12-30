@@ -300,10 +300,13 @@ const PICS = (() => {
     '#a2nature': sign('#cfe6e4', ['⛰️', 74, 94, 78], ['🌧️', 150, 60, 44]), '#a2adj': sign('#e2edd9', ['💪', 62, 84, 58], ['🧸', 140, 106, 58]), '#a2link': paper('#d8ebee') + ring(76, 64, 25, B, 13) + ring(118, 64, 25, O, 13) + `<path d="M101 60a25 25 0 0 1-8 23" fill="none" stroke="${B}" stroke-width="13"/>`,
     '#b1conj': paper('#cfe3f0') + talk(74, 48, B, 1.600) + talk(132, 84, O, -1.600) + big('weil', 72, 56, 28, W) + big('damit', 132, 92, 24, W), '#b2conj': paper('#f8dcd2') + talk(66, 48, G, 1.300) + talk(130, 84, R, -1.600) + big('je', 66, 57, 32, W) + big('desto', 130, 92, 25, W),
     '#b1tech': sign('#d8ebee', ['💻', 72, 88, 68], ['🔋', 150, 106, 46]), '#b1food': sign('#fbe3a8', ['🍲', 66, 84, 60], ['🍴', 142, 106, 54]), '#b2service': sign('#e7def0', ['🧾', 62, 84, 58], ['🏷️', 140, 106, 56]),
+    '#c1conj': paper('#cfe3f0') + talk(74, 48, B, 1.600) + talk(132, 84, R, -1.600) + big('zumal', 72, 56, 24, W) + big('ehe', 132, 92, 27, W), '#c1part': paper('#fbe3a8') + talk(74, 48, G, 1.600) + talk(132, 84, O, -1.600) + big('halt', 72, 57, 28, W) + big('doch', 132, 93, 28, W),
+    '#c1phrase': paper('#e2edd9') + talk(74, 48, G, 1.700) + talk(130, 84, O, -1.700) + big('in Kauf', 73, 56, 21, W) + big('nehmen', 131, 92, 20, W), '#c1prep': paper('#f8dcd2') + l('M100 126V20', N2, 8) + p('M52 26h72l16 13-16 13H52z', B) + p('M148 60H76L60 73l16 13h72z', O) + big('auf', 94, 48, 24, W) + big('nach', 110, 82, 24, W),
+    '#c1adv': sign('#fbd9a0', ['🎯', 64, 84, 60], ['⏳', 142, 106, 52]), '#c1argue': sign('#d8ebee', ['⚖️', 64, 86, 62], ['💬', 142, 104, 54]), '#c1act': sign('#e7def0', ['⚙️', 64, 86, 60], ['🔧', 142, 106, 52]), '#c1shade': sign('#fdeccb', ['🎨', 64, 86, 60], ['🔍', 142, 106, 54]),
     '#a1doc': sign('#cfe3f0', ['📛', 64, 86, 58], ['📄', 138, 104, 60]), '#a1adj': sign('#fbd9a0', ['🐘', 72, 96, 84], ['🐜', 158, 98, 28])
   });
   return ALL;
 })();
 
-const pic = w => w.img ? `<img class="pic" src="${esc(w.img)}" alt="">` : PICS[w.de] || w.emo ? `<svg class="pic" viewBox="0 0 200 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${PICS[w.de] || `<text x="100" y="94" font-size="82" text-anchor="middle">${esc(w.emo)}</text>`}</svg>` : '';
+const pic = w => /^p\d+$/.test(w.id) && IDIOMS[w.id.slice(1)] && !w.img ? idiomPic(w.id.slice(1)) : w.img ? `<img class="pic" src="${esc(w.img)}" alt="">` : PICS[w.de] || w.emo ? `<svg class="pic" viewBox="0 0 200 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${PICS[w.de] || `<text x="100" y="94" font-size="82" text-anchor="middle">${esc(w.emo)}</text>`}</svg>` : '';
 const drawn = k => `<svg class="pic" viewBox="0 0 200 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${PICS[k]}</svg>`;

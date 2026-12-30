@@ -29,7 +29,7 @@ function start(kind = 'cards') {
 }
 // link – раунд сполучників, після нього кличемо до речень
 function begin(kind, pick, link) {
-  conj = null;
+  conj = null; les = null;
   ses = { kind, ...(link && { link }), q: shuffle(pick).map(w => ({ id: w.id, d: SIDE[kind] })), ids: pick.map(w => w.id), was: Object.fromEntries(pick.map(w => [w.id, pct(w)])),
     ok: [], miss: [], tries: {}, seen: [], steps: 0, t: 0, open: false, mood: '' };
   if (view() !== 'learn') location.hash = '#learn';
@@ -74,15 +74,17 @@ function rate(easy, dx) {
     if (ses.kind === 'cards' && d === 'a') ses.q.push({ id, d: 'b', min: t + 3, at: t + 3 + rnd(5) });  // те саме слово у зворотному напрямку
     else {
       ses.ok.push(id);
-      if (!free) {
-        if (missed(id)) w.due = day(1);
-        else if (w.due <= date) { const p = pct(w); w.due = day(p >= 100 ? LONG[Math.min(w.s || 0, 3)] : GAP[Math.floor(p / 20)]); if (p >= 100) w.s = (w.s || 0) + 1; }
-      }
+      if (!free) plan(w, missed(id));
     }
   }
   ses.open = false; ses.mood = easy ? 'yes' : 'no'; ses.prev = prev;
   next(); save(); render(); focusWord();
   if (ses.q.length) { rise(); voice(); }
+}
+// коли слово прийде наступного разу: після помилки – завтра, інакше що вищий відсоток, то пізніше
+function plan(w, bad) {
+  if (bad) w.due = day(1);
+  else if (w.due <= day()) { const p = pct(w); w.due = day(p >= 100 ? LONG[Math.min(w.s || 0, 3)] : GAP[Math.floor(p / 20)]); if (p >= 100) w.s = (w.s || 0) + 1; }
 }
 const missed = id => ses.miss.some(k => k.slice(0, -1) === id);
 // виправити останню відповідь: слово, лічильник дня й раунд стають такими, як до неї
@@ -131,23 +133,54 @@ function check(typed) {
 // де в прикладі стоїть слово (з урахуванням форми); null – не знайшли, тоді для «Речень» слово не беремо
 function hole(w) {
   if (!w.ex || letter(w)) return null;
-  const goal = plain(w.de.replace(/^sich /, ''));
+  const words = [...w.ex.matchAll(/[\p{L}-]+/gu)], prep = prepOf(w);
+  if (prep) { const m = words.find(m => prepForm(m[0], prep)); if (m) return { at: m.index, len: m[0].length, prep }; }
+  // сталий вираз пропускаємо цілком, а у виразі з дієсловом – лише головне слово: Kauf у «in Kauf nehmen»
+  if (phrase(w) && !doing(w)) { const at = w.ex.toLowerCase().indexOf(tidyDe(w).toLowerCase()); if (at >= 0) return { at, len: tidyDe(w).length }; }
+  const goal = plain(phrase(w) ? keyOf(w) : bare(w));
   let best = null;
-  for (const m of w.ex.matchAll(/[\p{L}-]+/gu)) {
+  for (const m of words) {
     const k = plain(m[0]);
     for (const x of [k, k.replace(/^ge/, '')]) {
       let c = 0; while (c < x.length && x[c] === goal[c]) c++;
-      if (c >= Math.max(3, Math.ceil(goal.length * .6)) && x.length - c < 4 && (!best || c > best.c)) best = { c, at: m.index, len: m[0].length };
+      if ((x === goal || c >= Math.max(3, Math.ceil(goal.length * .6)) && x.length - c < 4) && (!best || c > best.c)) best = { c, at: m.index, len: m[0].length };
     }
   }
   return best;
 }
+const tidyDe = w => bare(w).replace(/[?!.]+$/, '');
+const phrase = w => / /.test(bare(w)) && !/ … /.test(w.de);
+const doing = w => / (\p{Ll}*(en|[rl]n)|sein)$/u.test(w.de) && w.de !== 'von wegen';
+const keyOf = w => { const l = tidyDe(w).split(' '); return l.find(x => /^\p{Lu}/u.test(x)) || l.reduce((a, b) => b.length > a.length ? b : a); };
+// тема «Дієслова з прийменниками»: пропуск – сам прийменник, зокрема всередині «vom» чи «darauf»
+const PREPS = ['auf', 'an', 'mit', 'von', 'zu', 'nach', 'für', 'gegen', 'über', 'aus'], MELT = { von: 'vom', zu: 'zum', an: 'am', bei: 'beim', in: 'im' };
+const da = p => (/^[aeiouäöü]/.test(p) ? 'dar' : 'da') + p;
+const prepOf = w => topicOf(w) === 'c1prep' && w.uk.match(/(\p{Ll}+) \+ (?:Akk|Dat)/u)?.[1];
+const prepForm = (t, p) => { t = t.toLowerCase(); return t === p ? x => x : t === MELT[p] ? x => MELT[x] : t === da(p) ? da : null; };
+// частки часто замінюють одна одну, тому хибні варіанти дібрано вручну
+const TRAPS = { 'infrage stellen': 'beiseite bereit sicher', halt: 'denn etwa immerhin', eben: 'denn etwa überhaupt', doch: 'denn etwa mal', mal: 'denn wohl etwa', schon: 'denn etwa mal', wohl: 'denn mal bloß', denn: 'halt etwa immerhin', 'bloß': 'denn etwa wohl', etwa: 'halt bloß eben', sowieso: 'etwa denn immerhin', eh: 'etwa denn kaum', immerhin: 'etwa denn bloß' };
+const TWINS = ['obwohl wenngleich', 'bevor ehe', 'folglich infolgedessen', 'dennoch trotzdem nichtsdestotrotz', 'sofern vorausgesetzt', 'während hingegen wohingegen', 'deshalb insofern'].map(s => s.split(' '));
+// у цих темах варіанти беремо лише зі своєї теми: вітання проти вітань, сполучник проти сполучників
+const CLOSED = /^(a0hi|a0say|b1conj|b2conj|c1conj|c1part)$/;
 // три схожі слова (іменник до іменника, дієслово до дієслова), щоб не вгадувати за формою
-const sort3 = w => w.art ? 'n' : /[a-zäöüß](en|ern|eln)$/.test(w.de) ? 'v' : 'x';
+const sort3 = w => w.art ? 'n' : /[a-zäöüß](en|ern|eln)$/.test(w.de) && !PLAINEN.test(w.de) ? 'v' : 'x';
 function options(w) {
   // усі варіанти стоять у тій самій формі, що й слово в реченні: «überweist», а не «überweisen»
-  const h = hole(w), form = w.ex.slice(h.at, h.at + h.len), base = bare(w), like = shape(w, form), up = !w.art && /^\p{Lu}/u.test(form);
-  const near = mix(S.words.filter(o => o.id !== w.id && plain(o.de) !== plain(w.de) && !o.de.includes(' … ')), o => (topicOf(o) === topicOf(w) ? 0 : fits(o) ? .6 : 2) + (like && /^sich /.test(o.de) !== /^sich /.test(w.de) ? 1.5 : 0) + (/^(t|part)$/.test(like) && FIXED.test(bare(o)) !== FIXED.test(base) ? 1 : 0));
+  const h = hole(w), form = w.ex.slice(h.at, h.at + h.len), base = bare(w), up = !w.art && /^\p{Lu}/u.test(form) && /(^|[.?!] )$/.test(w.ex.slice(0, h.at)), twins = TWINS.find(l => l.includes(w.de)) || [];
+  const cap = t => up ? t[0].toUpperCase() + t.slice(1) : t;
+  const fixed = l => shuffle([[w.id, form], ...[...new Set(l.filter(Boolean).map(cap))].filter(t => plain(t) !== plain(form)).slice(0, 3).map(t => ['x' + t, t])]);
+  if (h.prep) { const as = prepForm(form, h.prep); return fixed(shuffle([...PREPS, 'bei', 'in']).map(as)); }
+  if (TRAPS[w.de]) return fixed(TRAPS[w.de].split(' '));
+  if (phrase(w) || CLOSED.test(topicOf(w))) {
+    // вираз – проти інших виразів, головне слово (іменник) – проти головних слів
+    const key = phrase(w) && doing(w), l = shuffle(S.words.filter(o => o.id !== w.id && !twins.includes(o.de) && !o.de.includes(' … ') && !letter(o))), of = f => l.filter(f);
+    const own = o => topicOf(o) === topicOf(w), same = o => phrase(o) === phrase(w) && (phrase(o) && doing(o)) === key;
+    const text = o => key ? phrase(o) ? doing(o) && /^\p{Lu}/u.test(keyOf(o)) && keyOf(o) : o.art && o.de : !o.art && tidyDe(o);
+    const small = t => !up && / /.test(t) && !/^\p{Lu}\p{Ll}+ \p{Lu}/u.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
+    return fixed([...of(o => own(o) && same(o)), ...of(o => own(o) && !same(o)), ...of(o => !own(o) && rankOf(o) === rankOf(w) && same(o))].map(text).filter(Boolean).map(small));
+  }
+  const like = shape(w, form);
+  const near = mix(S.words.filter(o => o.id !== w.id && plain(o.de) !== plain(w.de) && !o.de.includes(' … ') && !phrase(o) && !letter(o) && !twins.includes(o.de)), o => (topicOf(o) === topicOf(w) ? 0 : fits(o) ? .6 : 2) + (/^sich /.test(o.de) !== /^sich /.test(w.de) ? 1.5 : 0) + (/^(t|part)$/.test(like) && FIXED.test(bare(o)) !== FIXED.test(base) ? 1 : 0));
   const out = [[w.id, form]], seen = new Set([plain(form)]);
   for (const o of near) {
     const t = like ? shaped(o, like) : sort3(o) === sort3(w) && bare(o);
@@ -159,18 +192,18 @@ function options(w) {
 }
 const bare = w => w.de.replace(/^sich /, '');
 // прикметники й прислівники, схожі на дієслова
-const PLAINEN = /^(verschieden|angemessen|trocken|offen|selten|bescheiden|geschlossen|gestern|morgen|sieben|gelassen|zufrieden|nüchtern|verdorben|geschwollen|abgelegen|verlegen|inzwischen|modern|schüchtern|unbeholfen|vorhanden|umstritten|hingegen|aufgeschlossen|sondern|sofern)$/;
+const PLAINEN = /^(verschieden|angemessen|trocken|offen|selten|bescheiden|geschlossen|gestern|morgen|sieben|gelassen|zufrieden|nüchtern|verdorben|geschwollen|abgelegen|verlegen|inzwischen|modern|schüchtern|unbeholfen|vorhanden|umstritten|hingegen|aufgeschlossen|sondern|sofern|zugunsten|wohingegen|infolgedessen|insofern|eben|angewiesen|sozusagen)$/;
 const FIXED = /^(be|emp|ent|er|ge|ver|wider|zer|miss|über|unter)/;                       // невідокремлювані префікси: дієприкметник без ge-
-const SPLIT = /^(ab|an|auf|aus|bei|dar|durch|ein|fern|fest|her|hin|kennen|los|mit|nach|statt|teil|um|vor|weg|weh|weiter|zu|zurück|zusammen)/;
+const SPLIT = /^(ab|an|auf|aus|bei|dar|schief|durch|ein|fern|fest|her|hin|kennen|los|mit|nach|statt|teil|um|vor|weg|weh|weiter|zu|zurück|zusammen)/;
 // у «er»-формі змінюють корінь, тож звичайне правило для них хибне
-const SHIFT = /(geben|nehmen|sprechen|brechen|stechen|helfen|essen|fressen|messen|gessen|lesen|sehen|fahren|schlafen|tragen|schlagen|laden|lassen|halten|fallen|fehlen|stehlen|treffen|werfen|werben|sterben|gelten|braten|raten|backen|waschen|wachsen|laufen|treten|graben|fangen|geschehen|schelten|wissen|mögen|können|müssen|wollen|sollen|dürfen|werden|haben|sein|tun|schmelzen)$/;
+const SHIFT = /(geben|nehmen|sprechen|brechen|stechen|helfen|essen|fressen|messen|gessen|lesen|sehen|fahren|schlafen|tragen|schlagen|laden|lassen|halten|fallen|fehlen|stehlen|treffen|werfen|werben|sterben|gelten|braten|raten|backen|waschen|wachsen|laufen|treten|graben|fangen|geschehen|schelten|wissen|mögen|können|müssen|wollen|sollen|dürfen|werden|haben|sein|tun|schmelzen|stoßen)$/;
 const WEAK = /^(arbeiten|kochen|lachen|suchen|machen|träumen|sammeln|putzen|lernen|spielen|warten|tanzen|feiern|malen|weinen|üben|sparen)$/;
 // сильні дієслова: їхній дієприкметник не на -t
-const STRONG = /(heben|schieben|gleichen|verlieren|frieren|schreiben|winden|scheiden|stehen|bieten|zeihen|lingen|ginnen|winnen|weisen|deihen|kommen)$/;
+const STRONG = /(heben|schieben|gleichen|verlieren|frieren|schreiben|winden|scheiden|stehen|bieten|zeihen|lingen|ginnen|winnen|weisen|deihen|kommen|rufen|schweigen|gehen|meiden)$/;
 // слова, які в множині майже не вживають
 const ONLY1 = /^(Hitze|Liebe|Bevölkerung|Kindheit|Gleichberechtigung|Einwanderung|Mülltrennung|Obdachlosigkeit|Auslastung|Verschmutzung|Erschöpfung|Dämmerung|Zuneigung|Umgebung|Einarbeitung|Tragweite|Teilhabe|Ausbeutung|Einsamkeit|Einbürgerung|Nachfrage|Gesundheit)$/;
-const NOTADJ = /^(hoffentlich|endlich|eigentlich|wenig|lediglich)$/;
-const isVerb = w => !w.art && sort3(w) === 'v' && /^\p{Ll}/u.test(w.de) && !PLAINEN.test(w.de);
+const NOTADJ = /^(hoffentlich|endlich|eigentlich|wenig|lediglich|hinsichtlich|letztendlich)$/;
+const isVerb = w => sort3(w) === 'v' && /^\p{Ll}/u.test(w.de);
 // у якій формі слово стоїть у реченні: '' – у словниковій
 function shape(w, form) {
   const b = bare(w), f = form.toLowerCase();
@@ -221,14 +254,14 @@ function choose(id) {
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const turn = (dx = 0, dy = 0) => { if (!still.matches) $('.deck .card')?.animate([{ transform: `translate(${dx}px,${dy}px) rotate(${dx / 22}deg) rotateY(${dx > 0 ? 80 : -80}deg)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' }); };
 // копія картки відлітає вбік, а справжня наступна вже на екрані: рух нічого не затримує
-function fly(easy, dx = 0) {
+function fly(easy, dx = 0, text = easy ? 'Знаю' : 'Ще раз') {
   const c = $('.deck .card');
   if (!c || still.matches) return;
   c.style.transform = '';
   const b = c.getBoundingClientRect(), g = c.cloneNode(true), to = (easy ? -1 : 1) * (innerWidth * .6 + b.width);
   g.removeAttribute('data-act'); g.querySelectorAll('[data-act],[id]').forEach(e => { e.removeAttribute('data-act'); e.removeAttribute('id'); });
   g.classList.add('ghost'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
-  const st = g.querySelector(easy ? '.know' : '.again'); if (st) { st.textContent = (ses.kind === 'art' || ses.kind === 'pick') && easy ? full(find(ses.q[0].id)) : easy ? 'Знаю' : 'Ще раз'; st.style.opacity = 1; }
+  const st = g.querySelector(easy ? '.know' : '.again'); if (st && text) { st.textContent = easy && (ses?.kind === 'art' || ses?.kind === 'pick') ? full(find(ses.q[0].id)) : text; st.style.opacity = 1; }
   Object.assign(g.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' });
   document.body.append(g);
   const end = () => g.remove();

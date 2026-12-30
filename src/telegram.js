@@ -11,7 +11,7 @@ const dirty = () => (S.at || 0) > (S.base || 0);   // base – час копії
 const same = (w, i) => START[i] && [w.art, w.de, w.uk, w.ex, w.exUk].every((x, k) => x === START[i][k]);
 function pack() {
   const t = day();
-  return JSON.stringify({ v: 2, ...(LANG !== 'uk' && { lang: LANG }), set: S.set, log: S.log, topic: S.topic, opt: S.opt, optAt: S.optAt, hi: S.hi, ...(S.cj && { cj: S.cj }), words: S.words.map(({ img, ...w }) => {
+  return JSON.stringify({ v: 2, ...(LANG !== 'uk' && { lang: LANG }), set: S.set, log: S.log, topic: S.topic, opt: S.opt, optAt: S.optAt, hi: S.hi, ...(S.cj && { cj: S.cj }), ...(S.sc && { sc: S.sc }), words: S.words.map(({ img, ...w }) => {
     const i = /^b\d+$/.test(w.id) ? +w.id.slice(1) : -1, a = w.ua === t, b = w.ub === t;
     if (!same(w, i)) return w;
     if (!w.n && !w.g) return i;
@@ -35,12 +35,13 @@ function unpack(d) {
     FIELDS.forEach((k, j) => { f[k] = v[j]; });
     return { ...builtin(i), ...cleanFields(f) };
   });
-  const log = Object.fromEntries(Object.entries(d.log).filter(([k]) => dayStr(k)).map(([k, v]) => [k, { r: num(v?.r), ...(v?.f && { f: num(v.f) }) }]));
+  const log = Object.fromEntries(Object.entries(d.log).filter(([k]) => dayStr(k)).map(([k, v]) => [k, { r: num(v?.r), ...(v?.f && { f: num(v.f) }), ...(v?.l && { l: num(v.l, 99) }) }]));
   const o = Object.fromEntries(Object.entries(d.opt || {}).filter(([k, v]) => k in OPT && typeof v === typeof OPT[k]));
   ['hide', 'aim', 'first', 'add'].forEach(k => { if (k in o && !Array.isArray(o[k])) delete o[k]; });
   if (!o.hide && Array.isArray(d.opt?.off)) o.hide = tidy({ opt: { off: d.opt.off } }).opt.hide;
   const cj = Object.fromEntries(Object.entries(d.cj && typeof d.cj === 'object' ? d.cj : {}).filter(([k]) => CONJ[k]).map(([k, v]) => [k, num(v, 3)]));
-  const y = { ...(Object.keys(cj).length && { cj }), set: d.set, log, topic: str(d.topic, 12), hi: !!d.hi, opt: o, optAt: num(d.optAt, 1e15), words: list };
+  const sc = Object.fromEntries(Object.entries(d.sc && typeof d.sc === 'object' ? d.sc : {}).filter(([k]) => LEVELS.includes(k)).map(([k, v]) => [k, num(v, 9999)]));
+  const y = { ...(Object.keys(cj).length && { cj }), ...(Object.keys(sc).length && { sc }), set: d.set, log, topic: str(d.topic, 12), hi: !!d.hi, opt: o, optAt: num(d.optAt, 1e15), words: list };
   return d.set === SET ? y : upgrade(y, '');
 }
 // ділимо за байтами: кирилиця займає по два
@@ -56,7 +57,8 @@ function merge(d) {
   Object.entries(d.log).forEach(([k, v]) => { if (!log[k] || v.r > log[k].r) log[k] = v; });
   const o = (d.optAt || 0) > (S.optAt || 0) ? { opt: d.opt, optAt: d.optAt } : {};
   const cj = { ...S.cj }; Object.entries(d.cj || {}).forEach(([k, v]) => { cj[k] = Math.max(cj[k] || 0, v); });
-  S = { ...S, ...o, ...(Object.keys(cj).length && { cj }), hi: S.hi || d.hi, words: [...mine.values()], log, at: Date.now() };
+  const sc = { ...S.sc }; Object.entries(d.sc || {}).forEach(([k, v]) => { sc[k] = Math.max(sc[k] || 0, v); });
+  S = { ...S, ...o, ...(Object.keys(cj).length && { cj }), ...(Object.keys(sc).length && { sc }), hi: S.hi || d.hi, words: [...mine.values()], log, at: Date.now() };
 }
 async function pull() {
   const m = await call('getItem', CELL + 'meta');
@@ -124,7 +126,7 @@ async function telegram() {
     await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://telegram.org/js/telegram-web-app.js'; s.onload = ok; s.onerror = no; setTimeout(no, 8000); document.head.append(s); });
     const T = TGA = window.Telegram.WebApp;
     T.ready(); T.expand(); applyLook();
-    if (can('6.1')) try { T.BackButton.onClick(() => { const d = $('dialog[open]'); if (d) d.close(); else if (quiz && view() === 'learn') act.quit(); else if (conj && view() === 'learn') act.conjStop(); else if (ses && view() === 'learn') act.stop(); else location.hash = '#learn'; }); T.onEvent('themeChanged', applyLook); } catch {}
+    if (can('6.1')) try { T.BackButton.onClick(() => { const d = $('dialog[open]'); if (d) d.close(); else if (quiz && view() === 'learn') act.quit(); else if (conj && view() === 'learn') act.conjStop(); else if (les && view() === 'learn') lesStop(); else if (ses && view() === 'learn') act.stop(); else location.hash = '#learn'; }); T.onEvent('themeChanged', applyLook); } catch {}
     if (can('7.0')) try { T.SettingsButton.onClick(() => { location.hash = '#settings'; }); T.SettingsButton.show(); } catch {}
     if (can('7.7')) T.disableVerticalSwipes();
     if (can('8.0')) try { T.checkHomeScreenStatus(s => { icon = s === 'missed' || s === 'unknown'; }); } catch {}

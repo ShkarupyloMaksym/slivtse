@@ -65,7 +65,7 @@ function askNext() {
   Object.assign(quiz, { i, opts: variants(i) });
 }
 function test() {
-  ses = null; conj = null; quiz = { at: lvl(), got: LEVELS.map(() => [0, 0]), used: [], right: [], miss: [], done: false };
+  ses = null; conj = null; les = null; quiz = { at: lvl(), got: LEVELS.map(() => [0, 0]), used: [], right: [], miss: [], done: false };
   if (!opt('lvl')) quiz.at = 3;
   askNext();
   if (view() !== 'learn') location.hash = '#learn';

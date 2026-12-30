@@ -1,7 +1,7 @@
 /* ---------- основа ---------- */
 // мова перекладів і написів; для англійської сторінки (public/en.html) збірка підставляє 'en'. Прогрес у кожної мови свій
 const LANG = 'uk';
-const KEY = 'slivtse-v1' + (LANG === 'uk' ? '' : '-' + LANG), SET = LANG === 'uk' ? 'lv-conj' : 'en-conj';
+const KEY = 'slivtse-v1' + (LANG === 'uk' ? '' : '-' + LANG), SET = LANG === 'uk' ? 'lv-c1' : 'en-conj';
 // обрана мова спільна для обох сторінок: головна адреса сама переходить на англійську
 const langNow = v => { try { if (v) localStorage.setItem('slivtse-lang', v); return localStorage.getItem('slivtse-lang') || 'uk'; } catch { return LANG; } };
 const goLang = v => { const u = new URL(v === 'uk' ? './' : 'en.html', location.href); u.search = location.search; if (/tgWebApp/.test(location.hash)) u.hash = location.hash; location.replace(u); };
@@ -47,7 +47,7 @@ const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ..
 const meta0 = w => /^b\d+$/.test(w.id);
 const ZEROS = new Set(START.flatMap((x, i) => i < 1071 && META[i].l === 0 ? ['b' + i] : []));
 function upgrade(d, raw) {
-  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215, 'lv-851': 851, 'lv-a1': 1071, 'lv-a0': 1325, 'lv-own': 1424 }[d.set] ?? 0;
+  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215, 'lv-851': 851, 'lv-a1': 1071, 'lv-a0': 1325, 'lv-own': 1424, 'lv-conj': 1438 }[d.set] ?? 0;
   if (!d.set) {                     // перший набір (id s0…s29) замінюємо, його дані лишаємо в копії
     try { localStorage.setItem(KEY + '-a1', raw); } catch {}
     own = own.filter(w => !/^s\d+$/.test(w.id));
@@ -63,9 +63,10 @@ function upgrade(d, raw) {
 // раніше тем було більше: спільну тему ховаємо, лише якщо вимкнено всі її частини
 function tidy(d) {
   if (d.opt && !d.opt.hide) {
-    const off = Array.isArray(d.opt.off) ? d.opt.off : [];
-    d.opt = { ...d.opt, hide: [...GROUPS.filter(g => !/^[abc][012]/.test(g[0]) && g[3].every(t => t === 'c1home' || off.includes(t))).map(g => g[0]), ...off.filter(t => t === 'mine')] };
+    const off = Array.isArray(d.opt.off) ? d.opt.off : [], parts = { work: ['work', 'study', 'tech'], health: ['health', 'docs'], home: ['home'], food: ['food', 'shop'], trip: ['trip', 'nature'], people: ['people', 'feel', 'free'], news: ['news'], mine: ['mine'] };
+    d.opt = { ...d.opt, hide: Object.keys(parts).filter(k => parts[k].every(t => off.includes(t))) };
   }
+  if (d.opt?.hide?.some(t => WAS[t])) d.opt = { ...d.opt, hide: [...new Set(d.opt.hide.flatMap(t => WAS[t] || t))] };
   const sent = d.words?.find(w => w.de === 'überweisen' && w.uk === 'переказувати (гроші); направляти (до лікаря)');
   const je = d.words?.find(w => w.de === 'je … desto' && w.uk === 'що …, то …');
   if (je) je.uk = 'що …, то …; чим …, тим …';
@@ -89,18 +90,28 @@ function save() { S.at = Date.now(); if (box) later(); return store(); }
 function store() { try { localStorage.setItem(KEY, JSON.stringify(S)); $('#warn').hidden = true; return true; } catch { $('#warn').hidden = false; return false; } }
 const find = id => S.words.find(w => w.id === id);
 const pct = w => Math.round((w.a + w.b) * 100 / (2 * MAX));
-const level = w => !w.n ? 0 : pct(w) >= 100 ? 2 : 1;
-const known = l => l.filter(w => level(w) === 2).length;
+const level = w => !w.n ? 0 : firm(w) ? 2 : 1;       // 0 – нове, 1 – вчу, 2 – міцно
 const average = l => l.length ? Math.round(l.reduce((s, w) => s + pct(w), 0) / l.length) : 0;
 const today = () => S.log[day()] || { r: 0 };
 const isDue = w => w.n && w.due <= day();
+const ago = s => { const [y, m, d] = s.split('-').map(Number); return Math.round((date() - new Date(y, m - 1, d)) / 864e5); };   // скільки днів минуло від дати
+const streak = () => { let n = 0; for (let i = S.log[day()] ? 0 : -1; S.log[day(i)]; i--) n++; return n; };
+
+/* ---------- чесний прогрес ---------- */
+// Скільки слів людина справді пам’ятає – оцінка за кривою забування FSRS (на ній працює Anki): пам’ять слабшає з кожним днем, а що вищий рівень слова, то повільніше.
+// Міцність за рівнем підібрано на моделі 90 днів навчання, число збігається з точністю до 5%.
+const stab = v => .7 * Math.exp(.88 * v);        // за скільки днів шанс згадати слово падає до 90%
+const lastSeen = (w, d) => w['u' + d] ? ago(w['u' + d]) : w.due ? Math.max(0, ago(w.due) + (pct(w) >= 100 ? LONG[Math.min(Math.max(1, w.s) - 1, 3)] : GAP[Math.floor(pct(w) / 20)])) : 0;
+const recall = w => w.n ? ['a', 'b'].reduce((s, d) => s + (w[d] ? (1 + 19 / 81 * lastSeen(w, d) / stab(w[d])) ** -.5 : 0), 0) / 2 : 0;
+const remembered = () => Math.round(S.words.reduce((s, w) => s + recall(w), 0));
+const firm = w => w.n > 0 && stab(Math.min(w.a, w.b)) >= 7;   // міцно: і за тиждень без повторень слово ще майже напевно згадається
 
 /* ---------- налаштування ---------- */
 // round – слів у раунді, goal – карток на день, fresh – нових слів на день (0 – без меж),
 // rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, hide – приховані теми,
 // lvl – слова якого рівня вчимо ('' – ще не питали), aim – навіщо людині німецька, first – незнайомі слова з тесту, вони йдуть першими,
-// conj – сполучники якого рівня питати на B2: 'B1', 'B2' чи 'all', add – слова з набору, які людина додала сама, low – чи повторювати вивчене з попереднього рівня: 'on', 'off' або '' (типово: так, починаючи з рівня B2)
-const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, hide: [], lvl: LANG === 'uk' ? '' : 'B1', aim: [], first: [], add: [], low: '', conj: 'B2' };
+// conj – сполучники якого рівня питати на B2 і C1: 'B1', 'B2', 'C1' чи 'all' ('' – свого рівня), add – слова з набору, які людина додала сама, low – чи повторювати вивчене з попереднього рівня: 'on', 'off' або '' (типово: так, починаючи з рівня B2)
+const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, hide: [], lvl: LANG === 'uk' ? '' : 'B1', aim: [], first: [], add: [], low: '', conj: '' };
 const opt = k => S.opt?.[k] ?? OPT[k];
 // optAt – коли налаштування міняли востаннє: з двох пристроїв діють новіші
 const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; S.optAt = Date.now(); save(); };
@@ -148,6 +159,6 @@ const topics = () => {
 };
 const topic = () => topics().some(([t]) => t === S.topic) ? S.topic : 'all';
 // «загалом» рахуємо за темами, які вже розпочато: нові теми не псують показник
-const opened = () => { const l = visible(), on = new Set(['base', 'mine', ...l.filter(w => w.n).map(topicOf)]); return l.filter(w => on.has(topicOf(w))); };
+const opened = () => { const l = visible(), on = new Set(['mine', ...l.filter(w => w.n).map(topicOf)]); return l.filter(w => on.has(topicOf(w))); };
 // скільки нових слів ще можна взяти сьогодні
 const quota = () => opt('fresh') ? Math.max(0, opt('fresh') - (today().f || 0)) : Infinity;

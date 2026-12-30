@@ -7,7 +7,10 @@ const LINKS = {
   dennoch: ['проте, все ж', INV], folglich: ['отже, як наслідок', INV], andernfalls: ['інакше, в іншому разі', INV], hingegen: ['натомість (протиставлення)', 'стоїть у середині речення, після того, кого чи що протиставляють'],
   sofern: ['за умови, що', END], indem: ['тим, що; у такий спосіб, що', END], sodass: ['так що (наслідок)', END],
   'je … desto': ['що …, то … (або: чим …, тим …)', 'після «je» дієслово в кінці, а після «desto» + прикметник – одразу дієслово'], 'weder … noch': ['ні …, ні …', 'заперечує обидві частини, тож «nicht» уже не потрібне'],
-  'sowohl … als auch': ['як …, так і …', 'стверджує обидві частини'], 'zwar … aber': ['хоч і …, але …', 'після «aber» порядок слів звичайний']
+  'sowohl … als auch': ['як …, так і …', 'стверджує обидві частини'], 'zwar … aber': ['хоч і …, але …', 'після «aber» порядок слів звичайний'],
+  wenngleich: ['хоча (книжне)', END], zumal: ['тим паче що', END], wohingegen: ['тоді як, натомість', END], ehe: ['перш ніж', END], sosehr: ['хоч би як', END],
+  infolgedessen: ['унаслідок цього', INV], nichtsdestotrotz: ['попри все, проте', INV], insofern: ['у цьому сенсі, тому', INV],
+  vorausgesetzt: ['за умови, що', 'після нього кома й звичайне речення або «dass» із дієсловом у кінці'], 'es sei denn': ['хіба що', 'після нього кома й звичайне речення: дієслово на другому місці'], 'geschweige denn': ['а тим паче, не кажучи вже про', 'стоїть після заперечення й додає ще сильніше «ні»']
 };
 const PAIRS = ['je … desto', 'weder … noch', 'sowohl … als auch', 'zwar … aber'];
 // рівень | речення | правильне слово | хибні варіанти | переклад. Хибні дібрано так, щоб вони не підходили за змістом або за місцем дієслова
@@ -138,13 +141,69 @@ B2|Er ist ___ streng, ___ die Schüler mögen ihn.|zwar … aber||Він хоч 
 B2|Das Auto ist ___ alt, ___ es fährt noch gut.|zwar … aber||Машина хоч і стара, але ще добре їздить.
 B2|Der Film war ___ lang, ___ ich fand ihn spannend.|zwar … aber||Фільм був хоч і довгий, але захопливий.
 B2|Sie hat ___ Angst vor dem Fliegen, ___ sie reist sehr viel.|zwar … aber||Вона хоч і боїться літати, але дуже багато подорожує.
+C1|Der Roman ist lesenswert, ___ er einige Längen hat.|wenngleich|zumal,infolgedessen,ehe|Роман вартий уваги, хоча місцями затягнутий.
+C1|___ die Zeit knapp war, wurde alles fertig.|wenngleich|infolgedessen,nichtsdestotrotz,geschweige denn|Хоча часу було обмаль, усе встигли.
+C1|Sie nahm das Angebot an, ___ sie Zweifel hatte.|wenngleich|zumal,nichtsdestotrotz,insofern|Вона прийняла пропозицію, хоча мала сумніви.
+C1|Er blieb höflich, ___ ihn die Frage sichtlich ärgerte.|wenngleich|zumal,infolgedessen,geschweige denn|Він лишався ввічливим, хоча питання його помітно сердило.
+C1|Die Methode ist wirksam, ___ sie sehr teuer ist.|wenngleich|zumal,ehe,infolgedessen|Метод дієвий, хоча дуже дорогий.
+C1|Ich bleibe heute zu Hause, ___ es auch noch regnet.|zumal|wenngleich,infolgedessen,ehe|Сьогодні я залишуся вдома, тим паче що ще й дощить.
+C1|Du solltest hingehen, ___ der Eintritt frei ist.|zumal|wenngleich,nichtsdestotrotz,ehe|Тобі варто піти, тим паче що вхід вільний.
+C1|Das Angebot ist ideal, ___ wir keinen Makler bezahlen müssen.|zumal|wenngleich,infolgedessen,es sei denn|Пропозиція ідеальна, тим паче що не треба платити рієлторові.
+C1|Wir nehmen lieber den Zug, ___ das Parken dort teuer ist.|zumal|wenngleich,insofern,nichtsdestotrotz|Ми краще поїдемо потягом, тим паче що паркування там дороге.
+C1|Der Plan überzeugt niemanden, ___ die Zahlen nicht stimmen.|zumal|wenngleich,ehe,infolgedessen|План нікого не переконує, тим паче що цифри неправильні.
+C1|Meine Schwester liebt Großstädte, ___ ich lieber auf dem Land lebe.|wohingegen|zumal,ehe,infolgedessen|Моя сестра любить великі міста, тоді як я радше живу в селі.
+C1|Im Süden wird viel gebaut, ___ im Osten Wohnungen leer stehen.|wohingegen|ehe,infolgedessen,es sei denn|На півдні багато будують, тоді як на сході квартири стоять порожні.
+C1|Er spart jeden Cent, ___ seine Frau gern Geld ausgibt.|wohingegen|ehe,insofern,geschweige denn|Він заощаджує кожен цент, тоді як його дружина любить витрачати гроші.
+C1|Früher rauchte jeder Zweite, ___ es heute nur noch jeder Fünfte tut.|wohingegen|ehe,infolgedessen,es sei denn|Раніше курив кожен другий, тоді як сьогодні – лише кожен п’ятий.
+C1|Die Mieten steigen weiter, ___ die Löhne kaum wachsen.|wohingegen|ehe,infolgedessen,geschweige denn|Оренда далі дорожчає, тоді як зарплати майже не ростуть.
+C1|Wir essen im Garten, ___, es regnet.|es sei denn|zumal,wenngleich,infolgedessen|Ми їмо в саду, хіба що піде дощ.
+C1|Ich bin um acht da, ___, der Zug hat Verspätung.|es sei denn|wohingegen,zumal,geschweige denn|Я буду о восьмій, хіба що потяг запізниться.
+C1|Rufen Sie mich nicht an, ___, es ist wirklich dringend.|es sei denn|infolgedessen,ehe,wenngleich|Не телефонуйте мені, хіба що це справді терміново.
+C1|Der Kurs findet statt, ___, es melden sich zu wenige an.|es sei denn|zumal,insofern,sosehr|Курс відбудеться, хіба що запишеться замало людей.
+C1|Er geht nie ans Telefon, ___, seine Mutter ruft an.|es sei denn|wohingegen,infolgedessen,ehe|Він ніколи не бере слухавку, хіба що телефонує його мама.
+C1|Er kann kein Ei kochen, ___ ein ganzes Menü.|geschweige denn|es sei denn,insofern,infolgedessen|Він не зварить навіть яйця, а тим паче цілого меню.
+C1|Ich habe kaum Zeit zum Schlafen, ___ zum Lesen.|geschweige denn|es sei denn,insofern,wenngleich|Мені ледве вистачає часу на сон, не кажучи вже про читання.
+C1|Sie spricht kein Wort Englisch, ___ Französisch.|geschweige denn|sosehr,es sei denn,ehe|Вона не знає жодного слова англійською, а тим паче французькою.
+C1|Niemand wusste davon, ___ die Presse.|geschweige denn|infolgedessen,wohingegen,ehe|Ніхто про це не знав, а тим паче преса.
+C1|Das Geld reicht nicht für die Miete, ___ für einen Urlaub.|geschweige denn|es sei denn,infolgedessen,sosehr|Грошей не вистачає на оренду, не кажучи вже про відпустку.
+C1|Die Straße war überflutet, ___ fiel der Unterricht aus.|infolgedessen|nichtsdestotrotz,wenngleich,zumal|Вулицю затопило, унаслідок цього заняття скасували.
+C1|Die Firma verlor ihren größten Kunden, ___ musste sie Stellen streichen.|infolgedessen|nichtsdestotrotz,wohingegen,ehe|Фірма втратила найбільшого клієнта, унаслідок цього довелося скорочувати людей.
+C1|Er hatte die Frist übersehen, ___ verlor er den Anspruch.|infolgedessen|nichtsdestotrotz,zumal,es sei denn|Він проґавив строк, унаслідок цього втратив право на виплату.
+C1|Der Server war überlastet, ___ ließen sich die Seiten nicht öffnen.|infolgedessen|nichtsdestotrotz,ehe,geschweige denn|Сервер був перевантажений, унаслідок цього сторінки не відкривалися.
+C1|Es hatte wochenlang nicht geregnet, ___ stiegen die Preise für Gemüse.|infolgedessen|nichtsdestotrotz,sosehr,wenngleich|Тижнями не було дощу, унаслідок цього подорожчали овочі.
+C1|Denk gut nach, ___ du unterschreibst.|ehe|zumal,wohingegen,infolgedessen|Добре подумай, перш ніж підписувати.
+C1|___ ich es vergesse: Deine Mutter hat angerufen.|ehe|wenngleich,infolgedessen,nichtsdestotrotz|Перш ніж я забуду: телефонувала твоя мама.
+C1|Es dauerte Stunden, ___ endlich Hilfe kam.|ehe|zumal,wenngleich,insofern|Минули години, перш ніж нарешті прийшла допомога.
+C1|Geh nach Hause, ___ es dunkel wird.|ehe|wohingegen,wenngleich,es sei denn|Іди додому, перш ніж стемніє.
+C1|___ wir anfangen, möchte ich alle begrüßen.|ehe|sosehr,infolgedessen,nichtsdestotrotz|Перш ніж почати, я хочу всіх привітати.
+C1|___ ich mich auch bemühte, es klappte nicht.|sosehr|zumal,infolgedessen,ehe|Попри всі мої старання, нічого не виходило.
+C1|___ er sie auch mag, heiraten will er nicht.|sosehr|infolgedessen,ehe,insofern|Хоч би як вона йому подобалася, одружуватися він не хоче.
+C1|___ wir dich vermissen, du musst deinen Weg gehen.|sosehr|zumal,nichtsdestotrotz,geschweige denn|Хоч би як ми за тобою сумували, ти маєш іти своїм шляхом.
+C1|___ ich deine Hilfe schätze, das schaffe ich allein.|sosehr|infolgedessen,ehe,es sei denn|Хоч би як я ціную твою допомогу, з цим я впораюся без неї.
+C1|Er gab es nicht zu, ___ man ihn auch drängte.|sosehr|insofern,infolgedessen,geschweige denn|Він не зізнавався, хоч би як на нього тиснули.
+C1|Wir fahren am Samstag, ___, das Wetter bleibt schön.|vorausgesetzt|wenngleich,zumal,infolgedessen|Ми поїдемо в суботу за умови, що погода буде гарна.
+C1|Das klappt bestimmt, ___, alle helfen mit.|vorausgesetzt|geschweige denn,zumal,ehe|Це точно вийде за умови, що всі допоможуть.
+C1|Du bekommst das Geld zurück, ___, du hast die Quittung noch.|vorausgesetzt|wohingegen,infolgedessen,wenngleich|Тобі повернуть гроші за умови, що в тебе є чек.
+C1|Sie können früher gehen, ___, dass die Arbeit fertig ist.|vorausgesetzt|infolgedessen,zumal,ehe|Ви можете піти раніше за умови, що робота готова.
+C1|Das Haus ist ein Schnäppchen, ___, das Dach ist dicht.|vorausgesetzt|zumal,ehe,geschweige denn|Будинок – вигідна покупка за умови, що дах не протікає.
+C1|Er kennt die Stadt gut, ___ ist er der ideale Begleiter.|insofern|nichtsdestotrotz,wenngleich,zumal|Він добре знає місто, тож у цьому сенсі він ідеальний супутник.
+C1|Niemand wurde verletzt, ___ hatten wir Glück.|insofern|nichtsdestotrotz,zumal,ehe|Ніхто не постраждав, у цьому сенсі нам пощастило.
+C1|Die Regeln gelten für alle, ___ gibt es keine Ausnahme.|insofern|nichtsdestotrotz,wohingegen,wenngleich|Правила діють для всіх, тому винятків немає.
+C1|Wir haben nichts bezahlt, ___ können wir uns nicht beschweren.|insofern|nichtsdestotrotz,ehe,zumal|Ми нічого не заплатили, тому не можемо скаржитися.
+C1|Beide Seiten gaben nach, ___ war das Treffen ein Erfolg.|insofern|nichtsdestotrotz,wenngleich,geschweige denn|Обидві сторони поступилися, у цьому сенсі зустріч була успішна.
+C1|Das Wetter war furchtbar, ___ hatten wir viel Spaß.|nichtsdestotrotz|infolgedessen,wenngleich,zumal|Погода була жахлива, проте нам було дуже весело.
+C1|Der Weg ist steil, ___ lohnt sich die Wanderung.|nichtsdestotrotz|infolgedessen,wohingegen,ehe|Шлях крутий, проте похід того вартий.
+C1|Sie war erkältet, ___ hielt sie den Vortrag.|nichtsdestotrotz|insofern,infolgedessen,wenngleich|Вона була застуджена, проте виступила з доповіддю.
+C1|Die Kritiken waren schlecht, ___ war der Saal voll.|nichtsdestotrotz|infolgedessen,zumal,es sei denn|Відгуки були погані, проте зала була повна.
+C1|Es gibt noch viele Fragen, ___ fangen wir heute an.|nichtsdestotrotz|infolgedessen,ehe,wenngleich|Питань іще багато, проте ми починаємо сьогодні.
 `.trim().split('\n').map(s => { const [l, de, word, bad, uk] = s.split('|'); return { l, de, word, all: bad ? [word, ...bad.split(',')] : PAIRS, uk }; });
 // номер речення – його місце в списку, за ним зберігається прогрес, тому нові речення додаємо лише в кінець
 let conj = null;
-const conjOn = () => lvl() === 3 || lvl() === 4;
-// на B2 можна взяти й речення B1
-const conjSet = () => lvl() === 3 ? 'B1' : opt('conj');
-const conjAll = () => CONJ.map((c, i) => i).filter(i => conjSet() === 'all' || CONJ[i].l === conjSet());
+const conjOn = () => lvl() > 2;
+// на B2 і C1 можна взяти й речення попереднього рівня або все разом
+const conjSets = () => lvl() === 3 ? ['B1'] : [LEVELS[lvl() - 1], LEVELS[lvl()], 'all'];
+const conjSet = () => conjSets().includes(opt('conj')) ? opt('conj') : LEVELS[lvl()];
+const conjAll = () => CONJ.map((c, i) => i).filter(i => conjSet() === 'all' ? LEVELS.indexOf(CONJ[i].l) <= lvl() : CONJ[i].l === conjSet());   // «разом» – до свого рівня включно
 const strength = i => S.cj?.[i] || 0;            // скільки разів поспіль правильно, 0..3
 // Спершу картка з перекладом і прикладом, потім речення: питаємо лише сполучники, які людина вже бачила на картці (або вже ставила правильно)
 const linkWord = k => S.words.find(w => w.de === k && meta(w));
@@ -153,7 +212,7 @@ const met = k => { const w = linkWord(k); return !w || w.n > 0 || CONJ.some((c, 
 const conjPool = () => conjAll().filter(i => met(CONJ[i].word));
 const low1 = (s, de) => de.startsWith('___') ? s[0].toUpperCase() + s.slice(1) : s;
 function conjShow(next) {
-  ses = null; quiz = null; conj = next;
+  ses = null; quiz = null; les = null; conj = next;
   if (view() !== 'learn') location.hash = '#learn';
   render(); $('#focus')?.focus({ preventScroll: true }); scrollTo(0, 0);
 }
@@ -175,7 +234,7 @@ function conjHome() {
   const learn = main => `<button class="btn ${main ? '' : 'quiet'} big" data-act="conjLearn">${neu ? `1. Вивчити переклад: ${neu}` : 'Повторити картки'}</button>`;
   const sent = main => `<button class="btn ${main ? '' : 'quiet'} big" data-act="conjSent" ${n ? '' : 'disabled'}>${neu ? '2. ' : ''}Вставити в речення</button>`;
   return `<section class="links"><div class="lt"><h1 id="focus" tabindex="-1">Сполучники</h1><button class="ic" data-act="conjStop" aria-label="На головну" title="На головну">${CROSS}</button></div>
-${lvl() === 4 ? seg('conj', opt('conj'), [['B1', 'B1'], ['B2', 'B2'], ['all', 'разом']]) : ''}
+${lvl() > 3 ? seg('conj', conjSet(), conjSets().map(k => [k, k === 'all' ? 'разом' : k])) : ''}
 <p class="lead soft">${neu ? 'Спершу картки з перекладом і прикладом, потім ті самі сполучники в реченнях.' : 'Усі сполучники вже знайомі. Тепер закріплюй їх у реченнях.'}</p>
 <div class="steps">${neu ? learn(true) + sent(false) : sent(true) + learn(false)}</div><p class="note">${n < all ? `Відкрито речень: ${n} з ${all}. Решта відкриється після карток.` : `Речень: ${all}.`}</p>
 <ul class="tough">${l.map(w => `<li>${rowBtn(w)}</li>`).join('')}</ul></section>`;

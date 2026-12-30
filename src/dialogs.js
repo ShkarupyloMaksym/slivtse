@@ -147,7 +147,7 @@ function openCode(text = '') {
 function swap(next, text, photos = true) {
   const old = S, img = Object.fromEntries(S.words.filter(w => w.img).map(w => [w.id, w.img]));
   if (photos) next.words.forEach(w => { if (img[w.id] && !w.img) w.img = img[w.id]; });
-  S = { ...next, base: old.base }; ses = null; conj = null; save(); applyLook(); render();
+  S = { ...next, base: old.base }; ses = null; conj = null; les = null; device('-les', ''); save(); applyLook(); render();
   toast(text, () => { S = { ...old, base: S.base }; save(); applyLook(); render(); });
 }
 $('#xform').addEventListener('submit', e => {
@@ -158,7 +158,7 @@ $('#xform').addEventListener('submit', e => {
     $('#xfer').close(); swap({ ...d, hi: true }, 'Прогрес замінено.');
   } catch { $('#x-err').textContent = 'Це не схоже на код прогресу. Скопіюй його повністю.'; }
 });
-const wipe = () => swap({ ...S, log: {}, cj: {}, words: S.words.map(w => ({ ...w, ...blank() })) }, 'Прогрес скинуто.');
+const wipe = () => swap({ ...S, log: {}, cj: {}, sc: {}, words: S.words.map(w => ({ ...w, ...blank() })) }, 'Прогрес скинуто.');
 // зовсім з початку: набір як у нової людини, знову вітання кота й питання про рівень
 function restart() {
   quiz = null; query = ''; sort = ''; listTopic = 'all';

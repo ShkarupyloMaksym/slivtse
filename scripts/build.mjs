@@ -2,7 +2,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { aims, fix, links, runs, topics } from '../src/en/ui.mjs';
 const read = f => readFile(new URL('../src/' + f, import.meta.url), 'utf8');
-const NAMES = ['words.js', 'packs.js', 'core.js', 'learn.js', 'art.js', 'fest.js', 'pics.js', 'views.js', 'level.js', 'conj.js', 'dialogs.js', 'telegram.js', 'main.js'];
+const NAMES = ['words.js', 'packs.js', 'core.js', 'learn.js', 'art.js', 'fest.js', 'pics.js', 'views.js', 'level.js', 'conj.js', 'idioms.js', 'scenes.js', 'lesson.js', 'dialogs.js', 'telegram.js', 'main.js'];
 const [page, style, ...js] = await Promise.all(['index.html', 'style.css', ...NAMES].map(read));
 const put = async (name, page, parts, css = style) => {
   const out = page.replace('/*style*/', () => css.trim()).replace('/*script*/', () => parts.map(s => s.trim()).join('\n\n'));
@@ -24,7 +24,21 @@ if (gaps.length) { console.error('Немає англійського перек
 const lit = v => v instanceof Set ? `new Set(${JSON.stringify([...v])})` : v[0] instanceof Set ? `[${v.map(lit)}]` : JSON.stringify(v);
 // B1-речення йдуть першими, тож їхні номери теж збігаються
 const say = await lines('conj.txt');
-const conj = js[NAMES.indexOf('conj.js')].replace(/(const CONJ = `\n)([\s\S]*?)(\n`\.trim)/, (_, a, list, z) => a + list.split('\n').filter(l => l.startsWith('B1|')).map((l, i) => l.slice(0, l.lastIndexOf('|') + 1) + say[i]).join('\n') + z)
+// список у зворотних лапках: міняємо лише його рядки
+const redo = (file, name, f) => js[NAMES.indexOf(file)].replace(new RegExp('(const ' + name + ' = `\\n)([\\s\\S]*?)(\\n`\\.trim)'), (_, a, list, z) => a + f(list) + z);
+const idioms = await lines('idioms.txt'), scenes = await lines('scenes.txt');
+const idiomJs = redo('idioms.js', 'IDIOMS', list => list.split('\n').map((l, i) => {
+  const [de, , , ex, , art] = l.split('|'), [lit, en, exEn] = (idioms[i] || '').split('|');
+  if (!exEn) { console.error('Немає англійського перекладу фрази: ' + de); process.exit(1); }
+  return [de, lit, en, ex, exEn, art].join('|');
+}).join('\n'));
+const sceneJs = redo('scenes.js', 'SCENES', list => list.split(/^# /m).filter(s => s.startsWith('B1 ')).map((s, i) => {
+  const [title, words, ...ask] = (scenes[i] || '').split('|'), l = s.trim().split('\n'), g = (words || '').split(';');
+  const text = l.slice(1, -1).join('\n').replace(/\[([^|\]]+)\|[^\]]+\]/g, (_, de) => `[${de}|${g.shift()}]`);
+  if (ask.length !== 4 || g.length || text.includes('|undefined')) { console.error('Сцена B1 без англійського перекладу: ' + l[0]); process.exit(1); }
+  return `# B1 | ${title} | ${l[0].split(' | ')[2]}\n${text}\n? ${ask.join(' | ')}`;
+}).join('\n'));
+const conj = redo('conj.js', 'CONJ', list => list.split('\n').filter(l => l.startsWith('B1|')).map((l, i) => l.slice(0, l.lastIndexOf('|') + 1) + say[i]).join('\n'))
   .replace(/const END = [\s\S]*?\n};/, () => `const LINKS = ${JSON.stringify(links)};`);
 const bare = s => s.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[^*]*[А-яіїєґ][^*]*\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s+\/\/ [^\n]*[а-яіїєґ][^\n'"`]*$/gm, '');
 const used = new Set(), missing = new Set();
@@ -33,7 +47,7 @@ const translate = s => {
   for (const [a, b] of fix) if (s.includes(a)) { used.add(a); s = s.replaceAll(a, () => b); }
   return s.replace(/[А-Яа-яІіЇїЄєҐґ](?:[^<>`"'$\\{}\n]*[А-Яа-яІіЇїЄєҐґ])?/g, t => { if (!(t in runs)) missing.add(t); return runs[t]; }).replaceAll('«', '“').replaceAll('»', '”');
 };
-const code = NAMES.slice(2).map((n, i) => translate(n === 'conj.js' ? conj : js[i + 2])).map(s => s.replace("const LANG = 'uk'", "const LANG = 'en'"));
+const code = NAMES.slice(2).map((n, i) => translate({ 'conj.js': conj, 'idioms.js': idiomJs, 'scenes.js': sceneJs }[n] || js[i + 2])).map(s => s.replace("const LANG = 'uk'", "const LANG = 'en'"));
 const enPage = translate(page);
 for (const [a, , maybe] of fix) if (!used.has(a) && !maybe) missing.add('fix: ' + a);
 if (missing.size) { console.error('Немає англійського тексту:\n' + [...missing].join('\n')); process.exit(1); }

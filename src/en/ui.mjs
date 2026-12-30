@@ -2,7 +2,10 @@
 // fix: заміни в коді там, де в англійській інший порядок слів або форми. Збірка зупиниться, якщо якогось уривка тут немає.
 export const fix = [
   ["const pl = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;", "const pl = (n, a, b, c) => n === 1 ? a : c;"],
-  ["`Вчиш слова ${LEVELS[lvl()]}. `", "`You are learning ${LEVELS[lvl()]} words. `"],
+  ["`Вчиш слова ${LEVELS[lvl()]}.`", "`You are learning ${LEVELS[lvl()]} words.`"],
+  ["Усі слова ${lv} уже почато. Тепер уроки їх закріплюють.", "You have started all ${lv} words. Now the lessons make them stick."],
+  ["За такого темпу всі слова ${lv} пройдеш приблизно за ", "At this pace you will finish all ${lv} words in about "],
+  ["Один урок на день, і всі слова ${lv} пройдеш приблизно за ", "One lesson a day, and you will finish all ${lv} words in about "],
   ["`Усі слова ${LEVELS[lvl()]} вже почато. Обрати новий рівень`", "`You have started all ${LEVELS[lvl()]} words. Choose a new level`", true],
   ["Усі слова ${LEVELS[lvl()]} вже почато. Обрати новий рівень", "You have started all ${LEVELS[lvl()]} words. Choose a new level"],
   ["['1-ша', 10], ['2-га', 7], ['3-тя', 5], ['4-та', 3], ['5-та й далі', 1]", "['1st', 10], ['2nd', 7], ['3rd', 5], ['4th', 3], ['5th and later', 1]"],
@@ -13,7 +16,7 @@ export const fix = [
   ["${/[а-яіїєґ]/i.test(v) ? '#f-uk' : '#f-de'}", "#f-de", true], ["$(/[а-яіїєґ]/i.test(v) ? '#f-uk' : '#f-de')", "$('#f-de')"],
   ["/ти(ся)?(?=[\\s,]|$)/.test(s) ? 'v' : /(ий|ій|на)(,|$)/.test(s) ? 'a' : 'x'", "/^to /.test(s) ? 'v' : 'x'"], ["split(/[^а-яіїєґ’]+/)", "split(/[^a-z’]+/)"],
   ["href=\"manifest.webmanifest\"", "href=\"manifest-en.webmanifest\""], ["<html lang=\"uk\">", "<html lang=\"en\">"],
-  ["Застосунок із картками для вивчення німецьких слів з української. 1438 слів A0–C1 у темах, малюнки, артиклі, приклади й озвучення; картки в двох напрямках, вправи «Напиши», «Артиклі», «Речення», «Диктант», сад слів і налаштування. Кремовий фон, темно-зелені кнопки, кіт на підвіконні. German flashcards", "German flashcards for English speakers: 280 B1 words in topics with examples and audio, drills and conjunction practice"]
+  ["Застосунок із картками для вивчення німецьких слів з української. 1638 слів A0–C1 у темах, щоденний урок зі сценою про кота, фраза дня, малюнки, артиклі, приклади й озвучення; картки в двох напрямках, вправи «Напиши», «Артиклі», «Речення», «Диктант», сад слів і налаштування. Кремовий фон, темно-зелені кнопки, кіт на підвіконні. German flashcards", "German flashcards for English speakers: 280 B1 words in topics with examples and audio, a daily lesson with a cat story, a phrase of the day, drills and conjunction practice"]
 ];
 export const topics = { b1job: 'Finding a job', b1work: 'At work', b1docs: 'Papers and offices', b1rent: 'Renting a flat', b1doctor: 'At the doctor’s', b1money: 'Money and shopping', b1road: 'Travel and weather', b1tech: 'Tech and internet', b1food: 'Food and home', b1feel: 'Feelings and people', b1news: 'News and society', b1act: 'Decisions', b1cause: 'Causes and effects', b1link: 'Linking words', b1conj: 'Conjunctions' };
 export const aims = { work: 'Work', docs: 'Paperwork and daily life', exam: 'Studies and exams', life: 'Talking and free time' };
@@ -103,10 +106,7 @@ export const runs = Object.fromEntries(`
 Новорічне слово дня|New Year’s word of the day
 Послухати|Listen
 Вивчено на|Learned:
-Сьогодні|Today
 з|of
-карток|cards
-ціль є|goal met
 Тема|Topic
 Вибрати теми|Choose topics
 Картинка|Picture
@@ -123,10 +123,6 @@ export const runs = Object.fromEntries(`
 Доброго ранку|Good morning
 Доброго дня|Good afternoon
 Доброго вечора|Good evening
-Додай перше слово, і можна починати|Add your first word and you can start
-Ціль на сьогодні виконано|Today’s goal is done
-Вибери тему|Pick a topic
-Тут усе повторено|Everything here is reviewed
 пн|Mo
 вт|Tu
 ср|We
@@ -135,15 +131,11 @@ export const runs = Object.fromEntries(`
 сб|Sa
 нд|Su
 навчання було|studied
-повторити|to review
 нове|new
 нові|new
 нових|new
-вивчено|learned
 Теми|Topics
 Додати слово|Add a word
-Почати навчання|Start learning
-Пройти ще раз|Go again
 Вправи|Drills
 Сполучники|Conjunctions
 Твій тиждень|Your week
@@ -220,17 +212,13 @@ export const runs = Object.fromEntries(`
 Вже знаю це слово|I already know this word
 Змінити|Edit
 Видалити|Delete
-загалом|overall
-слів вивчено|words learned
 поспіль|in a row
 Твій сад|Your garden
 Кожна рослина – це слово: від насінини до квітки. Торкнися, щоб побачити яке|Every plant is a word, from seed to flower. Tap one to see which
 Нові|New
 Вчу|Learning
-Вивчені|Learned
 Відповіді за тиждень|Answers this week
 Як ростуть відсотки|How the percentage grows
-Якщо забути вже знайоме слово, воно спершу втрачає 10%. За день слово може додати до 10% у кожному напрямку. Вивчені слова повертаються через 2 тижні, а потім через 1, 2 і 4 місяці|If you forget a word you knew, it first loses 10%. A word can gain up to 10% a day in each direction. Learned words come back after 2 weeks, then after 1, 2 and 4 months
 Останні 12 тижнів|Last 12 weeks
 Календар навчання за 12 тижнів|Learning calendar for 12 weeks
 Темніша клітинка – більше карток за день|A darker square means more cards that day
@@ -383,6 +371,81 @@ export const runs = Object.fromEntries(`
 Відкрито речень|Sentences unlocked
 Решта відкриється після карток|The rest unlock after the cards
 Речень|Sentences
+Картки|Cards
+слово й переклад|word and meaning
+тиждень|week
+тижні|weeks
+тижнів|weeks
+місяць|month
+місяці|months
+місяців|months
+два роки|two years
+Без занять пам’ять слабшає. Один урок – і слова почнуть повертатися|Without practice memory fades. One lesson, and the words start coming back
+міцно|firm
+вчу|learning
+Ти вже пам’ятаєш приблизно|You already remember about
+На всіх рівнях ти пам’ятаєш приблизно|On all levels you remember about
+Попереду рівень|Coming up: level
+Продовжити урок|Continue the lesson
+пройдено|done
+нове слово|new word
+нові слова|new words
+нових слів|new words
+на повторення|to review
+сцена|scene
+Ще один урок|Another lesson
+Урок дня|Lesson of the day
+хвилина|minute
+хвилини|minutes
+хвилин|minutes
+Це вже звичка|That’s a habit now
+Так тримати|Keep it up
+Вправи за темою|Drills by topic
+на сьогодні все|done for today
+сьогодні|today
+пам’ятаєш|remembered
+слів знаєш міцно|words firmly known
+Скільки слів ти пам’ятаєш – це оцінка: вона зважає на твої відповіді й на те, скільки днів минуло відтоді. «Міцно» означає, що слово не забудеться щонайменше тиждень|The number of words you remember is an estimate based on your answers and the days since then. “Firm” means the word will stay with you for at least a week
+Міцні|Firm
+Якщо забути вже знайоме слово, воно спершу втрачає 10%. За день слово може додати до 10% у кожному напрямку. Слова на 100% повертаються через 2 тижні, а потім через 1, 2 і 4 місяці|If you forget a word you knew, it first loses 10%. A word can gain up to 10% a day in each direction. Words at 100% come back after 2 weeks, then after 1, 2 and 4 months
+Фраза дня|Phrase of the day
+Дослівно|Literally
+А що це насправді|But what does it mean
+Насправді|Meaning
+Поділитися|Share
+Ця фраза вже є серед твоїх слів|This phrase is already among your words
+Додати до моїх слів|Add to my words
+Попередня|Previous
+Наступна|Next
+дослівно|literally
+а насправді|but it means
+Скопійовано. Встав у чат|Copied. Paste it into a chat
+Не вдалося поділитися|Could not share
+Фраза серед твоїх слів і прийде в найближчому уроці|The phrase is among your words and will come up in your next lesson
+Тут немає слів для уроку. Увімкни теми в налаштуваннях|There are no words for a lesson. Switch on some topics in the settings
+Майже|Almost
+Урок|Lesson
+Вийти з уроку|Leave the lesson
+Вийти|Leave
+Новий вираз|New phrase
+Нові букви|New letters
+Запам’ятаю|Got it
+Що це означає|What does this mean
+Склади речення німецькою|Build the sentence in German
+Твоє речення|Your sentence
+Майже! Слова ті самі, звичний порядок такий|Almost! Same words, but the usual order is
+Правильно так|The right answer
+Послухати репліку|Listen to this line
+Історія кота Слівка|The story of Slivko the cat
+Торкнися підкресленого слова, щоб побачити переклад|Tap an underlined word to see its meaning
+Завершити урок|Finish the lesson
+Урок пройдено|Lesson complete
+Урок пройдено, далі буде легше|Lesson complete, it will get easier
+повторено|reviewed
+одна сцена|one scene
+Нові слова|New words
+Варто повторити|Worth another look
+Далі в історії|Next in the story
 Пн|Mo
 Вт|Tu
 Ср|We
