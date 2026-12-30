@@ -1332,7 +1332,7 @@ const PACKS = [
 ['','sofern','за умови, що; якщо','Ich komme mit, sofern ich Zeit habe.','Я піду з вами, якщо матиму час.','☑️'],
 ['','indem','тим, що; у такий спосіб, що','Man lernt am besten, indem man viel spricht.','Найкраще вчитися, багато розмовляючи.','🛠️'],
 ['','sodass','так що (наслідок)','Es schneite stark, sodass die Schule ausfiel.','Йшов сильний сніг, так що занять у школі не було.','🌨️'],
-['','je … desto','що …, то …','Je mehr ich lese, desto mehr verstehe ich.','Що більше я читаю, то більше розумію.','📈'],
+['','je … desto','що …, то …; чим …, тим …','Je mehr ich lese, desto mehr verstehe ich.','Що більше я читаю, то більше розумію.','📈'],
 ['','weder … noch','ні …, ні …','Er trinkt weder Kaffee noch Tee.','Він не п’є ні кави, ні чаю.','🚫'],
 ['','sowohl … als auch','як …, так і …','Sie spricht sowohl Englisch als auch Polnisch.','Вона говорить як англійською, так і польською.','➕'],
 ['','zwar … aber','хоч і …, але …','Das Zimmer ist zwar klein, aber hell.','Кімната хоч і маленька, але світла.','⚖️']]],

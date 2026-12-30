@@ -69,6 +69,8 @@ export const runs = Object.fromEntries(`
 днів|days
 переказувати (гроші); направляти (до лікаря|-
 переказувати (гроші|-
+що …, то|-
+що …, то …; чим …, тим|-
 Усі разом|All together
 Складні|Difficult
 З інших рівнів|From other levels

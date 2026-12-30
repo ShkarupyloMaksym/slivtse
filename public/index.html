@@ -2047,7 +2047,7 @@ const PACKS = [
 ['','sofern','за умови, що; якщо','Ich komme mit, sofern ich Zeit habe.','Я піду з вами, якщо матиму час.','☑️'],
 ['','indem','тим, що; у такий спосіб, що','Man lernt am besten, indem man viel spricht.','Найкраще вчитися, багато розмовляючи.','🛠️'],
 ['','sodass','так що (наслідок)','Es schneite stark, sodass die Schule ausfiel.','Йшов сильний сніг, так що занять у школі не було.','🌨️'],
-['','je … desto','що …, то …','Je mehr ich lese, desto mehr verstehe ich.','Що більше я читаю, то більше розумію.','📈'],
+['','je … desto','що …, то …; чим …, тим …','Je mehr ich lese, desto mehr verstehe ich.','Що більше я читаю, то більше розумію.','📈'],
 ['','weder … noch','ні …, ні …','Er trinkt weder Kaffee noch Tee.','Він не п’є ні кави, ні чаю.','🚫'],
 ['','sowohl … als auch','як …, так і …','Sie spricht sowohl Englisch als auch Polnisch.','Вона говорить як англійською, так і польською.','➕'],
 ['','zwar … aber','хоч і …, але …','Das Zimmer ist zwar klein, aber hell.','Кімната хоч і маленька, але світла.','⚖️']]],
@@ -2233,6 +2233,8 @@ function tidy(d) {
     d.opt = { ...d.opt, hide: [...GROUPS.filter(g => !/^[abc][012]/.test(g[0]) && g[3].every(t => t === 'c1home' || off.includes(t))).map(g => g[0]), ...off.filter(t => t === 'mine')] };
   }
   const sent = d.words?.find(w => w.de === 'überweisen' && w.uk === 'переказувати (гроші); направляти (до лікаря)');
+  const je = d.words?.find(w => w.de === 'je … desto' && w.uk === 'що …, то …');
+  if (je) je.uk = 'що …, то …; чим …, тим …';
   if (sent) sent.uk = 'переказувати (гроші)';   // виправлений переклад для тих, у кого слово вже збережено
   return d;
 }
@@ -3378,7 +3380,7 @@ const LINKS = {
   deshalb: ['тому', INV], trotzdem: ['попри це, все одно', INV], sondern: ['а, але (після заперечення)', 'виправляє сказане після «nicht» чи «kein»'],
   dennoch: ['проте, все ж', INV], folglich: ['отже, як наслідок', INV], andernfalls: ['інакше, в іншому разі', INV], hingegen: ['натомість (протиставлення)', 'стоїть у середині речення, після того, кого чи що протиставляють'],
   sofern: ['за умови, що', END], indem: ['тим, що; у такий спосіб, що', END], sodass: ['так що (наслідок)', END],
-  'je … desto': ['що …, то …', 'після «je» дієслово в кінці, а після «desto» + прикметник – одразу дієслово'], 'weder … noch': ['ні …, ні …', 'заперечує обидві частини, тож «nicht» уже не потрібне'],
+  'je … desto': ['що …, то … (або: чим …, тим …)', 'після «je» дієслово в кінці, а після «desto» + прикметник – одразу дієслово'], 'weder … noch': ['ні …, ні …', 'заперечує обидві частини, тож «nicht» уже не потрібне'],
   'sowohl … als auch': ['як …, так і …', 'стверджує обидві частини'], 'zwar … aber': ['хоч і …, але …', 'після «aber» порядок слів звичайний']
 };
 const PAIRS = ['je … desto', 'weder … noch', 'sowohl … als auch', 'zwar … aber'];

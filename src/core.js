@@ -67,6 +67,8 @@ function tidy(d) {
     d.opt = { ...d.opt, hide: [...GROUPS.filter(g => !/^[abc][012]/.test(g[0]) && g[3].every(t => t === 'c1home' || off.includes(t))).map(g => g[0]), ...off.filter(t => t === 'mine')] };
   }
   const sent = d.words?.find(w => w.de === 'überweisen' && w.uk === 'переказувати (гроші); направляти (до лікаря)');
+  const je = d.words?.find(w => w.de === 'je … desto' && w.uk === 'що …, то …');
+  if (je) je.uk = 'що …, то …; чим …, тим …';
   if (sent) sent.uk = 'переказувати (гроші)';   // виправлений переклад для тих, у кого слово вже збережено
   return d;
 }

@@ -556,6 +556,8 @@ function tidy(d) {
     d.opt = { ...d.opt, hide: [...GROUPS.filter(g => !/^[abc][012]/.test(g[0]) && g[3].every(t => t === 'c1home' || off.includes(t))).map(g => g[0]), ...off.filter(t => t === 'mine')] };
   }
   const sent = d.words?.find(w => w.de === 'überweisen' && w.uk === '-)');
+  const je = d.words?.find(w => w.de === 'je … desto' && w.uk === '- …');
+  if (je) je.uk = '- …';
   if (sent) sent.uk = '-)';
   return d;
 }
