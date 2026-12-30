@@ -71,6 +71,8 @@ document.addEventListener('keydown', e => {
   if (view() !== 'learn' || !inside() || $('dialog[open]') || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   // варіанти відповіді – цифрами
   if (/^[1-9]$/.test(e.key) && !e.target.closest('input')) return $('.ops')?.querySelectorAll('button:enabled')[e.key - 1]?.click();
+  const tile = /^Arrow(Left|Right)$/.test(e.key) && e.target.closest('.slots .tl');
+  if (tile) { e.preventDefault(); return nudge(+tile.dataset.id, e.key === 'ArrowLeft' ? -1 : 1); }
   const c = deckNow();
   if (!c) return;
   if (e.key === ' ' && !c.open && !e.target.closest('button,a')) { e.preventDefault(); reveal(); }

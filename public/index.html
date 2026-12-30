@@ -150,8 +150,9 @@ select.field{appearance:none;padding-right:34px;text-overflow:ellipsis;backgroun
 .typed{margin-top:8px;padding:12px 20px;border-radius:16px;font-size:22px;font-weight:600;background:var(--tint);color:var(--acc)}.typed.no{background:var(--badt);color:var(--bad)}
 .write .pic{width:120px;margin-bottom:0}
 .ear{display:grid;place-items:center;width:104px;height:104px;border-radius:50%;background:var(--acc);color:var(--on)}.ear .i{width:46px;height:46px}.ear.talking{background:var(--acc)}
-.tl{min-height:44px;padding:6px 14px;border-radius:13px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:500;overflow-wrap:anywhere;transition:transform .14s var(--ease)}.tl:active:enabled{transform:scale(.95)}.tl:disabled{cursor:default;color:inherit}
-.slots{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:8px;width:100%;min-height:108px;margin-top:10px;padding:8px 0;border-block:1.5px solid var(--line)}.slots.ok .tl{background:var(--tint);box-shadow:inset 0 0 0 2px var(--acc);color:var(--acc)}.slots.no .tl,.slots.order .tl{background:var(--badt);box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
+.tl{min-height:44px;padding:6px 14px;border-radius:13px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:500;overflow-wrap:anywhere;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.tl:disabled{cursor:default;color:inherit}
+.held{position:fixed;z-index:9;pointer-events:none;box-shadow:inset 0 0 0 1.5px var(--acc),0 10px 26px #0000002e;transition:translate .18s var(--ease),scale .18s var(--ease)}.gap{background:var(--tint);box-shadow:none}.bank .away{opacity:.25}.slots .away{position:absolute;visibility:hidden}
+.slots{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:8px;width:100%;min-height:108px;margin-top:10px;padding:8px 0;border-block:1.5px solid var(--line)}.slots .fine{background:var(--tint);box-shadow:inset 0 0 0 2px var(--acc);color:var(--acc)}.slots .bad{background:var(--badt);box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}.slots .tip{position:absolute;inset:0;display:grid;place-items:center}.slots:has(.gap) .tip{display:none}
 .bank{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:104px;align-content:center;padding:8px 0}.bank .tl:disabled{opacity:.25}
 .keys{display:none}
 /* діалог */
@@ -4390,13 +4391,102 @@ function lesKnew(dx) {
   show();
 }
 const lesStop = () => { keepLes(); if (les && !les.q.length && les.kind !== 'rev') fresh1 = les.key; leave(() => { les = null; }); };
-// плитка: поставити в речення або прибрати
-function lesTile(i) {
-  const s = les?.q[0];
-  if (s?.k !== 'build' || les.open) return;
-  i = +i; s.put = s.put.includes(i) ? s.put.filter(x => x !== i) : [...s.put, i];
-  keepLes(); render(); ($(`.bank [data-id="${i}"]:not(:disabled)`) || $('.bank :not(:disabled)') || $('#go'))?.focus({ preventScroll: true });
+
+/* ---------- речення з плиток ---------- */
+// s.put – номери плиток у реченні по порядку. Дотик ставить слово в кінець або прибирає, а перетягнути його можна в будь-яке місце
+const building = () => les && !les.open && les.q[0]?.k === 'build' ? les.q[0] : null;
+const tileOf = i => $(`.slots .tl[data-id="${i}"]`) || $(`.bank .tl[data-id="${i}"]`);
+// новий порядок: кожна плитка сама переїжджає зі старого місця на нове; at – звідки летить та, яку відпустили
+function arrange(put, id, at) {
+  const s = building(), was = s.bank.map((_, i) => i === id && at || tileOf(i).getBoundingClientRect());
+  s.put = put; keepLes(); render();
+  if (!still.matches) was.forEach((a, i) => {
+    const e = tileOf(i), b = e.getBoundingClientRect(), dx = a.left - b.left + (a.width - b.width) / 2, dy = a.top - b.top + (a.height - b.height) / 2;
+    if (Math.abs(dx) + Math.abs(dy) > 1) e.animate([{ transform: `translate(${dx}px,${dy}px) scale(${a.width / b.width})`, zIndex: 1 }, { transform: 'none', zIndex: 1 }], { duration: 300, easing: SPRING });
+  });
 }
+function lesTile(i) {
+  const s = building();
+  if (!s) return;
+  i = +i; arrange(s.put.includes(i) ? s.put.filter(x => x !== i) : [...s.put, i], i);
+  ($(`.bank [data-id="${i}"]:not(:disabled)`) || $('.bank :not(:disabled)') || $('#go'))?.focus({ preventScroll: true });
+}
+// стрілками на клавіатурі слово переходить на сусіднє місце
+function nudge(i, by) {
+  const s = building(), at = s ? s.put.indexOf(i) : -1, to = at + by;
+  if (at < 0 || to < 0 || to >= s.put.length) return;
+  const put = s.put.filter(x => x !== i); put.splice(to, 0, i);
+  arrange(put, i); $(`.slots [data-id="${i}"]`).focus({ preventScroll: true });
+}
+let held = null;                                 // плитка під пальцем: g – її копія, gap – порожнє місце в реченні, at – його номер (-1 – поза реченням)
+document.addEventListener('pointerdown', e => {
+  const t = building() && e.isPrimary && !e.button && e.target.closest('.build .tl:enabled');
+  if (t) held = { t, id: +t.dataset.id, pid: e.pointerId, x: e.clientX, y: e.clientY, up: e.pointerType === 'mouse' ? 0 : 34, g: null, at: -1 };
+});
+function pickUp() {
+  const { t, pid, up } = held, r = t.getBoundingClientRect(), g = held.g = t.cloneNode(true), gap = held.gap = document.createElement('span');
+  Object.assign(held, { cx: r.left + r.width / 2, cy: r.top + r.height / 2 - up });
+  g.className = 'tl held'; g.removeAttribute('data-act'); g.setAttribute('aria-hidden', 'true');
+  Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  gap.className = 'tl gap'; Object.assign(gap.style, { width: r.width + 'px', height: r.height + 'px' });
+  if (t.closest('.slots')) { held.at = [...t.parentElement.children].indexOf(t); t.before(gap); }
+  t.classList.add('away'); held.spots = spots(); document.body.append(g);
+  g.getBoundingClientRect(); g.style.translate = `0 ${-up}px`; g.style.scale = '1.06';   // над пальцем, щоб слово було видно
+  try { document.documentElement.setPointerCapture(pid); } catch {}
+  tap();
+}
+const others = () => [...document.querySelectorAll('.slots .tl:not(.gap,.away)')];
+// для кожного номера – де в реченні буде порожнє місце (центр, від кута речення); рахуємо раз, коли слово піднято
+function spots() {
+  const { gap, at } = held, box = $('.slots'), l = others();
+  const out = [...l, null].map(t => { box.insertBefore(gap, t); return [gap.offsetLeft + gap.offsetWidth / 2, gap.offsetTop + gap.offsetHeight / 2]; });
+  if (at < 0) gap.remove(); else box.insertBefore(gap, l[at] || null);
+  return out;
+}
+// слово стане туди, де порожнє місце найближче до нього; -1 – воно поза реченням
+function placeAt(cx, cy) {
+  const r = $('.slots').getBoundingClientRect(), b = $('.bank').getBoundingClientRect(), more = held.at < 0 ? 0 : 10;
+  if (cy < r.top - 80 - more || cy > Math.max(r.bottom + 4, (r.bottom + b.top) / 2) + more) return -1;
+  const far = held.spots.map(([x, y]) => Math.hypot(cx - r.left - x, (cy - r.top - y) * 2.5));
+  return far.indexOf(Math.min(...far));
+}
+// сусіди розсуваються
+function openGap(at) {
+  const l = others(), was = l.map(t => t.getBoundingClientRect());
+  l.forEach(t => t.getAnimations().forEach(a => a.cancel()));
+  if (at < 0) held.gap.remove(); else $('.slots').insertBefore(held.gap, l[at] || null);
+  held.at = at; tap();
+  if (!still.matches) l.forEach((t, i) => { const b = t.getBoundingClientRect(), dx = was[i].left - b.left, dy = was[i].top - b.top; if (dx || dy) t.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 220, easing: SPRING }); });
+}
+document.addEventListener('pointermove', e => {
+  if (!held || e.pointerId !== held.pid) return;
+  const dx = e.clientX - held.x, dy = e.clientY - held.y;
+  if (!held.g) { if (Math.hypot(dx, dy) < 7) return; if (!building() || !held.t.isConnected) { held = null; return; } pickUp(); }
+  held.g.style.transform = `translate(${dx}px,${dy}px)`;
+  const at = building() ? placeAt(held.cx + dx, held.cy + dy) : -1;
+  if (building() && at !== held.at) openGap(at);
+});
+const letGo = e => {
+  if (!held || e.pointerId !== held.pid) return;
+  const { g, id, at } = held, s = building(); held = null;
+  if (!g) return;                                // просто дотик: спрацює звичайне натискання
+  const r = g.getBoundingClientRect(); g.remove();
+  eatClick = true; setTimeout(() => { eatClick = false; }, 60);
+  if (!s) return;
+  const put = s.put.filter(x => x !== id);
+  if (e.type === 'pointercancel') return arrange(s.put, id, r);
+  if (at >= 0) put.splice(at, 0, id);
+  arrange(put, id, r);
+};
+document.addEventListener('pointerup', letGo); document.addEventListener('pointercancel', letGo);
+// які слова стоять на своїх місцях: найдовший спільний порядок відповіді й правильного речення
+function inPlace(a, b) {
+  const n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => Array(m + 1).fill(0)), mine = new Set(), good = new Set();
+  for (let i = n; i--;) for (let j = m; j--;) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  for (let i = 0, j = 0; i < n && j < m;) if (a[i] === b[j]) { mine.add(i++); good.add(j++); } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  return { mine, good };
+}
+
 const tale = s => storyOf(s.t, les.lv);
 function lesMore() {
   const s = les?.q[0];
@@ -4419,6 +4509,7 @@ function lesVoice() {
   const s = les?.q[0];
   if (!s || !TTS || mute) return;
   const w = s.id && find(s.id);
+  if (s.id && !w) return;
   if (s.k === 'scene') { if (!les.open) say(clean(tale(s).lines[s.shown - 1].de), true); }
   else if (les.open && (s.k === 'gap' || s.k === 'build')) say(w.ex, true);
   else if (les.open ? s.k !== 'meet' : ['meet', 'pick', 'tile'].includes(s.k)) say(spoken(w), true);
@@ -4428,6 +4519,7 @@ function lesVoice() {
 // що зараз: знайомство, вправа, питання контрольної чи діалог – кожне зі своїм лічильником
 const lesLabel = s => s.k === 'meet' ? `Нове слово ${les.met + 1} з ${les.meets}` : s.k === 'scene' ? 'Діалог' : s.again ? 'Ще раз те, що не вийшло' : `${les.kind === 'test' ? 'Питання' : 'Вправа'} ${les.asked + (les.open ? 0 : 1)} з ${les.n}`;
 function lesView() {
+  les.q = les.q.filter(s => !s.id || find(s.id));   // слово могли видалити, наприклад, у другій вкладці
   if (!les.q.length) return lesEnd();
   const s = les.q[0], o = les.open, top = topRow(les.done / les.all * 100, '', 'lesStop'), label = lesLabel(s);
   if (s.k === 'scene') return sceneView(s, top, label);
@@ -4454,10 +4546,12 @@ function lesView() {
   }
   if (s.k === 'build') {
     s.bank ||= bank(w); s.put ||= [];
-    const slots = `<div class="slots ${o ? s.result : ''}" lang="de" aria-label="Твоє речення">${s.put.map(i => `<button class="tl" data-act="lesTile" data-id="${i}" ${o ? 'disabled' : ''}>${esc(s.bank[i])}</button>`).join('')}</div>`;
+    // після відповіді зелені ті слова, що на місці, а в правильному реченні підкреслено решту
+    const ok = o && inPlace(s.put.map(i => s.bank[i]), chunks(w)), right = o && w.ex.trim().split(' ').map((t, i) => ok.good.has(i) ? esc(t) : `<u>${esc(t)}</u>`).join(' ');
+    const slots = `<div class="slots" role="group" aria-label="Твоє речення">${s.put.map((i, k) => `<button class="tl ${o ? ok.mine.has(k) ? 'fine' : 'bad' : ''}" lang="de" data-act="lesTile" data-id="${i}" ${o ? 'disabled' : ''}>${esc(s.bank[i])}${o && !ok.mine.has(k) ? '<span class="hid" lang="${LANG}">, не на місці</span>' : ''}</button>`).join('')}${s.put.length ? '' : '<p class="tip">Торкайся слів або тягни їх сюди</p>'}</div>`;
     return stage({ cls: 'build', top, label, ask: 'Склади речення німецькою', body: `<p class="line">${esc(w.exUk)}</p>${slots}`,
       acts: o ? '' : `<div class="bank" lang="de">${s.bank.map((t, i) => `<button class="tl" data-act="lesTile" data-id="${i}" ${s.put.includes(i) ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div><div class="acts"><button class="btn one" data-act="lesDo" data-id="." id="go" ${s.put.length >= Math.min(chunks(w).length, 2) ? '' : 'disabled'}>Перевірити</button></div>`,
-      fb: o ? feedback(s.result === 'ok', { ok: 'Правильно', order: 'Майже! Звичний порядок такий', no: 'Правильно так' }[s.result], `${s.result === 'ok' ? '' : `<p class="right" lang="de">${esc(w.ex)}</p>`}${known}`, 'lesNext', '', flag) : '' });
+      fb: o ? feedback(s.result === 'ok', { ok: 'Правильно', order: 'Майже! Звичний порядок такий', no: 'Правильно так' }[s.result], `${s.result === 'ok' ? '' : `<p class="right" lang="de">${right}</p>`}${known}`, 'lesNext', '', flag) : '' });
   }
   return typeStage({ w, o, top, label, typed: s.typed, result: s.result, yes: 'lesNext', no: 'lesNext', fix: 'lesFix', skip: 'lesGive', flag });
 }
@@ -4768,6 +4862,9 @@ const status = t => { note = t; const e = $('#sync'); if (e) e.textContent = t; 
 
 const buzz = ok => { if (opt('buzz') && can('6.1')) try { TGA.HapticFeedback.notificationOccurred(ok ? 'success' : 'warning'); } catch {} };
 
+// легенький відгук, коли береш слово й коли воно змінює місце
+const tap = () => { if (opt('buzz') && can('6.1')) try { TGA.HapticFeedback.selectionChanged(); } catch {} };
+
 /* ---------- світлий і темний вигляд ---------- */
 const darkQ = matchMedia('(prefers-color-scheme: dark)');
 function applyLook() {
@@ -4873,6 +4970,8 @@ document.addEventListener('keydown', e => {
   if (view() !== 'learn' || !inside() || $('dialog[open]') || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   // варіанти відповіді – цифрами
   if (/^[1-9]$/.test(e.key) && !e.target.closest('input')) return $('.ops')?.querySelectorAll('button:enabled')[e.key - 1]?.click();
+  const tile = /^Arrow(Left|Right)$/.test(e.key) && e.target.closest('.slots .tl');
+  if (tile) { e.preventDefault(); return nudge(+tile.dataset.id, e.key === 'ArrowLeft' ? -1 : 1); }
   const c = deckNow();
   if (!c) return;
   if (e.key === ' ' && !c.open && !e.target.closest('button,a')) { e.preventDefault(); reveal(); }

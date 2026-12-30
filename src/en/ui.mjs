@@ -17,6 +17,8 @@ export const fix = [
 export const topics = { b1job: 'Finding a job', b1work: 'At work', b1docs: 'Papers and offices', b1rent: 'Renting a flat', b1doctor: 'At the doctor’s', b1money: 'Money and shopping', b1road: 'Travel and weather', b1tech: 'Tech and internet', b1food: 'Food and home', b1feel: 'Feelings and people', b1news: 'News and society', b1act: 'Decisions', b1cause: 'Causes and effects', b1link: 'Linking words', b1conj: 'Conjunctions' };
 export const aims = { work: 'Work', docs: 'Paperwork and daily life', exam: 'Studies and exams', life: 'Talking and free time' };
 export const runs = Object.fromEntries(`
+Торкайся слів або тягни їх сюди|Tap the words or drag them here
+не на місці|out of place
 Усі теми|All topics
 урок|lesson
 уроки|lessons

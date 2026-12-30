@@ -104,6 +104,9 @@ const status = t => { note = t; const e = $('#sync'); if (e) e.textContent = t; 
 
 const buzz = ok => { if (opt('buzz') && can('6.1')) try { TGA.HapticFeedback.notificationOccurred(ok ? 'success' : 'warning'); } catch {} };
 
+// легенький відгук, коли береш слово й коли воно змінює місце
+const tap = () => { if (opt('buzz') && can('6.1')) try { TGA.HapticFeedback.selectionChanged(); } catch {} };
+
 /* ---------- світлий і темний вигляд ---------- */
 const darkQ = matchMedia('(prefers-color-scheme: dark)');
 function applyLook() {
