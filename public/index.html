@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Слівце</title>
 <meta name="description" content="Німецькі слова на кожен день: картки, вправи й озвучення українською.">
-<meta name="claude:search" content="Застосунок із картками для вивчення німецьких слів з української. 1325 слів A0–C1 у темах, малюнки, артиклі, приклади й озвучення; картки в двох напрямках, вправи «Напиши», «Артиклі», «Речення», «Диктант», сад слів і налаштування. Кремовий фон, темно-зелені кнопки, кіт на підвіконні. German flashcards, spaced repetition, similar to DuoCards or Anki.">
+<meta name="claude:search" content="Застосунок із картками для вивчення німецьких слів з української. 1424 слова A0–C1 у темах, малюнки, артиклі, приклади й озвучення; картки в двох напрямках, вправи «Напиши», «Артиклі», «Речення», «Диктант», сад слів і налаштування. Кремовий фон, темно-зелені кнопки, кіт на підвіконні. German flashcards, spaced repetition, similar to DuoCards or Anki.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbf5e7">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -109,7 +109,7 @@ main{max-width:1160px;margin:auto;padding:30px 28px 72px}
 .topics button:hover{border-color:var(--line)}
 .topics button[aria-pressed=true]{border-color:var(--green);background:var(--mint)}
 .topics .cover{aspect-ratio:2.2/1}
-.tn{display:block;padding:8px 6px 0}.tn strong{display:block;font-size:17px;line-height:1.2;min-height:2.4em;font-weight:800;overflow-wrap:break-word}
+.tn{display:block;padding:8px 6px 0}.tn strong{display:block;font-size:15px;letter-spacing:-.02em;line-height:1.2;min-height:2.4em;font-weight:800;overflow-wrap:break-word}
 .topics .more{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;border-radius:22px;border:2px dashed var(--line);color:var(--green);font-weight:800;font-size:15px;line-height:1.2;text-align:center;text-decoration:none}
 .more span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--mint)}.more:hover{border-color:var(--leaf)}
 .tb{display:flex;align-items:center;gap:8px;margin-top:6px}
@@ -216,6 +216,9 @@ div.wod:hover{color:inherit}.wod .soft{display:block;font-size:15px;line-height:
 .line{font-size:25px;line-height:1.45;font-weight:700;margin-bottom:12px}
 .hole{border-bottom:4px solid var(--orange);border-radius:4px;background:var(--peach)}.hole.on{color:var(--green);background:var(--mint);border-color:var(--leaf)}
 .acts.by-art{grid-template-columns:repeat(3,1fr)}.acts .der,.acts .die,.acts .das{background:var(--f);font-size:24px}
+.modes .wide{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 16px;text-align:left}.modes .wide svg{margin:0}.modes .wide small{display:block}
+.modes.n{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.conj>.seg{margin-bottom:16px}.conj .corner .flag{margin:0}.rule{font-size:17px;line-height:1.4;margin-top:8px;text-align:left}.rule b{color:var(--green)}.rule.bad{color:var(--soft)}.rule.bad b{color:var(--bad)}.rules{margin:22px 0;text-align:left}.rules h2{margin-bottom:4px}
 .acts.by-pick{gap:10px}.tile{overflow:hidden;border-radius:18px;background:var(--mint);border:2px solid var(--line);aspect-ratio:200/130}.tile:hover{border-color:var(--leaf)}.tile .pic{display:block;width:100%;height:100%;border-radius:0;margin:0}
 .acts.by-gap{row-gap:10px}.acts.by-gap .btn{font-size:18px;overflow-wrap:anywhere;padding-inline:8px;min-height:60px}
 
@@ -323,7 +326,7 @@ h1{font-size:33px}h1:first-child{padding-right:48px}
 .topics{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:4px 18px 10px;gap:10px;position:relative}
 .topics::-webkit-scrollbar{display:none}
 .topics button,.topics .more{flex:none;width:112px;padding:6px 6px 8px;border-radius:18px;box-shadow:0 2px 8px var(--shade)}
-.topics .cover{aspect-ratio:16/9;border-radius:12px}.tn{padding:6px 4px 0}.tn strong{font-size:14px}.tb{margin-top:4px}.tb small{font-size:13px}
+.topics .cover{aspect-ratio:16/9;border-radius:12px}.tn{padding:6px 2px 0}.tn strong{font-size:13.5px}.tb{margin-top:4px}.tb small{font-size:13px}
 .do{margin-top:4px}.btn.big{min-height:60px;font-size:20px}
 .modes{gap:8px;margin-top:10px}.modes.five{grid-template-columns:repeat(5,1fr);gap:6px}.modes.five strong{font-size:12.5px;letter-spacing:-.02em}.modes button{padding:9px 2px 8px;border-radius:18px}.modes svg{width:32px;height:32px;margin-bottom:3px}.modes strong{font-size:14px}.modes small{display:none}
 .low{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px}.wk{padding:16px 16px 14px}.week{font-size:14px}.wod{padding:12px;gap:14px}.wod .cover{width:112px}.wod strong{font-size:20px}
@@ -1918,7 +1921,120 @@ const PACKS = [
 ['','frei','вільний','Ist der Tisch frei?','Стіл вільний?','🕊️'],
 ['','schwer','важкий (за вагою); складний','Der Koffer ist schwer.','Валіза важка.','🏋️'],
 ['','wichtig','важливий','Das ist sehr wichtig.','Це дуже важливо.','❗'],
-['','laut','голосний, гучний','Die Musik ist zu laut.','Музика надто гучна.','🔊']]]
+['','laut','голосний, гучний','Die Musik ist zu laut.','Музика надто гучна.','🔊']]],
+['A2','a2kitchen',[
+['die','Tasse','чашка','Die Tasse steht auf dem Tisch.','Чашка стоїть на столі.','☕'],
+['das','Glas','склянка; скло','Das Glas ist leer.','Склянка порожня.','🥛'],
+['die','Flasche','пляшка','Die Flasche ist aus Glas.','Пляшка зі скла.','🍾'],
+['die','Pfanne','сковорідка','Die Pfanne ist noch heiß.','Сковорідка ще гаряча.','🍳'],
+['die','Schüssel','миска','Der Salat ist in der Schüssel.','Салат у мисці.','🥣'],
+['','salzig','солоний','Die Suppe ist zu salzig.','Суп занадто солоний.','🧂'],
+['das','Gewürz','приправа, прянощі','Welches Gewürz fehlt noch?','Якої приправи ще бракує?','🌶️'],
+['','mischen','змішувати','Du musst Mehl und Eier mischen.','Тобі треба змішати борошно і яйця.','🥄']]],
+['A2','a2shop',[
+['der','Anzug','костюм','Der Anzug steht dir gut.','Костюм тобі пасує.','🤵'],
+['der','Gürtel','пояс, ремінь','Ich brauche einen Gürtel.','Мені потрібен пояс.','👖'],
+['die','Mode','мода','Sie interessiert sich für Mode.','Вона цікавиться модою.','👠'],
+['der','Knopf','ґудзик; кнопка','An der Jacke fehlt ein Knopf.','На куртці бракує ґудзика.','🔘'],
+['','bequem','зручний','Die Schuhe sind sehr bequem.','Взуття дуже зручне.','👟'],
+['','eng','тісний, вузький','Die Hose ist mir zu eng.','Штани мені затісні.','👖'],
+['der','Schmuck','прикраси','Sie trägt gern Schmuck.','Вона любить носити прикраси.','💍'],
+['','reduziert','зі знижкою, уцінений','Der Mantel ist heute reduziert.','Пальто сьогодні зі знижкою.','🏷️']]],
+['A2','a2city',[
+['die','Ecke','ріг, кут','An der Ecke ist eine Bäckerei.','На розі є пекарня.','📐'],
+['das','Rathaus','ратуша, міська рада','Das Rathaus ist im Zentrum.','Ратуша в центрі.','🏛️'],
+['der','Fußgänger','пішохід','Der Fußgänger wartet an der Ampel.','Пішохід чекає біля світлофора.','🚶'],
+['die','Bibliothek','бібліотека','Die Bibliothek hat bis acht offen.','Бібліотека відчинена до восьмої.','📚'],
+['das','Gebäude','будівля','Das Gebäude ist hundert Jahre alt.','Будівлі сто років.','🏢'],
+['','parken','паркувати','Hier darf man nicht parken.','Тут не можна паркувати.','🅿️'],
+['die','Tankstelle','заправка','Wo ist die nächste Tankstelle?','Де найближча заправка?','⛽'],
+['die','Kirche','церква','Die Kirche steht am Markt.','Церква стоїть біля ринку.','⛪']]],
+['A2','a2travel',[
+['die','Reise','подорож','Die Reise war sehr schön.','Подорож була дуже гарна.','🧭'],
+['der','Reisepass','закордонний паспорт','Mein Reisepass ist noch gültig.','Мій закордонний паспорт іще дійсний.','🛂'],
+['die','Rezeption','рецепція','Fragen Sie bitte an der Rezeption.','Запитайте, будь ласка, на рецепції.','🛎️'],
+['das','Doppelzimmer','номер на двох','Wir möchten ein Doppelzimmer.','Ми хотіли б номер на двох.','🛏️'],
+['der','Stadtplan','план міста','Haben Sie einen Stadtplan?','У вас є план міста?','🗺️'],
+['','besichtigen','оглядати (пам’ятки)','Morgen besichtigen wir das Schloss.','Завтра ми оглядаємо замок.','🏰'],
+['der','Reiseführer','путівник; екскурсовод','Der Reiseführer ist sehr praktisch.','Путівник дуже зручний.','📖'],
+['','packen','пакувати, збирати речі','Ich muss noch den Koffer packen.','Мені ще треба зібрати валізу.','🧳'],
+['das','Zelt','намет','Wir schlafen im Zelt.','Ми спимо в наметі.','⛺']]],
+['A2','a2adj',[
+['','tief','глибокий','Der See ist sehr tief.','Озеро дуже глибоке.','🕳️'],
+['','hoch','високий','Der Berg ist sehr hoch.','Гора дуже висока.','⛰️'],
+['','niedrig','низький','Der Tisch ist zu niedrig.','Стіл занизький.','📉'],
+['','hell','світлий','Die Küche ist groß und hell.','Кухня велика й світла.','💡'],
+['','rund','круглий','Unser neuer Tisch ist rund.','Наш новий стіл круглий.','⚪'],
+['','breit','широкий','Die Straße ist hier sehr breit.','Вулиця тут дуже широка.','↔️'],
+['','schmal','вузький','Der Weg ist schmal.','Стежка вузька.','🧵']]],
+['B1','b1job',[
+['der','Bewerber','кандидат, претендент','Der Bewerber macht einen guten Eindruck.','Кандидат справляє добре враження.','🙋‍♂️'],
+['die','Vollzeit','повна зайнятість','Ich suche eine Stelle in Vollzeit.','Я шукаю роботу на повну зайнятість.','🕗'],
+['die','Teilzeit','часткова зайнятість','Sie arbeitet seit März in Teilzeit.','Вона з березня працює неповний день.','🕐'],
+['die','Zusage','згода, позитивна відповідь','Gestern kam die Zusage per E-Mail.','Учора прийшла позитивна відповідь.','🎉'],
+['die','Absage','відмова','Leider habe ich eine Absage bekommen.','На жаль, мені прийшла відмова.','📪'],
+['die','Stärke','сильна сторона; сила','Geduld ist meine größte Stärke.','Терпіння – моя найсильніша сторона.','💪'],
+['die','Branche','галузь','In dieser Branche fehlen Leute.','У цій галузі бракує людей.','🏭'],
+['die','Qualifikation','кваліфікація','Welche Qualifikation brauche ich dafür?','Яка кваліфікація мені для цього потрібна?','🎓']]],
+['B1','b1road',[
+['der','Führerschein','водійське посвідчення','Ich habe den Führerschein seit zwei Jahren.','У мене права вже два роки.','🚘'],
+['','bremsen','гальмувати','Bei Regen muss man früher bremsen.','У дощ треба гальмувати раніше.','🛑'],
+['das','Kennzeichen','номерний знак; ознака','Das Auto hat ein Berliner Kennzeichen.','У машини берлінський номер.','🔢'],
+['der','Reifen','шина','Der linke Reifen ist platt.','Ліва шина спущена.','🚙'],
+['die','Autobahn','автомагістраль','Auf der Autobahn war viel los.','На автомагістралі був великий рух.','🛣️'],
+['der','Parkplatz','місце для паркування, стоянка','Ich finde keinen freien Parkplatz.','Я не знаходжу вільного місця для паркування.','🅿️'],
+['','tanken','заправлятися (пальним)','Wir müssen noch tanken.','Нам ще треба заправитися.','⛽']]],
+['B1','b1tech',[
+['das','Netz','мережа; сітка','Hier habe ich kein Netz.','Тут у мене немає мережі.','📶'],
+['der','Akku','акумулятор','Mein Akku ist fast leer.','Мій акумулятор майже розрядився.','🔋'],
+['das','Passwort','пароль','Ich habe mein Passwort vergessen.','Я не пам’ятаю свого пароля.','🔑'],
+['der','Anhang','вкладення (до листа); додаток','Die Rechnung finden Sie im Anhang.','Рахунок ви знайдете у вкладенні.','📎'],
+['','aktualisieren','оновлювати','Du solltest die App aktualisieren.','Тобі варто оновити застосунок.','🔄'],
+['die','Datei','файл','Die Datei lässt sich nicht öffnen.','Файл не відкривається.','📁'],
+['die','Taste','клавіша','Drücken Sie eine beliebige Taste.','Натисніть будь-яку клавішу.','⌨️']]],
+['B1','b1food',[
+['das','Lebensmittel','продукт харчування','Dieses Lebensmittel enthält viel Zucker.','Цей продукт містить багато цукру.','🛒'],
+['','braten','смажити','Ich möchte den Fisch braten.','Я хочу посмажити рибу.','🍳'],
+['die','Soße','соус','Die Soße ist ein bisschen scharf.','Соус трохи гострий.','🥫'],
+['der','Appetit','апетит','Heute habe ich keinen Appetit.','Сьогодні в мене немає апетиту.','😋'],
+['','vegetarisch','вегетаріанський','Haben Sie auch etwas Vegetarisches?','У вас є щось вегетаріанське?','🥗'],
+['der','Abfall','сміття, відходи','Der Abfall kommt in die Tonne.','Сміття йде в бак.','🗑️'],
+['','verbrauchen','витрачати, споживати','Wir verbrauchen zu viel Wasser.','Ми витрачаємо забагато води.','🚰']]],
+['B1','b1link',[
+['','damals','тоді (у минулому)','Damals gab es noch kein Internet.','Тоді ще не було інтернету.','📼'],
+['','nämlich','адже, бо; а саме','Ich bleibe hier, ich bin nämlich krank.','Я залишуся тут, бо хворію.','☝️'],
+['','dadurch','завдяки цьому, через це','Dadurch haben wir viel Zeit gespart.','Завдяки цьому ми заощадили багато часу.','⏱️'],
+['','sobald','щойно, як тільки','Ich rufe an, sobald ich da bin.','Я зателефоную, щойно буду на місці.','📲'],
+['','solange','поки, доки','Bleib sitzen, solange der Bus fährt.','Сиди, поки автобус їде.','⌛'],
+['','ebenfalls','також','Meine Kollegin wohnt ebenfalls hier.','Моя колега також живе тут.','👯']]],
+['B2','b2home',[
+['','renovieren','робити ремонт, оновлювати','Wir wollen im Sommer das Bad renovieren.','Улітку ми хочемо зробити ремонт у ванній.','🛠️'],
+['die','Fliese','кахель, плитка','Im Bad ist eine Fliese gesprungen.','У ванній тріснула плитка.','🔲'],
+['die','Leitung','трубопровід, лінія; керівництво','Die Leitung muss dringend erneuert werden.','Лінію треба терміново оновити.','🚰'],
+['das','Grundstück','земельна ділянка','Das Grundstück liegt direkt am Wald.','Ділянка розташована прямо біля лісу.','🌲'],
+['der','Untermieter','піднаймач','Der Untermieter zieht Ende Mai aus.','Піднаймач виїжджає наприкінці травня.','🧳'],
+['die','Sanierung','капітальний ремонт, санація','Die Sanierung des Hauses dauert Monate.','Капітальний ремонт будинку триватиме місяцями.','🏗️'],
+['','bohren','свердлити','Nach acht darf man nicht mehr bohren.','Після восьмої вже не можна свердлити.','🔩']]],
+['B2','b2eco',[
+['die','Artenvielfalt','біорізноманіття','Die Artenvielfalt nimmt weltweit ab.','Біорізноманіття зменшується в усьому світі.','🦋'],
+['die','Mülltrennung','сортування сміття','Mülltrennung ist hier selbstverständlich.','Сортування сміття тут звична річ.','♻️'],
+['die','Windkraft','енергія вітру','Der Strom kommt aus Windkraft.','Електрика надходить з енергії вітру.','🌬️'],
+['der','Ausstoß','викид (газів); обсяг випуску','Der Ausstoß von CO2 muss sinken.','Викиди CO2 мають зменшуватися.','🏭'],
+['','klimaneutral','кліматично нейтральний','Die Stadt will bis 2035 klimaneutral werden.','Місто хоче стати кліматично нейтральним до 2035 року.','🌍'],
+['der','Naturschutz','охорона природи','Sie engagiert sich im Naturschutz.','Вона займається охороною природи.','🌳'],
+['','schädlich','шкідливий','Diese Stoffe sind für Fische schädlich.','Ці речовини шкідливі для риб.','☠️'],
+['der','Rohstoff','сировина','Holz ist ein wertvoller Rohstoff.','Деревина – цінна сировина.','🌲']]],
+['B2','b2service',[
+['der','Rabatt','знижка (на товар)','Auf alle Jacken gibt es Rabatt.','На всі куртки є знижка.','💸'],
+['die','Garantie','гарантія','Auf das Gerät gibt es zwei Jahre Garantie.','На прилад дають два роки гарантії.','🛡️'],
+['die','Nachfrage','попит','Die Nachfrage nach Wohnungen steigt.','Попит на квартири зростає.','📈'],
+['','hochwertig','високоякісний','Das Material ist sehr hochwertig.','Матеріал дуже високоякісний.','💎'],
+['das','Budget','бюджет','Das übersteigt unser Budget.','Це перевищує наш бюджет.','🧮']]],
+['B2','b2link',[
+['','zudem','до того ж, крім того','Der Weg ist lang und zudem steil.','Шлях довгий і до того ж крутий.','🧗'],
+['','insbesondere','особливо, зокрема','Das betrifft insbesondere junge Familien.','Це стосується зокрема молодих родин.','🔍'],
+['','stets','завжди, незмінно','Er ist stets gut vorbereitet.','Він завжди добре підготовлений.','📋'],
+['','allenfalls','щонайбільше, хіба що','Das kostet allenfalls zehn Euro.','Це коштує щонайбільше десять євро.','🤏']]]
 ];
 const LEVELS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1'];
 // рівні перших 215 слів за порядком тем: 2 – A2, 3 – B1, 4 – B2, 5 – C1
@@ -1948,15 +2064,67 @@ const SORT = {
   a1verb: 'erklären, benutzen, aufhören, sprechen, verstehen, wissen, fragen, antworten, suchen, finden, brauchen, geben, nehmen, kommen, bleiben, warten, helfen, schlafen',
   a1adj: 'viel, wenig, groß, klein, schlecht, neu, alt, schnell, langsam, richtig, falsch, leicht, ruhig, schön'
 };
-[[ZERO, 0], [SORT, 1]].forEach(([map, l]) => Object.entries(map).forEach(([t, list]) => { const set = new Set(list.split(', ')); META.forEach((m, i) => { if (m.l === 1 && set.has(START[i][1])) Object.assign(m, { t, l }); }); }));
-// [тема, назва, обкладинка, з яких наборів слова]. Теми A0 і A1 свої, далі спільні; «Розмовне» й «Характер» є лише на C1
+// те саме для A2, B1 і B2
+const SORT2 = {
+  a2act: 'vergessen, sich erinnern, versuchen, passieren, verlieren, sich beeilen, ändern, vergleichen, bestätigen, anbieten, empfehlen, verschieben, beenden, wechseln, erreichen, Lösung, Ziel, Meinung, Sache, Nachricht, Vorschlag, Unterschied',
+  a2link: 'plötzlich, endlich, wahrscheinlich, deshalb, fast, hoffentlich, mindestens, sogar, anders, außerdem, besonders, eigentlich, genug, niemand, überall, wirklich, zuerst, zuletzt, wenigstens, natürlich, meistens',
+  a2adj: 'verschieden, schwierig, sicher, stark, schwach, dick, dünn, voll, leer, weich, hart, dunkel',
+  a2people: 'Nachbar, Verwandten, nett, fleißig, arm, reich, berühmt, beliebt, klug, dumm, faul, freundlich, streng, streiten, traurig, Angst, sich ärgern, weinen, verliebt, zufrieden, sich beschweren, sich kümmern',
+  a2home: 'Vermieter, Heizung, reparieren, Müll, Haushalt, Erdgeschoss, putzen, aufräumen, Wand, Umzug, Keller, Handtuch, Wäsche, Seife, Schere, schmutzig, sauber, wecken',
+  a2kitchen: 'Löffel, Gabel, Messer, Teller, Geschirr, scharf, sauer, backen, probieren, Topf, frisch, schneiden, Süßigkeiten',
+  a2shop: 'Markt, Mantel, Stiefel, Hemd, passen, sparen, ausgeben, kostenlos, leihen, Ermäßigung, überweisen',
+  a2city: 'Kreuzung, Ampel, Weg, Baustelle, Brücke, Verkehr, Anschluss, umsteigen, verpassen, Verspätung, Hauptstadt, gefährlich, vorsichtig',
+  a2travel: 'Unterkunft, buchen, Ausflug, Sehenswürdigkeit, Flug, Strand, Rucksack, Schiff, Insel',
+  a2nature: 'Gewitter, Schnee, Wolke, Himmel, Wald, Berg, Fluss, Tier, Vogel, trocken, nass, Landschaft, Schirm, windig, Pferd, Pflanze',
+  a2body: 'Rezept, untersuchen, wehtun, Hals, Rücken, Unfall, sich fühlen, Zahnarzt, schwanger, sich ausruhen, Krankheit, Zahn, Magen, Ohr, Schmerz, Gesicht',
+  a2work: 'Bewerbung, kündigen, Gehalt, sich bewerben, Vertrag, selbstständig, verdienen, arbeitslos, Stelle, Praktikum, Ausbildung, Werkstatt, Erfahrung, gültig, Unterschrift, Staatsangehörigkeit, Erlaubnis, abgeben',
+  a2study: 'bestehen, sich vorbereiten, Note, Studium, Kenntnisse, üben, übersetzen, Fach, Satz, teilnehmen, aufpassen, Zeugnis, sich merken, Geschichte, Zettel, beschreiben, herunterladen, Gerät, speichern',
+  a2free: 'Eintrittskarte, Verein, malen, Ausstellung, Wettbewerb, Traum, träumen, Witz, Wunsch, schenken, Fest, Spaß, sammeln, zeichnen, spannend, langweilig, stattfinden'
+};
+const SORT3 = {
+  b1act: 'vermeiden, Verhalten, verzichten, Eindruck, sich weigern, feststellen, ablehnen, Gewohnheit, vorschlagen, sich entscheiden, überprüfen, gelingen, verbieten, sich irren, Entscheidung, hinweisen, sich bemühen, ersetzen, widersprechen',
+  b1cause: 'Zusammenhang, Voraussetzung, Vorteil, Nachteil, Ursache, Folge, Möglichkeit, Ausnahme, Zweck, Absicht, Einfluss, Maßnahme, entstehen, verursachen, abhängig, erfordern, Herausforderung, Entwicklung, beeinflussen, verhindern',
+  b1link: 'allerdings, inzwischen, trotzdem, übrigens, jedoch, obwohl, eindeutig, ausschließlich, vermutlich, mittlerweile, selten, gemeinsam, gründlich',
+  b1job: 'Vorstellungsgespräch, Arbeitgeber, Fähigkeit, einstellen, Weiterbildung, Lebenslauf, Probezeit, befristet, Abschluss, zuverlässig, Fremdsprache, fließend, Nachhilfe, Aussprache, sich konzentrieren',
+  b1work: 'Überstunde, Besprechung, erledigen, Feierabend, Arbeitszeit, anstrengend, Schicht, Betrieb, Werkzeug, vertreten, Zusammenarbeit, Betriebsrat, entlassen, Leistung, Verantwortung, Fortschritt',
+  b1docs: 'Antrag, Frist, Behörde, Bescheinigung, beantragen, Unterlagen, Genehmigung, zuständig, verlängern, Gebühr, Amt, Bescheid, Einkommen, Versicherung, Geburtsurkunde, Stempel, Mahnung, Steuererklärung',
+  b1rent: 'Kaution, Nebenkosten, Schaden, einrichten, Steckdose, Besichtigung, Flur, Teppich, Decke, Kissen, gemütlich, Mieter, Dach, Handwerker, Strom, Lärm, tropfen, Makler, Sperrmüll',
+  b1doctor: 'verschreiben, Krankenkasse, Behandlung, sich erholen, Überweisung, Verletzung, impfen, Husten, Schnupfen, erkältet, Salbe, Knie, Notfall, Sprechstunde, Verband, atmen, Spritze',
+  b1money: 'umtauschen, anprobieren, Kleingeld, Quittung, Tüte, Schulden, abheben, Lieferung, Auswahl, Verbraucher, Ausgabe, Zinsen, sich leisten, Betrag, Mangel, fällig, sich lohnen',
+  b1road: 'Stau, unterwegs, Umleitung, abbiegen, Strecke, Grenze, überholen, Geschwindigkeit, Panne, Vorfahrt, Umgebung, Nebel, Hitze, frieren, Schatten',
+  b1tech: 'ausschalten, einschalten, Bildschirm, Ladegerät, löschen, Verbindung, Störung, Erfindung, Forschung',
+  b1food: 'lecker, Zwiebel, satt, Trinkgeld, Zutat, roh, haltbar, Geschmack, zubereiten, Ernte',
+  b1feel: 'enttäuscht, sich verlassen, Streit, peinlich, stolz, Rücksicht, verzeihen, überrascht, Sorge, vermissen, wütend, Hoffnung, Laune, Heimweh, höflich, ehrlich, mutig, Beziehung, Kindheit, neugierig, Geduld, Vertrauen, Vorwurf, faulenzen',
+  b1news: 'Umwelt, Bevölkerung, Regierung, Wahl, Gesetz, behaupten, Umfrage, unterstützen, öffentlich, Steuer, Gesellschaft, Bürger, Krieg, Frieden, Zeuge, streiken, Veranstaltung, Ereignis, Mehrheit, Verdacht, Gericht, fordern, veröffentlichen, Zuschauer, Unterhaltung, Auftritt'
+};
+const SORT4 = {
+  b2argue: 'überzeugend, Widerspruch, entscheidend, umstritten, Umgang, Ansicht, bezweifeln, verdeutlichen, offensichtlich, einschätzen, berücksichtigen, angemessen, wesentlich, Überblick, Erwartung, ausführlich, grundsätzlich',
+  b2cause: 'scheitern, Aufwand, Auswirkung, umsetzen, überwinden, erweitern, widmen, beitragen, bewältigen, gewährleisten, Umstand, Ausmaß, Anteil, Grundlage, Bestandteil, sich auswirken, sich herausstellen, sich anpassen, einschränken, sich verzögern, auslösen, entsprechen, Anlass, nachlassen, verfügen',
+  b2link: 'dennoch, hingegen, folglich, keinesfalls, ohnehin, vorhanden, verfügbar, erheblich, vorübergehend, überflüssig, gelegentlich, demnächst, andernfalls, lediglich',
+  b2career: 'belastbar, Anforderung, Führungskraft, Fachkraft, Beförderung, Kündigungsfrist, verhandeln, Einarbeitung, Elternzeit, Krankmeldung, überfordert, Berufserfahrung, Stundenlohn, Arbeitsklima, teamfähig, Zeitdruck',
+  b2law: 'Aufenthaltstitel, einreichen, ablaufen, Vollmacht, Einbürgerung, Meldebescheinigung, vorlegen, beglaubigen, Zuschuss, Bußgeld, Bearbeitung, Einspruch, Vereinbarung, Nachweis, betreffen, Datenschutz, Zugriff',
+  b2home: 'undicht, geräumig, Eigentümer, Abrechnung, Hausordnung, Schimmel, Rohrbruch, Dämmung, abgelegen',
+  b2health: 'Beschwerden, Entzündung, ansteckend, Nebenwirkung, Schwindel, nüchtern, Blutdruck, Vorsorge, Betäubung, Pflege, sich übergeben, geschwollen, Ausschlag, Abwehrkräfte, empfindlich, Heilung, Belastung',
+  b2study: 'durchfallen, Vorlesung, auswendig, Fachrichtung, Zusammenfassung, Stipendium, Begriff, wissenschaftlich, Schwerpunkt, Gliederung, sich einschreiben, Schlussfolgerung, beherrschen, Vorwissen, nachvollziehen, sich befassen, Handlung',
+  b2char: 'ehrgeizig, großzügig, bescheiden, misstrauisch, gelassen, schüchtern, neidisch, gleichgültig, nachdenklich, eifersüchtig, Eigenschaft, sorgfältig, aufwachsen, Nachwuchs, Kinderbetreuung',
+  b2feel: 'sich versöhnen, Sehnsucht, Einsamkeit, ermutigen, erleichtert, Zuneigung, sich schämen, Begeisterung, bewundern, beleidigt, verzweifelt, Mitleid, zögern, bereuen, Erleichterung, unerträglich, Bedürfnis, Niederlage',
+  b2soc: 'Flüchtling, Gleichberechtigung, spenden, Wandel, Abgeordnete, Einwanderung, Vorhaben, Ungerechtigkeit, Armut, Wohlstand, Verbrechen, Ehrenamt, Bedrohung, Auseinandersetzung, Vorurteil, Vielfalt',
+  b2eco: 'Klimawandel, nachhaltig, Dürre, Überschwemmung, erneuerbar, Schadstoff, aussterben, Verschmutzung',
+  b2service: 'reklamieren, verschwenden, Rückerstattung, Rate, Umsatz, Anschaffung, Vorrat, stornieren, verdorben, Beilage, würzen, Fahrgast, erkunden, Einstellung, abstürzen'
+};
+// [теми, рівень слова, новий рівень]
+[[ZERO, 1, 0], [SORT, 1, 1], [SORT2, 2, 2], [SORT3, 3, 3], [SORT4, 4, 4]].forEach(([map, was, l]) => Object.entries(map).forEach(([t, list]) => { const set = new Set(list.split(', ')); META.forEach((m, i) => { if (m.l === was && set.has(START[i][1])) Object.assign(m, { t, l }); }); }));
+// [тема, назва, обкладинка, з яких наборів слова]. У кожного рівня свої теми: перші дві літери назви – рівень, решта (від base) – C1
 const GROUPS = [['a0hi', 'Привітання'], ['a0say', 'Перші фрази'], ['a0num', 'Цифри'], ['a0col', 'Кольори'], ['a0abc', 'Букви й звуки'], ['a0fam', 'Сім’я'], ['a0fruit', 'Фрукти'], ['a0veg', 'Овочі'], ['a0pet', 'Тварини'], ['a0day', 'Дні й місяці'],
   ['a1verb', 'Важливі дієслова'], ['a1people', 'Люди'], ['a1home', 'Дім і кімнати'], ['a1furn', 'Меблі'], ['a1food', 'Їжа й напої'], ['a1shop', 'Покупки'], ['a1wear', 'Одяг'], ['a1body', 'Тіло і здоров’я'], ['a1time', 'Час'],
-  ['a1city', 'Місто й транспорт'], ['a1nature', 'Погода й природа'], ['a1work', 'Школа й робота'], ['a1doc', 'Про себе й документи'], ['a1adj', 'Який? Яка? Яке?']].map(([t, n]) => [t, n, '#' + t, [t]]).concat([
+  ['a1city', 'Місто й транспорт'], ['a1nature', 'Погода й природа'], ['a1work', 'Школа й робота'], ['a1doc', 'Про себе й документи'], ['a1adj', 'Який? Яка? Яке?'],
+  ['a2act', 'Щоденні дії', 'Erfahrung'], ['a2people', 'Люди й характер', '#people'], ['a2home', 'Прибирання й дім', 'Haushalt'], ['a2kitchen', 'Кухня й посуд'], ['a2shop', 'Одяг і покупки'], ['a2city', 'Місто й дорога'], ['a2travel', 'Подорожі', 'Ausflug'], ['a2body', 'Тіло й хвороби', 'untersuchen'], ['a2work', 'Перша робота', 'Bewerbung'], ['a2study', 'Навчання', 'Prüfung'], ['a2free', 'Свята й дозвілля'], ['a2nature', 'Природа й погода'], ['a2adj', 'Який? Яка? Яке?'], ['a2link', 'Слова-зв’язки'],
+  ['b1job', 'Пошук роботи', 'Vorstellungsgespräch'], ['b1work', 'На роботі', 'Besprechung'], ['b1docs', 'Документи й установи', 'Unterlagen'], ['b1rent', 'Оренда квартири', 'Miete'], ['b1doctor', 'У лікаря', 'verschreiben'], ['b1money', 'Гроші й покупки', 'Gebühr'], ['b1road', 'Дорога й погода', 'Stau'], ['b1tech', 'Техніка й інтернет'], ['b1food', 'Їжа й побут'], ['b1feel', 'Почуття й стосунки', 'Streit'], ['b1news', 'Новини й суспільство', 'Nachricht'], ['b1act', 'Рішення й дії', 'feststellen'], ['b1cause', 'Причини й наслідки', 'Ursache'], ['b1link', 'Слова-зв’язки', 'Zusammenhang'],
+  ['b2career', 'Кар’єра й праця', 'Fortschritt'], ['b2law', 'Права й документи', 'Genehmigung'], ['b2home', 'Житло й ремонт', 'undicht'], ['b2health', 'Здоров’я й догляд', 'Behandlung'], ['b2study', 'Навчання й наука', 'Vorlesung'], ['b2char', 'Характер людини', 'großzügig'], ['b2feel', 'Почуття', 'Sehnsucht'], ['b2soc', 'Суспільство й політика', 'Gesellschaft'], ['b2eco', 'Екологія', 'Umwelt'], ['b2service', 'Покупки й послуги'], ['b2argue', 'Аргументи й дискусія', 'überzeugend'], ['b2cause', 'Причини й наслідки', 'Auswirkung'], ['b2link', 'Слова-зв’язки', 'Widerspruch']].map(([t, n, c]) => [t, n, c || '#' + t, [t]]).concat([
   ['base', 'Загальні', 'Kenntnisse', ['base']], ['work', 'Робота й навчання', 'Besprechung', ['work', 'study', 'tech']], ['health', 'Здоров’я й документи', 'Unterlagen', ['health', 'docs']],
   ['home', 'Дім', 'einrichten', ['home', 'c1home']], ['food', 'Їжа й покупки', '#food', ['food', 'shop']], ['trip', 'Дорога й природа', 'Ausflug', ['trip', 'nature']],
   ['people', 'Люди й дозвілля', '#people', ['people', 'feel', 'free']], ['news', 'Суспільство', 'Regierung', ['news']], ['c1talk', 'Розмовне', 'Krimskrams', ['c1talk']], ['c1char', 'Характер', 'Dickkopf', ['c1char']]]);
-META.forEach(m => { m.t = m.l < 3 && m.t === 'news' ? 'base' : GROUPS.find(g => g[3].includes(m.t))[0]; });
+META.forEach(m => { m.t = GROUPS.find(g => g[3].includes(m.t))[0]; });
 // які теми є на кожному рівні
 const HERE = LEVELS.map((_, l) => new Set(META.filter(m => m.l === l).map(m => m.t)));
 // слова для вправи «Картинка»: лише ті, які малюнок показує однозначно
@@ -1964,8 +2132,8 @@ const VAGUE = new Set('Haus, Wohnung, Größe, Gemüse, Obst, Getränk, Durst, H
 const DRAWN = new Set(['a0num', 'a0col', 'a0fruit', 'a0veg', 'a0pet', 'a1furn', 'a1food', 'a1wear', 'a1body', 'a1city', 'a1nature']);
 const PICK = new Set(START.flatMap(([art, de], i) => DRAWN.has(META[i].t) && (art || /^a0/.test(META[i].t)) && !VAGUE.has(de) ? ['b' + i] : []));
 // навіщо людині німецька: ці теми йдуть першими
-const AIMS = [['work', 'Робота', ['work', 'a1work']], ['docs', 'Документи й побут', ['health', 'home', 'food', 'a1doc', 'a1body', 'a1home', 'a1furn', 'a1shop']],
-  ['exam', 'Навчання та іспити', ['base', 'news', 'work', 'a1verb', 'a1time', 'a1adj', 'a1work']], ['life', 'Спілкування й дозвілля', ['people', 'food', 'trip', 'c1talk', 'c1char', 'a1people', 'a1food', 'a1wear', 'a1city', 'a1nature']]];
+const AIMS = [['work', 'Робота', ['work', 'a1work', 'a2work', 'a2study', 'b1job', 'b1work', 'b2career', 'b2study']], ['docs', 'Документи й побут', ['health', 'home', 'food', 'a1doc', 'a1body', 'a1home', 'a1furn', 'a1shop', 'a2home', 'a2body', 'a2shop', 'a2city', 'b1docs', 'b1rent', 'b1doctor', 'b1money', 'b2law', 'b2home', 'b2health', 'b2service']],
+  ['exam', 'Навчання та іспити', ['base', 'news', 'work', 'a1verb', 'a1time', 'a1adj', 'a1work', 'a2act', 'a2link', 'a2adj', 'a2study', 'b1act', 'b1cause', 'b1link', 'b1news', 'b2argue', 'b2cause', 'b2link', 'b2soc', 'b2study']], ['life', 'Спілкування й дозвілля', ['people', 'food', 'trip', 'c1talk', 'c1char', 'a1people', 'a1food', 'a1wear', 'a1city', 'a1nature', 'a2people', 'a2free', 'a2travel', 'a2kitchen', 'b1feel', 'b1food', 'b1road', 'b2feel', 'b2char']]];
 // слова тесту: по 16 на рівень, часті й без схожих українських відповідників, щоб не вгадувати за звучанням
 const TEST = ['gelb grün schwarz weiß Gurke Erdbeere Kuh Ente Hase Huhn Mittwoch Junge Mädchen Frau Kirsche Schaf',
   'Schlüssel suchen brauchen Wohnung teuer bezahlen Schwester Arzt Fehler gestern müde Blume Fenster schreiben Rechnung Bahnhof',
@@ -1976,7 +2144,7 @@ const TEST = ['gelb grün schwarz weiß Gurke Erdbeere Kuh Ente Hase Huhn Mittwo
   .map(s => s.split(' ').map(w => START.findIndex(x => x[1] === w.replace('_', ' '))));
 
 /* ---------- основа ---------- */
-const KEY = 'slivtse-v1', SET = 'lv-a0';
+const KEY = 'slivtse-v1', SET = 'lv-own';
 const MAX = 5;                      // рівень 5 в обох напрямках – це 100%
 const GAIN = [1, .7, .5, .3, .1];   // рівень за правильну відповідь: з першої спроби +10%, з другої 7, далі 5, 3 і 1%
 const GAP = [1, 1, 2, 3, 7, 14];    // пауза в днях для 0, 20, 40, 60, 80 і 100%
@@ -2016,7 +2184,7 @@ const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ..
 // перехід зі старіших версій: власні слова, історія й прогрес лишаються, нові теми додаються
 const ZEROS = new Set(START.flatMap((x, i) => i < 1071 && META[i].l === 0 ? ['b' + i] : []));
 function upgrade(d, raw) {
-  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215, 'lv-851': 851, 'lv-a1': 1071 }[d.set] ?? 0;
+  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215, 'lv-851': 851, 'lv-a1': 1071, 'lv-a0': 1325 }[d.set] ?? 0;
   if (!d.set) {                     // перший набір (id s0…s29) замінюємо, його дані лишаємо в копії
     try { localStorage.setItem(KEY + '-a1', raw); } catch {}
     own = own.filter(w => !/^s\d+$/.test(w.id));
@@ -2031,7 +2199,7 @@ function upgrade(d, raw) {
 function tidy(d) {
   if (d.opt && !d.opt.hide) {
     const off = Array.isArray(d.opt.off) ? d.opt.off : [];
-    d.opt = { ...d.opt, hide: [...GROUPS.filter(g => !/^[ac][01]/.test(g[0]) && g[3].every(t => t === 'c1home' || off.includes(t))).map(g => g[0]), ...off.filter(t => t === 'mine')] };
+    d.opt = { ...d.opt, hide: [...GROUPS.filter(g => !/^[abc][012]/.test(g[0]) && g[3].every(t => t === 'c1home' || off.includes(t))).map(g => g[0]), ...off.filter(t => t === 'mine')] };
   }
   const sent = d.words?.find(w => w.de === 'überweisen' && w.uk === 'переказувати (гроші); направляти (до лікаря)');
   if (sent) sent.uk = 'переказувати (гроші)';   // виправлений переклад для тих, у кого слово вже збережено
@@ -2064,8 +2232,8 @@ const isDue = w => w.n && w.due <= day();
 // round – слів у раунді, goal – карток на день, fresh – нових слів на день (0 – без меж),
 // rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, hide – приховані теми,
 // lvl – слова якого рівня вчимо ('' – ще не питали), aim – навіщо людині німецька, first – незнайомі слова з тесту, вони йдуть першими,
-// add – слова з набору, які людина додала сама, low – чи повторювати вивчене з попереднього рівня: 'on', 'off' або '' (типово: так, починаючи з рівня B2)
-const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, hide: [], lvl: '', aim: [], first: [], add: [], low: '' };
+// conj – сполучники якого рівня питати на B2: 'B1', 'B2' чи 'all', add – слова з набору, які людина додала сама, low – чи повторювати вивчене з попереднього рівня: 'on', 'off' або '' (типово: так, починаючи з рівня B2)
+const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, hide: [], lvl: '', aim: [], first: [], add: [], low: '', conj: 'B2' };
 const opt = k => S.opt?.[k] ?? OPT[k];
 // optAt – коли налаштування міняли востаннє: з двох пристроїв діють новіші
 const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; S.optAt = Date.now(); save(); };
@@ -2142,6 +2310,7 @@ function start(kind = 'cards') {
   let pick = (kind === 'art' ? mix(pool, w => (w.g || 0) * .8 + (w.n ? 0 : 1 + Math.max(0, turn(w)))) : kind === 'cards' ? [...due.slice(0, size - few), ...may.slice(0, few), ...rest]
     : (l => [...l.filter(w => !done(w)), ...neu, ...l.filter(done)])([...due, ...rest])).slice(0, size);
   if (!pick.length) pick = neu.slice(0, size);
+  conj = null;
   ses = { kind, q: shuffle(pick).map(w => ({ id: w.id, d: SIDE[kind] })), ids: pick.map(w => w.id), was: Object.fromEntries(pick.map(w => [w.id, pct(w)])),
     ok: [], miss: [], tries: {}, seen: [], steps: 0, t: 0, open: false, mood: '' };
   if (view() !== 'learn') location.hash = '#learn';
@@ -2808,6 +2977,9 @@ const PICS = (() => {
     '#a1verb': sign('#d8ebee', ['🗣️', 60, 82, 58], ['🔎', 138, 104, 56]), '#a1people': ALL['#people'], '#a1home': sign('#cfe3f0', ['🏠', 100, 98, 88]), '#a1furn': ALL['Sofa'], '#a1food': sign('#f7ddb8', ['🍞', 62, 80, 56], ['☕', 138, 104, 58]),
     '#a1shop': sign('#e2edd9', ['🛒', 100, 98, 84]), '#a1wear': sign('#f8dcd2', ['👕', 64, 82, 60], ['👞', 138, 108, 54]), '#a1body': sign('#d8ebee', ['👂', 50, 78, 50], ['✋', 104, 104, 62], ['❤️', 158, 70, 40]),
     '#a1time': ALL['Uhr'], '#a1city': sign('#e7def0', ['🚌', 66, 84, 62], ['🚲', 140, 112, 56]), '#a1nature': sign('#cfe6e4', ['⛅', 66, 78, 62], ['🌳', 142, 106, 64]), '#a1work': sign('#fdeccb', ['📕', 62, 84, 56], ['✏️', 136, 104, 58]),
+    '#a2kitchen': sign('#f7ddb8', ['🍳', 64, 84, 60], ['🔪', 142, 106, 54]), '#a2shop': sign('#f8dcd2', ['👔', 62, 84, 58], ['💶', 138, 106, 56]), '#a2city': sign('#cfe3f0', ['🚦', 54, 88, 58], ['🏢', 134, 100, 76]), '#a2free': sign('#fbd9a0', ['🎉', 62, 84, 60], ['🎨', 140, 106, 56]),
+    '#a2nature': sign('#cfe6e4', ['⛰️', 74, 94, 78], ['🌧️', 150, 60, 44]), '#a2adj': sign('#e2edd9', ['💪', 62, 84, 58], ['🧸', 140, 106, 58]), '#a2link': paper('#d8ebee') + ring(76, 64, 25, B, 13) + ring(118, 64, 25, O, 13) + `<path d="M101 60a25 25 0 0 1-8 23" fill="none" stroke="${B}" stroke-width="13"/>`,
+    '#b1tech': sign('#d8ebee', ['💻', 72, 88, 68], ['🔋', 150, 106, 46]), '#b1food': sign('#fbe3a8', ['🍲', 66, 84, 60], ['🍴', 142, 106, 54]), '#b2service': sign('#e7def0', ['🧾', 62, 84, 58], ['🏷️', 140, 106, 56]),
     '#a1doc': sign('#cfe3f0', ['📛', 64, 86, 58], ['📄', 138, 104, 60]), '#a1adj': sign('#fbd9a0', ['🐘', 72, 96, 84], ['🐜', 158, 98, 28])
   });
   return ALL;
@@ -2859,7 +3031,7 @@ function home() {
 <div class="plan">${dial(r, goal)}<div class="num"><b>${n}</b><span>повторити</span></div><div class="num"><b>${neu}</b><span>${pl(neu, 'нове', 'нові', 'нових')}</span></div><div class="num"><b>${known(l)}</b><span>вивчено</span></div></div></div>
 ${S.words.length ? `<div class="tops"><h2>Теми</h2>${topicBar(true)}</div>` : ''}
 <div class="do"><button class="btn big" data-act="start">${!S.words.length ? 'Додати слово' : n || neu ? 'Почати навчання' : 'Пройти ще раз'}</button>
-${ready() ? `<a class="btn quiet up" href="#settings">Усі слова ${LEVELS[lvl()]} вже почато. Обрати новий рівень</a>` : ''}${S.words.length ? `<div class="modes ${lvl() < 2 && TTS ? 'five' : ''}" role="group" aria-label="Вправи">${MODES.filter(([k]) => k === 'pick' ? lvl() < 2 : k !== 'hear' || TTS).map(([k, t, s, i]) => `<button data-act="${k}"><svg viewBox="0 0 40 40" stroke-linecap="round" aria-hidden="true">${i}</svg><strong>${t}</strong><small>${s}</small></button>`).join('')}</div>` : ''}</div>
+${ready() ? `<a class="btn quiet up" href="#settings">Усі слова ${LEVELS[lvl()]} вже почато. Обрати новий рівень</a>` : ''}${S.words.length ? `<div class="modes ${lvl() < 2 && TTS ? 'five' : conjOn() ? 'n' : ''}" style="--n:${TTS ? 4 : 3}" role="group" aria-label="Вправи">${MODES.filter(([k]) => k === 'pick' ? lvl() < 2 : k !== 'hear' || TTS).map(([k, t, s, i]) => `<button data-act="${k}"><svg viewBox="0 0 40 40" stroke-linecap="round" aria-hidden="true">${i}</svg><strong>${t}</strong><small>${s}</small></button>`).join('')}${conjOn() ? `<button class="wide" data-act="conj"><svg viewBox="0 0 40 40" stroke-linecap="round" aria-hidden="true"><rect x="3" y="13" width="20" height="14" rx="7" fill="none" stroke="#2b6596" stroke-width="4.500"/><rect x="17" y="13" width="20" height="14" rx="7" fill="none" stroke="#ec8a3c" stroke-width="4.500"/></svg><span><strong>Сполучники</strong><small>${lvl() === 3 ? 'obwohl, deshalb, trotzdem…' : 'dennoch, sofern, je … desto…'}</small></span></button>` : ''}</div>` : ''}</div>
 <div class="low"><div class="wk"><h2>Твій тиждень</h2><ul class="week">${week}</ul></div>${wordOfDay()}</div></section>`;
 }
 
@@ -3009,12 +3181,12 @@ ${box ? `<section class="box">${boxHead(drawn('Nachricht'), 'Telegram')}${icon ?
 const view = () => ['words', 'progress', 'settings'].find(v => '#' + v === location.hash) || 'learn';
 function render() {
   const v = view(), b = document.body.classList;
-  b.toggle('learn', v === 'learn' && (quiz ? !quiz.done : !!ses?.q.length)); b.toggle('at-home', v === 'learn' && !ses && !quiz); b.toggle('swipe', v === 'learn' && ses?.kind === 'cards' && !!ses.q.length);
-  app.innerHTML = v === 'words' ? list() : v === 'progress' ? progress() : v === 'settings' ? settings() : quiz ? quizView() : ses ? study() : home();
+  b.toggle('learn', v === 'learn' && (quiz ? !quiz.done : conj ? conj.q.length > 0 : !!ses?.q.length)); b.toggle('at-home', v === 'learn' && !ses && !quiz && !conj); b.toggle('swipe', v === 'learn' && ses?.kind === 'cards' && !!ses.q.length);
+  app.innerHTML = v === 'words' ? list() : v === 'progress' ? progress() : v === 'settings' ? settings() : quiz ? quizView() : conj ? conjView() : ses ? study() : home();
   if (v === 'words') watchRows();
   document.querySelectorAll('nav a, .gear').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const g = $('.gear'); g.title = v === 'settings' ? 'На головну' : 'Налаштування'; g.setAttribute('aria-label', g.title);
-  snowfall(); fit(); seeTopic(); backButton(v === 'settings' || v === 'learn' && !!(ses || quiz));
+  snowfall(); fit(); seeTopic(); backButton(v === 'settings' || v === 'learn' && !!(ses || quiz || conj));
 }
 // вибрана тема має бути видна в рядку тем
 const seeTopic = () => { const b = $('.topics [aria-pressed=true]'), l = b?.parentElement; if (b && b.offsetLeft + b.offsetWidth > l.clientWidth) l.scrollLeft = b.offsetLeft - 20; };
@@ -3087,7 +3259,7 @@ function askNext() {
   Object.assign(quiz, { i, opts: variants(i) });
 }
 function test() {
-  ses = null; quiz = { at: lvl(), got: LEVELS.map(() => [0, 0]), used: [], right: [], miss: [], done: false };
+  ses = null; conj = null; quiz = { at: lvl(), got: LEVELS.map(() => [0, 0]), used: [], right: [], miss: [], done: false };
   if (!opt('lvl')) quiz.at = 3;
   askNext();
   if (view() !== 'learn') location.hash = '#learn';
@@ -3154,6 +3326,199 @@ const welcome = () => `<section class="welcome"><div class="hello">${catSit()}<p
 ${aimChips()}
 <h2>Скільки карток на день?</h2>${seg('goal', opt('goal'), [[10, '10'], [20, '20'], [30, '30'], [50, '50']])}
 <button class="btn big" data-act="hello">Почати</button></section>`;
+
+/* ---------- вправа «Сполучники» ---------- */
+// [що означає, де стоїть дієслово]. Пояснення показуємо після відповіді – до правильного слова й до вибраного помилково
+const END = 'дієслово стоїть у кінці', INV = 'одразу після нього йде дієслово';
+const LINKS = {
+  obwohl: ['хоча', END], weil: ['тому що', END], damit: ['щоб (мета)', END], 'während': ['поки, у той час як', END], bevor: ['перш ніж', END], nachdem: ['після того як', END],
+  deshalb: ['тому', INV], trotzdem: ['попри це, все одно', INV], sondern: ['а, але (після заперечення)', 'виправляє сказане після «nicht» чи «kein»'],
+  dennoch: ['проте, все ж', INV], folglich: ['отже, як наслідок', INV], andernfalls: ['інакше, в іншому разі', INV], hingegen: ['натомість (протиставлення)', 'стоїть у середині речення, після того, кого чи що протиставляють'],
+  sofern: ['за умови, що', END], indem: ['тим, що; у такий спосіб, що', END], sodass: ['так що (наслідок)', END],
+  'je … desto': ['що …, то …', 'після «je» дієслово в кінці, а після «desto» + прикметник – одразу дієслово'], 'weder … noch': ['ні …, ні …', 'заперечує обидві частини, тож «nicht» уже не потрібне'],
+  'sowohl … als auch': ['як …, так і …', 'стверджує обидві частини'], 'zwar … aber': ['хоч і …, але …', 'після «aber» порядок слів звичайний']
+};
+const PAIRS = ['je … desto', 'weder … noch', 'sowohl … als auch', 'zwar … aber'];
+// рівень | речення | правильне слово | хибні варіанти | переклад. Хибні дібрано так, щоб вони не підходили за змістом або за місцем дієслова
+const CONJ = `
+B1|Er geht zur Arbeit, ___ er krank ist.|obwohl|weil,damit,trotzdem|Він іде на роботу, хоча хворіє.
+B1|___ es stark regnet, gehen wir spazieren.|obwohl|damit,trotzdem,deshalb|Хоча йде сильний дощ, ми йдемо гуляти.
+B1|Sie kauft das Kleid, ___ es zu teuer ist.|obwohl|damit,trotzdem,sondern|Вона купує сукню, хоча та надто дорога.
+B1|Er ist noch müde, ___ er neun Stunden geschlafen hat.|obwohl|damit,trotzdem,deshalb|Він досі сонний, хоча спав дев’ять годин.
+B1|___ er kein Geld hat, fährt er in den Urlaub.|obwohl|damit,deshalb,sondern|Хоча в нього немає грошей, він їде у відпустку.
+B1|Wir haben das Spiel verloren, ___ wir gut gespielt haben.|obwohl|damit,trotzdem,sondern|Ми програли матч, хоча грали добре.
+B1|Sie versteht alles, ___ sie erst ein Jahr Deutsch lernt.|obwohl|damit,deshalb,sondern|Вона все розуміє, хоча вчить німецьку лише рік.
+B1|Ich bin krank, ___ bleibe ich zu Hause.|deshalb|weil,obwohl,trotzdem|Я хворію, тому залишаюся вдома.
+B1|Der Bus kam nicht, ___ sind wir zu Fuß gegangen.|deshalb|weil,trotzdem,damit|Автобус не приїхав, тому ми пішли пішки.
+B1|Morgen habe ich eine Prüfung, ___ muss ich heute lernen.|deshalb|trotzdem,weil,bevor|Завтра в мене іспит, тому сьогодні мені треба вчитися.
+B1|Das Auto ist kaputt, ___ fahren wir mit dem Zug.|deshalb|obwohl,trotzdem,nachdem|Машина зламана, тому ми їдемо потягом.
+B1|Sie möchte in Deutschland arbeiten, ___ lernt sie Deutsch.|deshalb|damit,weil,trotzdem|Вона хоче працювати в Німеччині, тому вчить німецьку.
+B1|Ich habe kein Brot mehr, ___ gehe ich einkaufen.|deshalb|trotzdem,weil,sondern|У мене закінчився хліб, тому я йду по покупки.
+B1|Er isst kein Fleisch, ___ bestellt er nur Gemüse.|deshalb|obwohl,trotzdem,während|Він не їсть м’яса, тому замовляє лише овочі.
+B1|Sie ist müde, ___ geht sie zum Kurs.|trotzdem|obwohl,weil,deshalb|Вона втомлена, але все одно йде на курс.
+B1|Es ist sehr kalt, ___ trägt er keine Jacke.|trotzdem|deshalb,obwohl,damit|Дуже холодно, а він усе одно без куртки.
+B1|Die Wohnung ist klein, ___ kostet sie viel.|trotzdem|deshalb,weil,obwohl|Квартира маленька, а проте коштує багато.
+B1|Wir haben viel geübt, ___ haben wir verloren.|trotzdem|deshalb,obwohl,nachdem|Ми багато тренувалися, а проте програли.
+B1|Das Essen war nicht gut, ___ hat er alles gegessen.|trotzdem|deshalb,weil,sondern|Їжа була несмачна, але він усе одно все з’їв.
+B1|Sie hat wenig Zeit, ___ hilft sie mir immer.|trotzdem|deshalb,obwohl,damit|У неї мало часу, але вона все одно завжди мені допомагає.
+B1|Ich höre den Wecker, ___ stehe ich nicht auf.|trotzdem|deshalb,obwohl,bevor|Я чую будильник, але все одно не встаю.
+B1|Ich lerne Deutsch, ___ ich in Berlin arbeiten möchte.|weil|deshalb,damit,trotzdem|Я вчу німецьку, бо хочу працювати в Берліні.
+B1|Sie kommt heute nicht, ___ sie krank ist.|weil|obwohl,deshalb,damit|Вона сьогодні не прийде, бо хворіє.
+B1|___ der Zug Verspätung hatte, kamen wir zu spät.|weil|obwohl,deshalb,damit|Ми спізнилися, бо потяг прибув із затримкою.
+B1|Wir bleiben zu Hause, ___ es stark regnet.|weil|obwohl,damit,deshalb|Ми залишаємося вдома, бо йде сильний дощ.
+B1|Er ist traurig, ___ sein Hund gestorben ist.|weil|obwohl,damit,trotzdem|Він сумує, бо помер його собака.
+B1|Ich kann nicht schlafen, ___ die Nachbarn so laut sind.|weil|obwohl,damit,deshalb|Я не можу заснути, бо сусіди дуже шумлять.
+B1|___ ich kein Geld dabeihabe, kann ich nicht bezahlen.|weil|obwohl,damit,trotzdem|Я не можу заплатити, бо не маю із собою грошей.
+B1|Ich schreibe es auf, ___ ich es nicht vergesse.|damit|weil,obwohl,deshalb|Я це запишу, щоб не забути.
+B1|Sprich bitte lauter, ___ alle dich verstehen.|damit|obwohl,nachdem,deshalb|Говори, будь ласка, голосніше, щоб усі тебе зрозуміли.
+B1|Wir beeilen uns, ___ wir den Zug nicht verpassen.|damit|obwohl,nachdem,trotzdem|Ми поспішаємо, щоб не запізнитися на потяг.
+B1|Er spart Geld, ___ seine Kinder studieren können.|damit|obwohl,nachdem,deshalb|Він заощаджує, щоб його діти могли навчатися в університеті.
+B1|Mach das Fenster zu, ___ es nicht kalt wird.|damit|obwohl,nachdem,sondern|Зачини вікно, щоб не стало холодно.
+B1|Ich gebe dir meine Nummer, ___ du mich anrufen kannst.|damit|obwohl,nachdem,trotzdem|Я дам тобі свій номер, щоб ти мені телефонував.
+B1|___ das Baby schlafen kann, machen wir das Licht aus.|damit|obwohl,nachdem,deshalb|Щоб малюк міг заснути, ми вимикаємо світло.
+B1|___ ich koche, deckt er den Tisch.|während|deshalb,trotzdem,sondern|Поки я готую, він накриває на стіл.
+B1|Telefonier bitte nicht, ___ du Auto fährst.|während|nachdem,obwohl,damit|Не розмовляй, будь ласка, по телефону, коли ведеш машину.
+B1|___ die Kinder schlafen, lese ich ein Buch.|während|deshalb,trotzdem,sondern|Поки діти сплять, я читаю книжку.
+B1|___ wir im Urlaub waren, hat unser Nachbar die Blumen gegossen.|während|damit,deshalb,trotzdem|Поки ми були у відпустці, наш сусід поливав квіти.
+B1|Er hat angerufen, ___ wir gegessen haben.|während|damit,deshalb,trotzdem|Він телефонував, коли ми їли.
+B1|___ sie arbeitet, ist ihr Sohn im Kindergarten.|während|nachdem,deshalb,sondern|Поки вона працює, її син у садочку.
+B1|Wasch dir die Hände, ___ du isst.|bevor|nachdem,obwohl,deshalb|Помий руки, перш ніж їсти.
+B1|___ ich ins Bett gehe, putze ich mir die Zähne.|bevor|nachdem,damit,trotzdem|Перш ніж лягти спати, я чищу зуби.
+B1|Lies den Vertrag genau, ___ du ihn unterschreibst.|bevor|nachdem,obwohl,deshalb|Уважно прочитай договір, перш ніж підписувати.
+B1|Mach das Licht aus, ___ du gehst.|bevor|nachdem,obwohl,trotzdem|Вимкни світло, перш ніж іти.
+B1|___ wir nach Deutschland kamen, haben wir in Kyjiw gelebt.|bevor|damit,deshalb,trotzdem|Перш ніж приїхати до Німеччини, ми жили в Києві.
+B1|Ruf mich bitte an, ___ du kommst.|bevor|nachdem,obwohl,deshalb|Зателефонуй мені, будь ласка, перш ніж прийти.
+B1|___ ich gegessen habe, trinke ich einen Kaffee.|nachdem|damit,deshalb,trotzdem|Після їжі я п’ю каву.
+B1|___ er die Prüfung bestanden hatte, feierte er mit Freunden.|nachdem|damit,obwohl,deshalb|Склавши іспит, він святкував із друзями.
+B1|Wir gingen nach Hause, ___ der Film zu Ende war.|nachdem|damit,obwohl,deshalb|Ми пішли додому, коли фільм закінчився.
+B1|___ sie den Brief gelesen hatte, weinte sie.|nachdem|damit,deshalb,trotzdem|Прочитавши листа, вона заплакала.
+B1|___ wir eingekauft haben, kochen wir zusammen.|nachdem|damit,deshalb,sondern|Після покупок ми разом готуємо.
+B1|Er war sehr müde, ___ er zehn Stunden gearbeitet hatte.|nachdem|damit,obwohl,deshalb|Він був дуже втомлений, пропрацювавши десять годин.
+B1|Das ist kein Tee, ___ Kaffee.|sondern|obwohl,deshalb,weil|Це не чай, а кава.
+B1|Er kommt nicht heute, ___ morgen.|sondern|trotzdem,deshalb,während|Він прийде не сьогодні, а завтра.
+B1|Wir fahren nicht mit dem Auto, ___ mit dem Zug.|sondern|deshalb,obwohl,damit|Ми їдемо не машиною, а потягом.
+B1|Sie ist nicht meine Schwester, ___ meine Cousine.|sondern|trotzdem,weil,damit|Вона мені не рідна сестра, а двоюрідна.
+B1|Ich trinke keinen Alkohol, ___ nur Wasser.|sondern|obwohl,weil,bevor|Я не п’ю алкоголю, а лише воду.
+B1|Der Kurs beginnt nicht um acht, ___ um neun.|sondern|deshalb,trotzdem,nachdem|Курс починається не о восьмій, а о дев’ятій.
+B1|Er hat nicht angerufen, ___ eine Nachricht geschrieben.|sondern|damit,weil,obwohl|Він не зателефонував, а написав повідомлення.
+B2|Die Kritik war hart, ___ gab sie nicht auf.|dennoch|folglich,obwohl,sofern|Критика була жорстка, проте вона не здалася.
+B2|Das Projekt ist riskant, ___ wollen wir es versuchen.|dennoch|folglich,andernfalls,indem|Проєкт ризикований, проте ми хочемо спробувати.
+B2|Alle Argumente sprachen dagegen, ___ stimmte er zu.|dennoch|folglich,sodass,andernfalls|Усі аргументи були проти, проте він погодився.
+B2|Er hatte kaum Erfahrung, ___ bekam er die Stelle.|dennoch|folglich,sofern,andernfalls|Він майже не мав досвіду, проте отримав посаду.
+B2|Der Eingriff verlief gut, ___ muss der Patient noch eine Woche bleiben.|dennoch|folglich,andernfalls,indem|Операція пройшла добре, проте пацієнт має залишитися ще на тиждень.
+B2|Die Mieten steigen, ___ ziehen immer mehr Menschen in die Stadt.|dennoch|folglich,andernfalls,sodass|Оренда дорожчає, проте дедалі більше людей переїжджає до міста.
+B2|Der Vertrag wurde nie unterschrieben, ___ ist er ungültig.|folglich|dennoch,sofern,andernfalls|Договір так і не підписали, отже, він недійсний.
+B2|Die Nachfrage ist gesunken, ___ wird weniger produziert.|folglich|dennoch,andernfalls,sofern|Попит знизився, отже, виробляють менше.
+B2|Er hat die Frist versäumt, ___ wurde sein Antrag abgelehnt.|folglich|dennoch,andernfalls,indem|Він пропустив термін, отже, його заяву відхилили.
+B2|Der Angeklagte war im Ausland, ___ kann er nicht der Täter sein.|folglich|dennoch,andernfalls,sofern|Обвинувачений був за кордоном, отже, не може бути злочинцем.
+B2|Die Fabrik wurde geschlossen, ___ ist die Luft dort sauberer.|folglich|dennoch,andernfalls,sodass|Фабрику закрили, отже, повітря там чистіше.
+B2|Zwei Kollegen sind krank, ___ verschiebt sich die Besprechung.|folglich|dennoch,andernfalls,indem|Двоє колег хворіють, отже, нарада переноситься.
+B2|Mein Bruder ist sehr ordentlich, ich ___ lasse alles liegen.|hingegen|folglich,andernfalls,sofern|Мій брат дуже охайний, я натомість усе розкидаю.
+B2|Im Norden regnet es oft, im Süden ___ scheint meist die Sonne.|hingegen|folglich,sofern,sodass|На півночі часто дощить, на півдні натомість здебільшого світить сонце.
+B2|Die Älteren lesen Zeitung, die Jüngeren ___ informieren sich online.|hingegen|folglich,andernfalls,indem|Старші читають газети, молодші натомість дізнаються новини онлайн.
+B2|Das erste Angebot war teuer, das zweite ___ klang vernünftig.|hingegen|folglich,andernfalls,sofern|Перша пропозиція була дорога, друга натомість звучала розумно.
+B2|Obst wird teurer, die Preise für Gemüse ___ sinken.|hingegen|folglich,sodass,sofern|Фрукти дорожчають, ціни на овочі натомість падають.
+B2|Früher schrieb man Briefe, heute ___ schickt man kurze Nachrichten.|hingegen|sofern,andernfalls,indem|Раніше писали листи, сьогодні натомість надсилають короткі повідомлення.
+B2|Der Vertrag ist gültig, ___ beide Seiten unterschreiben.|sofern|obwohl,folglich,andernfalls|Договір дійсний за умови, що підпишуть обидві сторони.
+B2|Wir grillen am Samstag, ___ das Wetter mitspielt.|sofern|sodass,dennoch,folglich|У суботу ми смажимо м’ясо на грилі, якщо дозволить погода.
+B2|___ Sie keine Fragen mehr haben, beenden wir die Sitzung.|sofern|folglich,dennoch,indem|Якщо у вас більше немає запитань, ми завершуємо засідання.
+B2|Die Reise wird erstattet, ___ Sie rechtzeitig stornieren.|sofern|sodass,andernfalls,dennoch|Кошти за подорож повернуть за умови, що ви вчасно її скасуєте.
+B2|Homeoffice ist möglich, ___ der Chef zustimmt.|sofern|sodass,folglich,dennoch|Працювати з дому можна за умови, що погодиться начальник.
+B2|___ nichts dazwischenkommt, bin ich um sechs da.|sofern|indem,andernfalls,folglich|Якщо нічого не завадить, я буду о шостій.
+B2|Man spart Energie, ___ man das Licht ausschaltet.|indem|obwohl,dennoch,folglich|Енергію заощаджують, вимикаючи світло.
+B2|Sie verbessert ihr Deutsch, ___ sie täglich Podcasts hört.|indem|obwohl,folglich,dennoch|Вона поліпшує свою німецьку, щодня слухаючи подкасти.
+B2|Er löste das Problem, ___ er den Computer neu startete.|indem|obwohl,folglich,andernfalls|Він розв’язав проблему, перезапустивши комп’ютер.
+B2|___ wir weniger Fleisch essen, schützen wir das Klima.|indem|dennoch,folglich,obwohl|Споживаючи менше м’яса, ми захищаємо клімат.
+B2|Sie beruhigte das Kind, ___ sie ihm ein Lied vorsang.|indem|sodass,andernfalls,folglich|Вона заспокоїла дитину, заспівавши їй пісню.
+B2|Die Firma senkt die Kosten, ___ sie Abläufe vereinfacht.|indem|obwohl,folglich,dennoch|Фірма знижує витрати, спрощуючи процеси.
+B2|Es war sehr laut, ___ ich nichts verstehen konnte.|sodass|indem,folglich,sofern|Було дуже гучно, так що неможливо було нічого зрозуміти.
+B2|Der Zug hatte Verspätung, ___ wir den Anschluss verpassten.|sodass|indem,obwohl,folglich|Потяг запізнився, так що ми не встигли на пересадку.
+B2|Er sprach undeutlich, ___ niemand ihn verstand.|sodass|sofern,indem,dennoch|Він говорив нерозбірливо, так що ніхто його не зрозумів.
+B2|Sie hat die Datei gelöscht, ___ wir von vorn anfangen mussten.|sodass|indem,sofern,folglich|Вона видалила файл, так що нам довелося починати спочатку.
+B2|Die Straße war gesperrt, ___ wir einen Umweg fahren mussten.|sodass|indem,sofern,dennoch|Дорогу перекрили, так що нам довелося їхати в об’їзд.
+B2|Der Akku war leer, ___ ich dich nicht anrufen konnte.|sodass|indem,sofern,folglich|Акумулятор розрядився, так що зателефонувати тобі було неможливо.
+B2|Bitte zahlen Sie bis Freitag, ___ entstehen zusätzliche Kosten.|andernfalls|folglich,indem,sofern|Сплатіть, будь ласка, до п’ятниці, інакше виникнуть додаткові витрати.
+B2|Wir müssen jetzt los, ___ verpassen wir den Flug.|andernfalls|folglich,sofern,sodass|Нам треба вже йти, інакше ми запізнимося на літак.
+B2|Speichern Sie die Datei, ___ gehen die Daten verloren.|andernfalls|folglich,sofern,indem|Збережіть файл, інакше дані буде втрачено.
+B2|Du musst dich entschuldigen, ___ redet sie nie wieder mit dir.|andernfalls|folglich,sodass,indem|Тобі треба вибачитися, інакше вона більше ніколи з тобою не говоритиме.
+B2|Nehmen Sie das Medikament regelmäßig, ___ wirkt es nicht.|andernfalls|folglich,sofern,sodass|Приймайте ліки регулярно, інакше вони не подіють.
+B2|Melden Sie den Schaden sofort, ___ zahlt die Versicherung nicht.|andernfalls|folglich,indem,sofern|Повідомте про збитки негайно, інакше страхова не заплатить.
+B2|___ länger ich hier wohne, ___ besser gefällt es mir.|je … desto||Що довше я тут живу, то більше мені подобається.
+B2|___ mehr du übst, ___ sicherer wirst du.|je … desto||Що більше ти тренуєшся, то впевненіше почуваєшся.
+B2|___ später es wird, ___ leerer sind die Straßen.|je … desto||Що пізніше, то порожніші вулиці.
+B2|___ höher der Preis ist, ___ geringer ist die Nachfrage.|je … desto||Що вища ціна, то менший попит.
+B2|___ älter er wird, ___ gelassener reagiert er.|je … desto||Що старшим він стає, то спокійніше реагує.
+B2|___ früher wir buchen, ___ günstiger ist der Flug.|je … desto||Що раніше ми забронюємо, то дешевший переліт.
+B2|Wir wissen nichts von ihm: Er hat ___ angerufen ___ geschrieben.|weder … noch||Ми нічого про нього не знаємо: він ні телефонував, ні писав.
+B2|Ich bin Vegetarierin und esse ___ Fleisch ___ Fisch.|weder … noch||Я вегетаріанка й не їм ні м’яса, ні риби.
+B2|Das Hotel war enttäuschend: Es gab ___ warmes Wasser ___ Internet.|weder … noch||Готель розчарував: не було ні теплої води, ні інтернету.
+B2|Sie ist ganz allein gekommen: ___ ihr Mann ___ ihre Kinder waren dabei.|weder … noch||Вона прийшла зовсім сама: не було ні її чоловіка, ні дітей.
+B2|Leider haben wir heute ___ Zeit ___ Geld für ein Restaurant.|weder … noch||На жаль, сьогодні в нас немає ні часу, ні грошей на ресторан.
+B2|Mir gefällt die Wohnung nicht: Sie ist ___ hell ___ ruhig.|weder … noch||Мені не подобається квартира: вона ні світла, ні тиха.
+B2|Sie ist zweisprachig und spricht ___ Deutsch ___ Ukrainisch.|sowohl … als auch||Вона двомовна й говорить як німецькою, так і українською.
+B2|Das Buch ist sehr beliebt: Es gefällt ___ Kindern ___ Erwachsenen.|sowohl … als auch||Книжка дуже популярна: вона подобається як дітям, так і дорослим.
+B2|Der Kurs ist sehr flexibel: Er findet ___ morgens ___ abends statt.|sowohl … als auch||Курс дуже гнучкий: він проходить як уранці, так і ввечері.
+B2|Er ist vielseitig und arbeitet ___ als Lehrer ___ als Übersetzer.|sowohl … als auch||Він різнобічний і працює як учителем, так і перекладачем.
+B2|Das Hotel liegt ideal: ___ der Strand ___ die Altstadt sind ganz nah.|sowohl … als auch||Готель розташований ідеально: і пляж, і старе місто зовсім поруч.
+B2|Wir sind sehr zufrieden: ___ der Preis ___ die Qualität stimmen.|sowohl … als auch||Ми дуже задоволені: нас влаштовує як ціна, так і якість.
+B2|Ich habe ___ wenig Zeit, ___ ich helfe dir gern.|zwar … aber||У мене хоч і мало часу, але я охоче тобі допоможу.
+B2|Die Wohnung ist ___ klein, ___ wir fühlen uns dort wohl.|zwar … aber||Квартира хоч і маленька, але нам там добре.
+B2|Er ist ___ streng, ___ die Schüler mögen ihn.|zwar … aber||Він хоч і суворий, але учні його люблять.
+B2|Das Auto ist ___ alt, ___ es fährt noch gut.|zwar … aber||Машина хоч і стара, але ще добре їздить.
+B2|Der Film war ___ lang, ___ ich fand ihn spannend.|zwar … aber||Фільм був хоч і довгий, але захопливий.
+B2|Sie hat ___ Angst vor dem Fliegen, ___ sie reist sehr viel.|zwar … aber||Вона хоч і боїться літати, але дуже багато подорожує.
+`.trim().split('\n').map(s => { const [l, de, word, bad, uk] = s.split('|'); return { l, de, word, all: bad ? [word, ...bad.split(',')] : PAIRS, uk }; });
+// номер речення – його місце в списку, за ним зберігається прогрес, тому нові речення додаємо лише в кінець
+let conj = null;
+const conjOn = () => lvl() === 3 || lvl() === 4;
+// на B2 можна взяти й речення B1
+const conjSet = () => lvl() === 3 ? 'B1' : opt('conj');
+const conjPool = () => CONJ.map((c, i) => i).filter(i => conjSet() === 'all' || CONJ[i].l === conjSet());
+const strength = i => S.cj?.[i] || 0;            // скільки разів поспіль правильно, 0..3
+const low1 = (s, de) => de.startsWith('___') ? s[0].toUpperCase() + s.slice(1) : s;
+function conjStart() {
+  const pick = mix(conjPool(), i => strength(i)).slice(0, opt('round'));
+  ses = null; quiz = null; conj = { q: pick.map(i => ({ i })), ids: pick, bad: [], ok: 0, open: false, typed: '' };
+  if (view() !== 'learn') location.hash = '#learn';
+  render(); $('#focus')?.focus({ preventScroll: true }); scrollTo(0, 0);
+}
+function conjPick(word) {
+  if (!conj || conj.open || !conj.q.length) return;
+  const { i, again } = conj.q[0], good = word === CONJ[i].word, l = today(), date = day();
+  conj.open = true; conj.typed = word;
+  S.log[date] = { ...l, r: l.r + 1 };
+  if (good) conj.ok++; else if (!conj.bad.includes(i)) conj.bad.push(i);
+  if (!again || !good) S.cj = { ...S.cj, [i]: good ? Math.min(3, strength(i) + 1) : 0 };
+  save(); buzz(good); render(); if (TTS && !mute) say(whole1(CONJ[i]), true);
+  $('#go')?.focus({ preventScroll: true }); whole();
+}
+// речення повністю, для голосу й переказу про помилку
+const whole1 = c => { const p = c.word.split(' … '); let k = 0; return c.de.replace(/___/g, () => low1(p[k] ?? '', k++ ? '' : c.de)); };
+function conjNext() {
+  if (!conj?.open) return;
+  const c = conj.q.shift();
+  if (conj.typed !== CONJ[c.i].word) conj.q.splice(Math.min(3, conj.q.length), 0, { i: c.i, again: true });   // помилку повторюємо ще в цьому раунді
+  conj.open = false; render(); $('#focus')?.focus({ preventScroll: true }); scrollTo(0, 0);
+}
+const rule = (w, bad) => `<p class="rule ${bad ? 'bad' : ''}"><b lang="de">${w}</b> – ${LINKS[w][0]}; ${LINKS[w][1]}.</p>`;
+function conjView() {
+  if (!conj.q.length) return conjEnd();
+  const { i } = conj.q[0], c = CONJ[i], o = conj.open, good = conj.typed === c.word, parts = c.word.split(' … '), n = conj.ids.length;
+  conj.q[0].opts ||= shuffle([...c.all]);
+  let k = 0;
+  const line = c.de.split('___').map(esc).join('\0').replace(/\0/g, () => `<span class="hole ${o ? 'on' : ''}">${o ? low1(parts[k], k++ ? '' : c.de) : '&nbsp;'.repeat(parts.length > 1 ? 5 : 9)}</span>`);
+  return `<section class="study drill conj"><div class="top"><div class="track" role="progressbar" aria-label="Пройдено речень" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${conj.ok}"><i style="width:${conj.ok / n * 100}%"></i></div><span>${conj.ok} з ${n}</span><button class="ic" data-act="conjStop" aria-label="Завершити вправу" title="Завершити">${CROSS}</button></div>
+${lvl() === 4 && !o ? seg('conj', opt('conj'), [['B1', 'B1'], ['B2', 'B2'], ['all', 'разом']]) : ''}
+${deck('card', `${o ? `<div class="corner"><button class="ic flag" data-act="bug" data-id="c${i}" aria-label="Помилка в реченні" title="Помилка в реченні">${FLAG}</button></div>` : ''}<div id="focus" tabindex="-1"><p class="ask">Встав сполучник · ${c.l}</p><p class="line" lang="de">${line}</p>${o ? `<p class="soft">${esc(c.uk)}</p>${TTS ? `<button class="say" data-act="conjSay">${SOUND}Послухати</button>` : ''}` : ''}</div>${o ? `<div class="ans" tabindex="-1"><p class="verdict ${good ? '' : 'bad'}" role="status">${good ? 'Правильно!' : `Твоя відповідь: <s lang="de">${esc(conj.typed)}</s>`}</p>${rule(c.word)}${good ? '' : rule(conj.typed, true)}</div>` : ''}`)}
+<div class="acts ${o ? '' : 'by-gap'}">${o ? '<button class="btn one" data-act="conjNext" id="go">Далі</button>' : conj.q[0].opts.map(w => `<button class="btn quiet" data-act="conjPick" data-id="${w}" lang="de">${low1(w, w.includes('…') ? '' : c.de)}</button>`).join('')}</div></section>`;
+}
+function conjEnd() {
+  const n = conj.ids.length, first = n - conj.bad.length, words = [...new Set(conj.bad.map(i => CONJ[i].word))], pool = conjPool(), firm = pool.filter(i => strength(i) > 1).length;
+  return `<section class="end"><div class="hello">${catSit()}<p class="bubble" lang="de">${first >= n * .8 ? 'Super gemacht!' : first >= n * .5 ? 'Gut gemacht!' : 'Nicht aufgeben!'}</p></div>
+<h1 id="focus" tabindex="-1">Сполучники</h1><p class="lead soft">З першої спроби – ${first} з ${n}. Засвоєно речень: ${firm} з ${pool.length}.</p>
+${words.length ? `<div class="box rules"><h2>Повтори правила</h2>${words.map(w => rule(w)).join('')}</div>` : ''}
+<div class="row"><button class="btn" data-act="conj">Наступний раунд</button><button class="btn quiet" data-act="conjStop">На головну</button></div></section>`;
+}
 
 /* ---------- повідомлення ---------- */
 let timer, undo;
@@ -3266,8 +3631,10 @@ $('#form').addEventListener('submit', e => {
 
 /* ---------- «помилка в слові» ---------- */
 const BUGS = { uk: 'переклад', ex: 'приклад', art: 'артикль', other: 'інше' };
+// c12 – речення зі сполучником, решта – слова з набору; власник отримує номер b9012
+const bugged = id => { const c = /^c\d+$/.test(id) && CONJ[id.slice(1)]; return c ? { id: 'b' + (9000 + +id.slice(1)), art: '', de: whole1(c), uk: c.word } : find(id); };
 function openBug(id) {
-  const w = find(id);
+  const w = bugged(id);
   $('#info').close(); $('#bug').dataset.id = id;
   $('#b-word').innerHTML = `${deHtml(w)} – ${esc(w.uk)}${w.ex ? `<br><span lang="de">${esc(w.ex)}</span>` : ''}`;
   $('#b-uk').checked = true; $('#b-note').value = ''; $('#b-err').textContent = ''; $('#b-go').disabled = false;
@@ -3275,7 +3642,7 @@ function openBug(id) {
 }
 $('#bform').addEventListener('submit', async e => {
   e.preventDefault();
-  const w = find($('#bug').dataset.id), kind = $('#bform').elements.kind.value, note = $('#b-note').value.trim(), id = $('#bug').dataset.id;
+  const w = bugged($('#bug').dataset.id), kind = $('#bform').elements.kind.value, note = $('#b-note').value.trim(), id = $('#bug').dataset.id;
   if (!w || $('#b-go').disabled) return;
   if (kind === 'other' && !note) { $('#b-err').textContent = 'Напиши, що не так.'; return $('#b-note').focus(); }
   $('#b-go').disabled = true; $('#b-err').textContent = '';
@@ -3283,7 +3650,7 @@ $('#bform').addEventListener('submit', async e => {
   try { res = await fetch(API + '/api/report', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: w.id, de: full(w), uk: w.uk, kind, note }), signal: AbortSignal.timeout(15000) }); } catch {}
   if ($('#bug').dataset.id !== id || !$('#bug').open) return;
   $('#b-go').disabled = false;
-  if (res?.ok) { $('#bug').close(); return toast('Дякуємо! Перевіримо це слово.'); }
+  if (res?.ok) { $('#bug').close(); return toast(`Дякуємо! Перевіримо ${id[0] === 'c' ? 'це речення' : 'це слово'}.`); }
   $('#b-err').textContent = res?.status === 429 ? 'Сьогодні вже багато повідомлень. Спробуй завтра.' : 'Не вдалося надіслати. Перевір інтернет і спробуй ще раз.';
 });
 
@@ -3302,7 +3669,7 @@ function openCode(text = '') {
 function swap(next, text) {
   const old = S, img = Object.fromEntries(S.words.filter(w => w.img).map(w => [w.id, w.img]));
   next.words.forEach(w => { if (img[w.id] && !w.img) w.img = img[w.id]; });
-  S = { ...next, base: old.base }; ses = null; save(); applyLook(); render();
+  S = { ...next, base: old.base }; ses = null; conj = null; save(); applyLook(); render();
   toast(text, () => { S = { ...old, base: S.base }; save(); applyLook(); render(); });
 }
 $('#xform').addEventListener('submit', e => {
@@ -3313,7 +3680,7 @@ $('#xform').addEventListener('submit', e => {
     $('#xfer').close(); swap({ ...d, hi: true }, 'Прогрес замінено.');
   } catch { $('#x-err').textContent = 'Це не схоже на код прогресу. Скопіюй його повністю.'; }
 });
-const wipe = () => swap({ ...S, log: {}, words: S.words.map(w => ({ ...w, ...blank() })) }, 'Прогрес скинуто.');
+const wipe = () => swap({ ...S, log: {}, cj: {}, words: S.words.map(w => ({ ...w, ...blank() })) }, 'Прогрес скинуто.');
 
 /* ---------- Telegram: у міні-застосунку прогрес іде ще й у хмару Telegram, тож спільний для телефона й комп’ютера ---------- */
 const inTG = (() => { try { return /tgWebApp/.test(location.hash) || !!sessionStorage.getItem('__telegram__initParams'); } catch { return false; } })();
@@ -3326,7 +3693,7 @@ const dirty = () => (S.at || 0) > (S.base || 0);   // base – час копії
 const same = (w, i) => START[i] && [w.art, w.de, w.uk, w.ex, w.exUk].every((x, k) => x === START[i][k]);
 function pack() {
   const t = day();
-  return JSON.stringify({ v: 2, set: S.set, log: S.log, topic: S.topic, opt: S.opt, optAt: S.optAt, hi: S.hi, words: S.words.map(({ img, ...w }) => {
+  return JSON.stringify({ v: 2, set: S.set, log: S.log, topic: S.topic, opt: S.opt, optAt: S.optAt, hi: S.hi, ...(S.cj && { cj: S.cj }), words: S.words.map(({ img, ...w }) => {
     const i = /^b\d+$/.test(w.id) ? +w.id.slice(1) : -1, a = w.ua === t, b = w.ub === t;
     if (!same(w, i)) return w;
     if (!w.n && !w.g) return i;
@@ -3354,7 +3721,8 @@ function unpack(d) {
   const o = Object.fromEntries(Object.entries(d.opt || {}).filter(([k, v]) => k in OPT && typeof v === typeof OPT[k]));
   ['hide', 'aim', 'first', 'add'].forEach(k => { if (k in o && !Array.isArray(o[k])) delete o[k]; });
   if (!o.hide && Array.isArray(d.opt?.off)) o.hide = tidy({ opt: { off: d.opt.off } }).opt.hide;
-  const y = { set: d.set, log, topic: str(d.topic, 12), hi: !!d.hi, opt: o, optAt: num(d.optAt, 1e15), words: list };
+  const cj = Object.fromEntries(Object.entries(d.cj && typeof d.cj === 'object' ? d.cj : {}).filter(([k]) => CONJ[k]).map(([k, v]) => [k, num(v, 3)]));
+  const y = { ...(Object.keys(cj).length && { cj }), set: d.set, log, topic: str(d.topic, 12), hi: !!d.hi, opt: o, optAt: num(d.optAt, 1e15), words: list };
   return d.set === SET ? y : upgrade(y, '');
 }
 // ділимо за байтами: кирилиця займає по два
@@ -3369,7 +3737,8 @@ function merge(d) {
   d.words.forEach(w => { const m = mine.get(w.id); if (!m) mine.set(w.id, w); else if (w.n > m.n) mine.set(w.id, { ...m, ...Object.fromEntries(FIELDS.map(k => [k, w[k]])) }); });
   Object.entries(d.log).forEach(([k, v]) => { if (!log[k] || v.r > log[k].r) log[k] = v; });
   const o = (d.optAt || 0) > (S.optAt || 0) ? { opt: d.opt, optAt: d.optAt } : {};
-  S = { ...S, ...o, hi: S.hi || d.hi, words: [...mine.values()], log, at: Date.now() };
+  const cj = { ...S.cj }; Object.entries(d.cj || {}).forEach(([k, v]) => { cj[k] = Math.max(cj[k] || 0, v); });
+  S = { ...S, ...o, ...(Object.keys(cj).length && { cj }), hi: S.hi || d.hi, words: [...mine.values()], log, at: Date.now() };
 }
 async function pull() {
   const m = await call('getItem', 'meta');
@@ -3437,7 +3806,7 @@ async function telegram() {
     await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://telegram.org/js/telegram-web-app.js'; s.onload = ok; s.onerror = no; setTimeout(no, 8000); document.head.append(s); });
     const T = TGA = window.Telegram.WebApp;
     T.ready(); T.expand(); applyLook();
-    if (can('6.1')) try { T.BackButton.onClick(() => { const d = $('dialog[open]'); if (d) d.close(); else if (quiz && view() === 'learn') act.quit(); else if (ses && view() === 'learn') act.stop(); else location.hash = '#learn'; }); T.onEvent('themeChanged', applyLook); } catch {}
+    if (can('6.1')) try { T.BackButton.onClick(() => { const d = $('dialog[open]'); if (d) d.close(); else if (quiz && view() === 'learn') act.quit(); else if (conj && view() === 'learn') act.conjStop(); else if (ses && view() === 'learn') act.stop(); else location.hash = '#learn'; }); T.onEvent('themeChanged', applyLook); } catch {}
     if (can('7.0')) try { T.SettingsButton.onClick(() => { location.hash = '#settings'; }); T.SettingsButton.show(); } catch {}
     if (can('7.7')) T.disableVerticalSwipes();
     if (can('8.0')) try { T.checkHomeScreenStatus(s => { icon = s === 'missed' || s === 'unknown'; }); } catch {}
@@ -3453,6 +3822,7 @@ const act = {
   hardest() { S.topic = 'hard'; save(); start('cards'); },
   reveal: () => reveal(), choose, back, easy: () => rate(true), hard: () => rate(false), giveup: () => check(''),
   stop() { ses = null; if (TTS) speechSynthesis.cancel(); render(); scrollTo(0, 0); },
+  conjSay: () => say(whole1(CONJ[conj.q[0].i])),
   say: id => say(spoken(find(id || ses.q[0].id))), slow: id => say(spoken(find(id || ses.q[0].id)), false, true),
   festSay() { const [art, de] = fest() || []; if (de) say(full({ art, de })); },
   demo: () => say('Guten Tag! Schön, dass du da bist.'),
@@ -3469,7 +3839,7 @@ const act = {
   manual() { const v = $('#q-word').value.trim(); mode(false); if (v) { $(/[а-яіїєґ]/i.test(v) ? '#f-uk' : '#f-de').value = v; preview(); } $('#f-de').focus(); },
   undo() { const f = undo; undo = null; $('#toast').hidden = true; f?.(); },
   hello() { S.hi = true; save(); render(); scrollTo(0, 0); },
-  level(i) { pickLevel(+i); render(); scrollTo(0, 0); }, test, answer, take, quit() { quiz = null; render(); scrollTo(0, 0); },
+  level(i) { pickLevel(+i); render(); scrollTo(0, 0); }, test, answer, take, conj: conjStart, conjPick, conjNext, conjStop() { conj = null; if (TTS) speechSynthesis.cancel(); render(); scrollTo(0, 0); }, quit() { quiz = null; render(); scrollTo(0, 0); },
   knew, knewInfo, bug: openBug, 'close-bug': () => $('#bug').close(),
   icon() { try { TGA.addToHomeScreen(); } catch { toast('Ця версія Telegram не вміє додавати іконку.'); } },
   sync: () => sync(true), copy: copyCode, paste: () => openCode(), 'close-x': () => $('#xfer').close(),
@@ -3492,7 +3862,7 @@ document.addEventListener('change', e => {
   else if (t.dataset.opt === 'lvl') { pickLevel(LEVELS.indexOf(v)); render(); $('#' + t.id).focus({ preventScroll: true }); }
   else if ('low' in t.dataset) setOpt('low', on ? 'on' : 'off');
   else if (t.dataset.aim) { const a = opt('aim').filter(k => k !== t.dataset.aim); setOpt('aim', on ? [...a, t.dataset.aim] : a); }
-  else if (t.dataset.opt) { setOpt(t.dataset.opt, t.type === 'checkbox' ? on : isNaN(v) ? v : +v); if (t.dataset.opt === 'look') applyLook(); }
+  else if (t.dataset.opt) { setOpt(t.dataset.opt, t.type === 'checkbox' ? on : isNaN(v) ? v : +v); if (t.dataset.opt === 'look') applyLook(); if (t.dataset.opt === 'conj') conjStart(); }
   else if (t.dataset.topic) {
     const id = t.dataset.topic;
     if (!on && !S.words.some(w => topicOf(w) !== id && fits(w) && !hidden(topicOf(w)))) { t.checked = true; return toast('Залиш хоча б одну тему.'); }

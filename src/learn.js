@@ -25,6 +25,7 @@ function start(kind = 'cards') {
   let pick = (kind === 'art' ? mix(pool, w => (w.g || 0) * .8 + (w.n ? 0 : 1 + Math.max(0, turn(w)))) : kind === 'cards' ? [...due.slice(0, size - few), ...may.slice(0, few), ...rest]
     : (l => [...l.filter(w => !done(w)), ...neu, ...l.filter(done)])([...due, ...rest])).slice(0, size);
   if (!pick.length) pick = neu.slice(0, size);
+  conj = null;
   ses = { kind, q: shuffle(pick).map(w => ({ id: w.id, d: SIDE[kind] })), ids: pick.map(w => w.id), was: Object.fromEntries(pick.map(w => [w.id, pct(w)])),
     ok: [], miss: [], tries: {}, seen: [], steps: 0, t: 0, open: false, mood: '' };
   if (view() !== 'learn') location.hash = '#learn';

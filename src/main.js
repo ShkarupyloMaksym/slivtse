@@ -4,6 +4,7 @@ const act = {
   hardest() { S.topic = 'hard'; save(); start('cards'); },
   reveal: () => reveal(), choose, back, easy: () => rate(true), hard: () => rate(false), giveup: () => check(''),
   stop() { ses = null; if (TTS) speechSynthesis.cancel(); render(); scrollTo(0, 0); },
+  conjSay: () => say(whole1(CONJ[conj.q[0].i])),
   say: id => say(spoken(find(id || ses.q[0].id))), slow: id => say(spoken(find(id || ses.q[0].id)), false, true),
   festSay() { const [art, de] = fest() || []; if (de) say(full({ art, de })); },
   demo: () => say('Guten Tag! Schön, dass du da bist.'),
@@ -20,7 +21,7 @@ const act = {
   manual() { const v = $('#q-word').value.trim(); mode(false); if (v) { $(/[а-яіїєґ]/i.test(v) ? '#f-uk' : '#f-de').value = v; preview(); } $('#f-de').focus(); },
   undo() { const f = undo; undo = null; $('#toast').hidden = true; f?.(); },
   hello() { S.hi = true; save(); render(); scrollTo(0, 0); },
-  level(i) { pickLevel(+i); render(); scrollTo(0, 0); }, test, answer, take, quit() { quiz = null; render(); scrollTo(0, 0); },
+  level(i) { pickLevel(+i); render(); scrollTo(0, 0); }, test, answer, take, conj: conjStart, conjPick, conjNext, conjStop() { conj = null; if (TTS) speechSynthesis.cancel(); render(); scrollTo(0, 0); }, quit() { quiz = null; render(); scrollTo(0, 0); },
   knew, knewInfo, bug: openBug, 'close-bug': () => $('#bug').close(),
   icon() { try { TGA.addToHomeScreen(); } catch { toast('Ця версія Telegram не вміє додавати іконку.'); } },
   sync: () => sync(true), copy: copyCode, paste: () => openCode(), 'close-x': () => $('#xfer').close(),
@@ -43,7 +44,7 @@ document.addEventListener('change', e => {
   else if (t.dataset.opt === 'lvl') { pickLevel(LEVELS.indexOf(v)); render(); $('#' + t.id).focus({ preventScroll: true }); }
   else if ('low' in t.dataset) setOpt('low', on ? 'on' : 'off');
   else if (t.dataset.aim) { const a = opt('aim').filter(k => k !== t.dataset.aim); setOpt('aim', on ? [...a, t.dataset.aim] : a); }
-  else if (t.dataset.opt) { setOpt(t.dataset.opt, t.type === 'checkbox' ? on : isNaN(v) ? v : +v); if (t.dataset.opt === 'look') applyLook(); }
+  else if (t.dataset.opt) { setOpt(t.dataset.opt, t.type === 'checkbox' ? on : isNaN(v) ? v : +v); if (t.dataset.opt === 'look') applyLook(); if (t.dataset.opt === 'conj') conjStart(); }
   else if (t.dataset.topic) {
     const id = t.dataset.topic;
     if (!on && !S.words.some(w => topicOf(w) !== id && fits(w) && !hidden(topicOf(w)))) { t.checked = true; return toast('Залиш хоча б одну тему.'); }

@@ -1,5 +1,5 @@
 /* ---------- основа ---------- */
-const KEY = 'slivtse-v1', SET = 'lv-a0';
+const KEY = 'slivtse-v1', SET = 'lv-own';
 const MAX = 5;                      // рівень 5 в обох напрямках – це 100%
 const GAIN = [1, .7, .5, .3, .1];   // рівень за правильну відповідь: з першої спроби +10%, з другої 7, далі 5, 3 і 1%
 const GAP = [1, 1, 2, 3, 7, 14];    // пауза в днях для 0, 20, 40, 60, 80 і 100%
@@ -39,7 +39,7 @@ const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ..
 // перехід зі старіших версій: власні слова, історія й прогрес лишаються, нові теми додаються
 const ZEROS = new Set(START.flatMap((x, i) => i < 1071 && META[i].l === 0 ? ['b' + i] : []));
 function upgrade(d, raw) {
-  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215, 'lv-851': 851, 'lv-a1': 1071 }[d.set] ?? 0;
+  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215, 'lv-851': 851, 'lv-a1': 1071, 'lv-a0': 1325 }[d.set] ?? 0;
   if (!d.set) {                     // перший набір (id s0…s29) замінюємо, його дані лишаємо в копії
     try { localStorage.setItem(KEY + '-a1', raw); } catch {}
     own = own.filter(w => !/^s\d+$/.test(w.id));
@@ -54,7 +54,7 @@ function upgrade(d, raw) {
 function tidy(d) {
   if (d.opt && !d.opt.hide) {
     const off = Array.isArray(d.opt.off) ? d.opt.off : [];
-    d.opt = { ...d.opt, hide: [...GROUPS.filter(g => !/^[ac][01]/.test(g[0]) && g[3].every(t => t === 'c1home' || off.includes(t))).map(g => g[0]), ...off.filter(t => t === 'mine')] };
+    d.opt = { ...d.opt, hide: [...GROUPS.filter(g => !/^[abc][012]/.test(g[0]) && g[3].every(t => t === 'c1home' || off.includes(t))).map(g => g[0]), ...off.filter(t => t === 'mine')] };
   }
   const sent = d.words?.find(w => w.de === 'überweisen' && w.uk === 'переказувати (гроші); направляти (до лікаря)');
   if (sent) sent.uk = 'переказувати (гроші)';   // виправлений переклад для тих, у кого слово вже збережено
@@ -87,8 +87,8 @@ const isDue = w => w.n && w.due <= day();
 // round – слів у раунді, goal – карток на день, fresh – нових слів на день (0 – без меж),
 // rate – швидкість голосу, look – світла, темна чи як у системі, cat – кіт на картці, hide – приховані теми,
 // lvl – слова якого рівня вчимо ('' – ще не питали), aim – навіщо людині німецька, first – незнайомі слова з тесту, вони йдуть першими,
-// add – слова з набору, які людина додала сама, low – чи повторювати вивчене з попереднього рівня: 'on', 'off' або '' (типово: так, починаючи з рівня B2)
-const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, hide: [], lvl: '', aim: [], first: [], add: [], low: '' };
+// conj – сполучники якого рівня питати на B2: 'B1', 'B2' чи 'all', add – слова з набору, які людина додала сама, low – чи повторювати вивчене з попереднього рівня: 'on', 'off' або '' (типово: так, починаючи з рівня B2)
+const OPT = { round: 10, goal: 20, fresh: 0, rate: .9, buzz: true, look: 'light', cat: true, hide: [], lvl: '', aim: [], first: [], add: [], low: '', conj: 'B2' };
 const opt = k => S.opt?.[k] ?? OPT[k];
 // optAt – коли налаштування міняли востаннє: з двох пристроїв діють новіші
 const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; S.optAt = Date.now(); save(); };

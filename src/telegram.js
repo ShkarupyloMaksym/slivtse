@@ -9,7 +9,7 @@ const dirty = () => (S.at || 0) > (S.base || 0);   // base – час копії
 const same = (w, i) => START[i] && [w.art, w.de, w.uk, w.ex, w.exUk].every((x, k) => x === START[i][k]);
 function pack() {
   const t = day();
-  return JSON.stringify({ v: 2, set: S.set, log: S.log, topic: S.topic, opt: S.opt, optAt: S.optAt, hi: S.hi, words: S.words.map(({ img, ...w }) => {
+  return JSON.stringify({ v: 2, set: S.set, log: S.log, topic: S.topic, opt: S.opt, optAt: S.optAt, hi: S.hi, ...(S.cj && { cj: S.cj }), words: S.words.map(({ img, ...w }) => {
     const i = /^b\d+$/.test(w.id) ? +w.id.slice(1) : -1, a = w.ua === t, b = w.ub === t;
     if (!same(w, i)) return w;
     if (!w.n && !w.g) return i;
@@ -37,7 +37,8 @@ function unpack(d) {
   const o = Object.fromEntries(Object.entries(d.opt || {}).filter(([k, v]) => k in OPT && typeof v === typeof OPT[k]));
   ['hide', 'aim', 'first', 'add'].forEach(k => { if (k in o && !Array.isArray(o[k])) delete o[k]; });
   if (!o.hide && Array.isArray(d.opt?.off)) o.hide = tidy({ opt: { off: d.opt.off } }).opt.hide;
-  const y = { set: d.set, log, topic: str(d.topic, 12), hi: !!d.hi, opt: o, optAt: num(d.optAt, 1e15), words: list };
+  const cj = Object.fromEntries(Object.entries(d.cj && typeof d.cj === 'object' ? d.cj : {}).filter(([k]) => CONJ[k]).map(([k, v]) => [k, num(v, 3)]));
+  const y = { ...(Object.keys(cj).length && { cj }), set: d.set, log, topic: str(d.topic, 12), hi: !!d.hi, opt: o, optAt: num(d.optAt, 1e15), words: list };
   return d.set === SET ? y : upgrade(y, '');
 }
 // ділимо за байтами: кирилиця займає по два
@@ -52,7 +53,8 @@ function merge(d) {
   d.words.forEach(w => { const m = mine.get(w.id); if (!m) mine.set(w.id, w); else if (w.n > m.n) mine.set(w.id, { ...m, ...Object.fromEntries(FIELDS.map(k => [k, w[k]])) }); });
   Object.entries(d.log).forEach(([k, v]) => { if (!log[k] || v.r > log[k].r) log[k] = v; });
   const o = (d.optAt || 0) > (S.optAt || 0) ? { opt: d.opt, optAt: d.optAt } : {};
-  S = { ...S, ...o, hi: S.hi || d.hi, words: [...mine.values()], log, at: Date.now() };
+  const cj = { ...S.cj }; Object.entries(d.cj || {}).forEach(([k, v]) => { cj[k] = Math.max(cj[k] || 0, v); });
+  S = { ...S, ...o, ...(Object.keys(cj).length && { cj }), hi: S.hi || d.hi, words: [...mine.values()], log, at: Date.now() };
 }
 async function pull() {
   const m = await call('getItem', 'meta');
@@ -120,7 +122,7 @@ async function telegram() {
     await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://telegram.org/js/telegram-web-app.js'; s.onload = ok; s.onerror = no; setTimeout(no, 8000); document.head.append(s); });
     const T = TGA = window.Telegram.WebApp;
     T.ready(); T.expand(); applyLook();
-    if (can('6.1')) try { T.BackButton.onClick(() => { const d = $('dialog[open]'); if (d) d.close(); else if (quiz && view() === 'learn') act.quit(); else if (ses && view() === 'learn') act.stop(); else location.hash = '#learn'; }); T.onEvent('themeChanged', applyLook); } catch {}
+    if (can('6.1')) try { T.BackButton.onClick(() => { const d = $('dialog[open]'); if (d) d.close(); else if (quiz && view() === 'learn') act.quit(); else if (conj && view() === 'learn') act.conjStop(); else if (ses && view() === 'learn') act.stop(); else location.hash = '#learn'; }); T.onEvent('themeChanged', applyLook); } catch {}
     if (can('7.0')) try { T.SettingsButton.onClick(() => { location.hash = '#settings'; }); T.SettingsButton.show(); } catch {}
     if (can('7.7')) T.disableVerticalSwipes();
     if (can('8.0')) try { T.checkHomeScreenStatus(s => { icon = s === 'missed' || s === 'unknown'; }); } catch {}

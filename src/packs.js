@@ -1207,7 +1207,120 @@ const PACKS = [
 ['','frei','вільний','Ist der Tisch frei?','Стіл вільний?','🕊️'],
 ['','schwer','важкий (за вагою); складний','Der Koffer ist schwer.','Валіза важка.','🏋️'],
 ['','wichtig','важливий','Das ist sehr wichtig.','Це дуже важливо.','❗'],
-['','laut','голосний, гучний','Die Musik ist zu laut.','Музика надто гучна.','🔊']]]
+['','laut','голосний, гучний','Die Musik ist zu laut.','Музика надто гучна.','🔊']]],
+['A2','a2kitchen',[
+['die','Tasse','чашка','Die Tasse steht auf dem Tisch.','Чашка стоїть на столі.','☕'],
+['das','Glas','склянка; скло','Das Glas ist leer.','Склянка порожня.','🥛'],
+['die','Flasche','пляшка','Die Flasche ist aus Glas.','Пляшка зі скла.','🍾'],
+['die','Pfanne','сковорідка','Die Pfanne ist noch heiß.','Сковорідка ще гаряча.','🍳'],
+['die','Schüssel','миска','Der Salat ist in der Schüssel.','Салат у мисці.','🥣'],
+['','salzig','солоний','Die Suppe ist zu salzig.','Суп занадто солоний.','🧂'],
+['das','Gewürz','приправа, прянощі','Welches Gewürz fehlt noch?','Якої приправи ще бракує?','🌶️'],
+['','mischen','змішувати','Du musst Mehl und Eier mischen.','Тобі треба змішати борошно і яйця.','🥄']]],
+['A2','a2shop',[
+['der','Anzug','костюм','Der Anzug steht dir gut.','Костюм тобі пасує.','🤵'],
+['der','Gürtel','пояс, ремінь','Ich brauche einen Gürtel.','Мені потрібен пояс.','👖'],
+['die','Mode','мода','Sie interessiert sich für Mode.','Вона цікавиться модою.','👠'],
+['der','Knopf','ґудзик; кнопка','An der Jacke fehlt ein Knopf.','На куртці бракує ґудзика.','🔘'],
+['','bequem','зручний','Die Schuhe sind sehr bequem.','Взуття дуже зручне.','👟'],
+['','eng','тісний, вузький','Die Hose ist mir zu eng.','Штани мені затісні.','👖'],
+['der','Schmuck','прикраси','Sie trägt gern Schmuck.','Вона любить носити прикраси.','💍'],
+['','reduziert','зі знижкою, уцінений','Der Mantel ist heute reduziert.','Пальто сьогодні зі знижкою.','🏷️']]],
+['A2','a2city',[
+['die','Ecke','ріг, кут','An der Ecke ist eine Bäckerei.','На розі є пекарня.','📐'],
+['das','Rathaus','ратуша, міська рада','Das Rathaus ist im Zentrum.','Ратуша в центрі.','🏛️'],
+['der','Fußgänger','пішохід','Der Fußgänger wartet an der Ampel.','Пішохід чекає біля світлофора.','🚶'],
+['die','Bibliothek','бібліотека','Die Bibliothek hat bis acht offen.','Бібліотека відчинена до восьмої.','📚'],
+['das','Gebäude','будівля','Das Gebäude ist hundert Jahre alt.','Будівлі сто років.','🏢'],
+['','parken','паркувати','Hier darf man nicht parken.','Тут не можна паркувати.','🅿️'],
+['die','Tankstelle','заправка','Wo ist die nächste Tankstelle?','Де найближча заправка?','⛽'],
+['die','Kirche','церква','Die Kirche steht am Markt.','Церква стоїть біля ринку.','⛪']]],
+['A2','a2travel',[
+['die','Reise','подорож','Die Reise war sehr schön.','Подорож була дуже гарна.','🧭'],
+['der','Reisepass','закордонний паспорт','Mein Reisepass ist noch gültig.','Мій закордонний паспорт іще дійсний.','🛂'],
+['die','Rezeption','рецепція','Fragen Sie bitte an der Rezeption.','Запитайте, будь ласка, на рецепції.','🛎️'],
+['das','Doppelzimmer','номер на двох','Wir möchten ein Doppelzimmer.','Ми хотіли б номер на двох.','🛏️'],
+['der','Stadtplan','план міста','Haben Sie einen Stadtplan?','У вас є план міста?','🗺️'],
+['','besichtigen','оглядати (пам’ятки)','Morgen besichtigen wir das Schloss.','Завтра ми оглядаємо замок.','🏰'],
+['der','Reiseführer','путівник; екскурсовод','Der Reiseführer ist sehr praktisch.','Путівник дуже зручний.','📖'],
+['','packen','пакувати, збирати речі','Ich muss noch den Koffer packen.','Мені ще треба зібрати валізу.','🧳'],
+['das','Zelt','намет','Wir schlafen im Zelt.','Ми спимо в наметі.','⛺']]],
+['A2','a2adj',[
+['','tief','глибокий','Der See ist sehr tief.','Озеро дуже глибоке.','🕳️'],
+['','hoch','високий','Der Berg ist sehr hoch.','Гора дуже висока.','⛰️'],
+['','niedrig','низький','Der Tisch ist zu niedrig.','Стіл занизький.','📉'],
+['','hell','світлий','Die Küche ist groß und hell.','Кухня велика й світла.','💡'],
+['','rund','круглий','Unser neuer Tisch ist rund.','Наш новий стіл круглий.','⚪'],
+['','breit','широкий','Die Straße ist hier sehr breit.','Вулиця тут дуже широка.','↔️'],
+['','schmal','вузький','Der Weg ist schmal.','Стежка вузька.','🧵']]],
+['B1','b1job',[
+['der','Bewerber','кандидат, претендент','Der Bewerber macht einen guten Eindruck.','Кандидат справляє добре враження.','🙋‍♂️'],
+['die','Vollzeit','повна зайнятість','Ich suche eine Stelle in Vollzeit.','Я шукаю роботу на повну зайнятість.','🕗'],
+['die','Teilzeit','часткова зайнятість','Sie arbeitet seit März in Teilzeit.','Вона з березня працює неповний день.','🕐'],
+['die','Zusage','згода, позитивна відповідь','Gestern kam die Zusage per E-Mail.','Учора прийшла позитивна відповідь.','🎉'],
+['die','Absage','відмова','Leider habe ich eine Absage bekommen.','На жаль, мені прийшла відмова.','📪'],
+['die','Stärke','сильна сторона; сила','Geduld ist meine größte Stärke.','Терпіння – моя найсильніша сторона.','💪'],
+['die','Branche','галузь','In dieser Branche fehlen Leute.','У цій галузі бракує людей.','🏭'],
+['die','Qualifikation','кваліфікація','Welche Qualifikation brauche ich dafür?','Яка кваліфікація мені для цього потрібна?','🎓']]],
+['B1','b1road',[
+['der','Führerschein','водійське посвідчення','Ich habe den Führerschein seit zwei Jahren.','У мене права вже два роки.','🚘'],
+['','bremsen','гальмувати','Bei Regen muss man früher bremsen.','У дощ треба гальмувати раніше.','🛑'],
+['das','Kennzeichen','номерний знак; ознака','Das Auto hat ein Berliner Kennzeichen.','У машини берлінський номер.','🔢'],
+['der','Reifen','шина','Der linke Reifen ist platt.','Ліва шина спущена.','🚙'],
+['die','Autobahn','автомагістраль','Auf der Autobahn war viel los.','На автомагістралі був великий рух.','🛣️'],
+['der','Parkplatz','місце для паркування, стоянка','Ich finde keinen freien Parkplatz.','Я не знаходжу вільного місця для паркування.','🅿️'],
+['','tanken','заправлятися (пальним)','Wir müssen noch tanken.','Нам ще треба заправитися.','⛽']]],
+['B1','b1tech',[
+['das','Netz','мережа; сітка','Hier habe ich kein Netz.','Тут у мене немає мережі.','📶'],
+['der','Akku','акумулятор','Mein Akku ist fast leer.','Мій акумулятор майже розрядився.','🔋'],
+['das','Passwort','пароль','Ich habe mein Passwort vergessen.','Я не пам’ятаю свого пароля.','🔑'],
+['der','Anhang','вкладення (до листа); додаток','Die Rechnung finden Sie im Anhang.','Рахунок ви знайдете у вкладенні.','📎'],
+['','aktualisieren','оновлювати','Du solltest die App aktualisieren.','Тобі варто оновити застосунок.','🔄'],
+['die','Datei','файл','Die Datei lässt sich nicht öffnen.','Файл не відкривається.','📁'],
+['die','Taste','клавіша','Drücken Sie eine beliebige Taste.','Натисніть будь-яку клавішу.','⌨️']]],
+['B1','b1food',[
+['das','Lebensmittel','продукт харчування','Dieses Lebensmittel enthält viel Zucker.','Цей продукт містить багато цукру.','🛒'],
+['','braten','смажити','Ich möchte den Fisch braten.','Я хочу посмажити рибу.','🍳'],
+['die','Soße','соус','Die Soße ist ein bisschen scharf.','Соус трохи гострий.','🥫'],
+['der','Appetit','апетит','Heute habe ich keinen Appetit.','Сьогодні в мене немає апетиту.','😋'],
+['','vegetarisch','вегетаріанський','Haben Sie auch etwas Vegetarisches?','У вас є щось вегетаріанське?','🥗'],
+['der','Abfall','сміття, відходи','Der Abfall kommt in die Tonne.','Сміття йде в бак.','🗑️'],
+['','verbrauchen','витрачати, споживати','Wir verbrauchen zu viel Wasser.','Ми витрачаємо забагато води.','🚰']]],
+['B1','b1link',[
+['','damals','тоді (у минулому)','Damals gab es noch kein Internet.','Тоді ще не було інтернету.','📼'],
+['','nämlich','адже, бо; а саме','Ich bleibe hier, ich bin nämlich krank.','Я залишуся тут, бо хворію.','☝️'],
+['','dadurch','завдяки цьому, через це','Dadurch haben wir viel Zeit gespart.','Завдяки цьому ми заощадили багато часу.','⏱️'],
+['','sobald','щойно, як тільки','Ich rufe an, sobald ich da bin.','Я зателефоную, щойно буду на місці.','📲'],
+['','solange','поки, доки','Bleib sitzen, solange der Bus fährt.','Сиди, поки автобус їде.','⌛'],
+['','ebenfalls','також','Meine Kollegin wohnt ebenfalls hier.','Моя колега також живе тут.','👯']]],
+['B2','b2home',[
+['','renovieren','робити ремонт, оновлювати','Wir wollen im Sommer das Bad renovieren.','Улітку ми хочемо зробити ремонт у ванній.','🛠️'],
+['die','Fliese','кахель, плитка','Im Bad ist eine Fliese gesprungen.','У ванній тріснула плитка.','🔲'],
+['die','Leitung','трубопровід, лінія; керівництво','Die Leitung muss dringend erneuert werden.','Лінію треба терміново оновити.','🚰'],
+['das','Grundstück','земельна ділянка','Das Grundstück liegt direkt am Wald.','Ділянка розташована прямо біля лісу.','🌲'],
+['der','Untermieter','піднаймач','Der Untermieter zieht Ende Mai aus.','Піднаймач виїжджає наприкінці травня.','🧳'],
+['die','Sanierung','капітальний ремонт, санація','Die Sanierung des Hauses dauert Monate.','Капітальний ремонт будинку триватиме місяцями.','🏗️'],
+['','bohren','свердлити','Nach acht darf man nicht mehr bohren.','Після восьмої вже не можна свердлити.','🔩']]],
+['B2','b2eco',[
+['die','Artenvielfalt','біорізноманіття','Die Artenvielfalt nimmt weltweit ab.','Біорізноманіття зменшується в усьому світі.','🦋'],
+['die','Mülltrennung','сортування сміття','Mülltrennung ist hier selbstverständlich.','Сортування сміття тут звична річ.','♻️'],
+['die','Windkraft','енергія вітру','Der Strom kommt aus Windkraft.','Електрика надходить з енергії вітру.','🌬️'],
+['der','Ausstoß','викид (газів); обсяг випуску','Der Ausstoß von CO2 muss sinken.','Викиди CO2 мають зменшуватися.','🏭'],
+['','klimaneutral','кліматично нейтральний','Die Stadt will bis 2035 klimaneutral werden.','Місто хоче стати кліматично нейтральним до 2035 року.','🌍'],
+['der','Naturschutz','охорона природи','Sie engagiert sich im Naturschutz.','Вона займається охороною природи.','🌳'],
+['','schädlich','шкідливий','Diese Stoffe sind für Fische schädlich.','Ці речовини шкідливі для риб.','☠️'],
+['der','Rohstoff','сировина','Holz ist ein wertvoller Rohstoff.','Деревина – цінна сировина.','🌲']]],
+['B2','b2service',[
+['der','Rabatt','знижка (на товар)','Auf alle Jacken gibt es Rabatt.','На всі куртки є знижка.','💸'],
+['die','Garantie','гарантія','Auf das Gerät gibt es zwei Jahre Garantie.','На прилад дають два роки гарантії.','🛡️'],
+['die','Nachfrage','попит','Die Nachfrage nach Wohnungen steigt.','Попит на квартири зростає.','📈'],
+['','hochwertig','високоякісний','Das Material ist sehr hochwertig.','Матеріал дуже високоякісний.','💎'],
+['das','Budget','бюджет','Das übersteigt unser Budget.','Це перевищує наш бюджет.','🧮']]],
+['B2','b2link',[
+['','zudem','до того ж, крім того','Der Weg ist lang und zudem steil.','Шлях довгий і до того ж крутий.','🧗'],
+['','insbesondere','особливо, зокрема','Das betrifft insbesondere junge Familien.','Це стосується зокрема молодих родин.','🔍'],
+['','stets','завжди, незмінно','Er ist stets gut vorbereitet.','Він завжди добре підготовлений.','📋'],
+['','allenfalls','щонайбільше, хіба що','Das kostet allenfalls zehn Euro.','Це коштує щонайбільше десять євро.','🤏']]]
 ];
 const LEVELS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1'];
 // рівні перших 215 слів за порядком тем: 2 – A2, 3 – B1, 4 – B2, 5 – C1
@@ -1237,15 +1350,67 @@ const SORT = {
   a1verb: 'erklären, benutzen, aufhören, sprechen, verstehen, wissen, fragen, antworten, suchen, finden, brauchen, geben, nehmen, kommen, bleiben, warten, helfen, schlafen',
   a1adj: 'viel, wenig, groß, klein, schlecht, neu, alt, schnell, langsam, richtig, falsch, leicht, ruhig, schön'
 };
-[[ZERO, 0], [SORT, 1]].forEach(([map, l]) => Object.entries(map).forEach(([t, list]) => { const set = new Set(list.split(', ')); META.forEach((m, i) => { if (m.l === 1 && set.has(START[i][1])) Object.assign(m, { t, l }); }); }));
-// [тема, назва, обкладинка, з яких наборів слова]. Теми A0 і A1 свої, далі спільні; «Розмовне» й «Характер» є лише на C1
+// те саме для A2, B1 і B2
+const SORT2 = {
+  a2act: 'vergessen, sich erinnern, versuchen, passieren, verlieren, sich beeilen, ändern, vergleichen, bestätigen, anbieten, empfehlen, verschieben, beenden, wechseln, erreichen, Lösung, Ziel, Meinung, Sache, Nachricht, Vorschlag, Unterschied',
+  a2link: 'plötzlich, endlich, wahrscheinlich, deshalb, fast, hoffentlich, mindestens, sogar, anders, außerdem, besonders, eigentlich, genug, niemand, überall, wirklich, zuerst, zuletzt, wenigstens, natürlich, meistens',
+  a2adj: 'verschieden, schwierig, sicher, stark, schwach, dick, dünn, voll, leer, weich, hart, dunkel',
+  a2people: 'Nachbar, Verwandten, nett, fleißig, arm, reich, berühmt, beliebt, klug, dumm, faul, freundlich, streng, streiten, traurig, Angst, sich ärgern, weinen, verliebt, zufrieden, sich beschweren, sich kümmern',
+  a2home: 'Vermieter, Heizung, reparieren, Müll, Haushalt, Erdgeschoss, putzen, aufräumen, Wand, Umzug, Keller, Handtuch, Wäsche, Seife, Schere, schmutzig, sauber, wecken',
+  a2kitchen: 'Löffel, Gabel, Messer, Teller, Geschirr, scharf, sauer, backen, probieren, Topf, frisch, schneiden, Süßigkeiten',
+  a2shop: 'Markt, Mantel, Stiefel, Hemd, passen, sparen, ausgeben, kostenlos, leihen, Ermäßigung, überweisen',
+  a2city: 'Kreuzung, Ampel, Weg, Baustelle, Brücke, Verkehr, Anschluss, umsteigen, verpassen, Verspätung, Hauptstadt, gefährlich, vorsichtig',
+  a2travel: 'Unterkunft, buchen, Ausflug, Sehenswürdigkeit, Flug, Strand, Rucksack, Schiff, Insel',
+  a2nature: 'Gewitter, Schnee, Wolke, Himmel, Wald, Berg, Fluss, Tier, Vogel, trocken, nass, Landschaft, Schirm, windig, Pferd, Pflanze',
+  a2body: 'Rezept, untersuchen, wehtun, Hals, Rücken, Unfall, sich fühlen, Zahnarzt, schwanger, sich ausruhen, Krankheit, Zahn, Magen, Ohr, Schmerz, Gesicht',
+  a2work: 'Bewerbung, kündigen, Gehalt, sich bewerben, Vertrag, selbstständig, verdienen, arbeitslos, Stelle, Praktikum, Ausbildung, Werkstatt, Erfahrung, gültig, Unterschrift, Staatsangehörigkeit, Erlaubnis, abgeben',
+  a2study: 'bestehen, sich vorbereiten, Note, Studium, Kenntnisse, üben, übersetzen, Fach, Satz, teilnehmen, aufpassen, Zeugnis, sich merken, Geschichte, Zettel, beschreiben, herunterladen, Gerät, speichern',
+  a2free: 'Eintrittskarte, Verein, malen, Ausstellung, Wettbewerb, Traum, träumen, Witz, Wunsch, schenken, Fest, Spaß, sammeln, zeichnen, spannend, langweilig, stattfinden'
+};
+const SORT3 = {
+  b1act: 'vermeiden, Verhalten, verzichten, Eindruck, sich weigern, feststellen, ablehnen, Gewohnheit, vorschlagen, sich entscheiden, überprüfen, gelingen, verbieten, sich irren, Entscheidung, hinweisen, sich bemühen, ersetzen, widersprechen',
+  b1cause: 'Zusammenhang, Voraussetzung, Vorteil, Nachteil, Ursache, Folge, Möglichkeit, Ausnahme, Zweck, Absicht, Einfluss, Maßnahme, entstehen, verursachen, abhängig, erfordern, Herausforderung, Entwicklung, beeinflussen, verhindern',
+  b1link: 'allerdings, inzwischen, trotzdem, übrigens, jedoch, obwohl, eindeutig, ausschließlich, vermutlich, mittlerweile, selten, gemeinsam, gründlich',
+  b1job: 'Vorstellungsgespräch, Arbeitgeber, Fähigkeit, einstellen, Weiterbildung, Lebenslauf, Probezeit, befristet, Abschluss, zuverlässig, Fremdsprache, fließend, Nachhilfe, Aussprache, sich konzentrieren',
+  b1work: 'Überstunde, Besprechung, erledigen, Feierabend, Arbeitszeit, anstrengend, Schicht, Betrieb, Werkzeug, vertreten, Zusammenarbeit, Betriebsrat, entlassen, Leistung, Verantwortung, Fortschritt',
+  b1docs: 'Antrag, Frist, Behörde, Bescheinigung, beantragen, Unterlagen, Genehmigung, zuständig, verlängern, Gebühr, Amt, Bescheid, Einkommen, Versicherung, Geburtsurkunde, Stempel, Mahnung, Steuererklärung',
+  b1rent: 'Kaution, Nebenkosten, Schaden, einrichten, Steckdose, Besichtigung, Flur, Teppich, Decke, Kissen, gemütlich, Mieter, Dach, Handwerker, Strom, Lärm, tropfen, Makler, Sperrmüll',
+  b1doctor: 'verschreiben, Krankenkasse, Behandlung, sich erholen, Überweisung, Verletzung, impfen, Husten, Schnupfen, erkältet, Salbe, Knie, Notfall, Sprechstunde, Verband, atmen, Spritze',
+  b1money: 'umtauschen, anprobieren, Kleingeld, Quittung, Tüte, Schulden, abheben, Lieferung, Auswahl, Verbraucher, Ausgabe, Zinsen, sich leisten, Betrag, Mangel, fällig, sich lohnen',
+  b1road: 'Stau, unterwegs, Umleitung, abbiegen, Strecke, Grenze, überholen, Geschwindigkeit, Panne, Vorfahrt, Umgebung, Nebel, Hitze, frieren, Schatten',
+  b1tech: 'ausschalten, einschalten, Bildschirm, Ladegerät, löschen, Verbindung, Störung, Erfindung, Forschung',
+  b1food: 'lecker, Zwiebel, satt, Trinkgeld, Zutat, roh, haltbar, Geschmack, zubereiten, Ernte',
+  b1feel: 'enttäuscht, sich verlassen, Streit, peinlich, stolz, Rücksicht, verzeihen, überrascht, Sorge, vermissen, wütend, Hoffnung, Laune, Heimweh, höflich, ehrlich, mutig, Beziehung, Kindheit, neugierig, Geduld, Vertrauen, Vorwurf, faulenzen',
+  b1news: 'Umwelt, Bevölkerung, Regierung, Wahl, Gesetz, behaupten, Umfrage, unterstützen, öffentlich, Steuer, Gesellschaft, Bürger, Krieg, Frieden, Zeuge, streiken, Veranstaltung, Ereignis, Mehrheit, Verdacht, Gericht, fordern, veröffentlichen, Zuschauer, Unterhaltung, Auftritt'
+};
+const SORT4 = {
+  b2argue: 'überzeugend, Widerspruch, entscheidend, umstritten, Umgang, Ansicht, bezweifeln, verdeutlichen, offensichtlich, einschätzen, berücksichtigen, angemessen, wesentlich, Überblick, Erwartung, ausführlich, grundsätzlich',
+  b2cause: 'scheitern, Aufwand, Auswirkung, umsetzen, überwinden, erweitern, widmen, beitragen, bewältigen, gewährleisten, Umstand, Ausmaß, Anteil, Grundlage, Bestandteil, sich auswirken, sich herausstellen, sich anpassen, einschränken, sich verzögern, auslösen, entsprechen, Anlass, nachlassen, verfügen',
+  b2link: 'dennoch, hingegen, folglich, keinesfalls, ohnehin, vorhanden, verfügbar, erheblich, vorübergehend, überflüssig, gelegentlich, demnächst, andernfalls, lediglich',
+  b2career: 'belastbar, Anforderung, Führungskraft, Fachkraft, Beförderung, Kündigungsfrist, verhandeln, Einarbeitung, Elternzeit, Krankmeldung, überfordert, Berufserfahrung, Stundenlohn, Arbeitsklima, teamfähig, Zeitdruck',
+  b2law: 'Aufenthaltstitel, einreichen, ablaufen, Vollmacht, Einbürgerung, Meldebescheinigung, vorlegen, beglaubigen, Zuschuss, Bußgeld, Bearbeitung, Einspruch, Vereinbarung, Nachweis, betreffen, Datenschutz, Zugriff',
+  b2home: 'undicht, geräumig, Eigentümer, Abrechnung, Hausordnung, Schimmel, Rohrbruch, Dämmung, abgelegen',
+  b2health: 'Beschwerden, Entzündung, ansteckend, Nebenwirkung, Schwindel, nüchtern, Blutdruck, Vorsorge, Betäubung, Pflege, sich übergeben, geschwollen, Ausschlag, Abwehrkräfte, empfindlich, Heilung, Belastung',
+  b2study: 'durchfallen, Vorlesung, auswendig, Fachrichtung, Zusammenfassung, Stipendium, Begriff, wissenschaftlich, Schwerpunkt, Gliederung, sich einschreiben, Schlussfolgerung, beherrschen, Vorwissen, nachvollziehen, sich befassen, Handlung',
+  b2char: 'ehrgeizig, großzügig, bescheiden, misstrauisch, gelassen, schüchtern, neidisch, gleichgültig, nachdenklich, eifersüchtig, Eigenschaft, sorgfältig, aufwachsen, Nachwuchs, Kinderbetreuung',
+  b2feel: 'sich versöhnen, Sehnsucht, Einsamkeit, ermutigen, erleichtert, Zuneigung, sich schämen, Begeisterung, bewundern, beleidigt, verzweifelt, Mitleid, zögern, bereuen, Erleichterung, unerträglich, Bedürfnis, Niederlage',
+  b2soc: 'Flüchtling, Gleichberechtigung, spenden, Wandel, Abgeordnete, Einwanderung, Vorhaben, Ungerechtigkeit, Armut, Wohlstand, Verbrechen, Ehrenamt, Bedrohung, Auseinandersetzung, Vorurteil, Vielfalt',
+  b2eco: 'Klimawandel, nachhaltig, Dürre, Überschwemmung, erneuerbar, Schadstoff, aussterben, Verschmutzung',
+  b2service: 'reklamieren, verschwenden, Rückerstattung, Rate, Umsatz, Anschaffung, Vorrat, stornieren, verdorben, Beilage, würzen, Fahrgast, erkunden, Einstellung, abstürzen'
+};
+// [теми, рівень слова, новий рівень]
+[[ZERO, 1, 0], [SORT, 1, 1], [SORT2, 2, 2], [SORT3, 3, 3], [SORT4, 4, 4]].forEach(([map, was, l]) => Object.entries(map).forEach(([t, list]) => { const set = new Set(list.split(', ')); META.forEach((m, i) => { if (m.l === was && set.has(START[i][1])) Object.assign(m, { t, l }); }); }));
+// [тема, назва, обкладинка, з яких наборів слова]. У кожного рівня свої теми: перші дві літери назви – рівень, решта (від base) – C1
 const GROUPS = [['a0hi', 'Привітання'], ['a0say', 'Перші фрази'], ['a0num', 'Цифри'], ['a0col', 'Кольори'], ['a0abc', 'Букви й звуки'], ['a0fam', 'Сім’я'], ['a0fruit', 'Фрукти'], ['a0veg', 'Овочі'], ['a0pet', 'Тварини'], ['a0day', 'Дні й місяці'],
   ['a1verb', 'Важливі дієслова'], ['a1people', 'Люди'], ['a1home', 'Дім і кімнати'], ['a1furn', 'Меблі'], ['a1food', 'Їжа й напої'], ['a1shop', 'Покупки'], ['a1wear', 'Одяг'], ['a1body', 'Тіло і здоров’я'], ['a1time', 'Час'],
-  ['a1city', 'Місто й транспорт'], ['a1nature', 'Погода й природа'], ['a1work', 'Школа й робота'], ['a1doc', 'Про себе й документи'], ['a1adj', 'Який? Яка? Яке?']].map(([t, n]) => [t, n, '#' + t, [t]]).concat([
+  ['a1city', 'Місто й транспорт'], ['a1nature', 'Погода й природа'], ['a1work', 'Школа й робота'], ['a1doc', 'Про себе й документи'], ['a1adj', 'Який? Яка? Яке?'],
+  ['a2act', 'Щоденні дії', 'Erfahrung'], ['a2people', 'Люди й характер', '#people'], ['a2home', 'Прибирання й дім', 'Haushalt'], ['a2kitchen', 'Кухня й посуд'], ['a2shop', 'Одяг і покупки'], ['a2city', 'Місто й дорога'], ['a2travel', 'Подорожі', 'Ausflug'], ['a2body', 'Тіло й хвороби', 'untersuchen'], ['a2work', 'Перша робота', 'Bewerbung'], ['a2study', 'Навчання', 'Prüfung'], ['a2free', 'Свята й дозвілля'], ['a2nature', 'Природа й погода'], ['a2adj', 'Який? Яка? Яке?'], ['a2link', 'Слова-зв’язки'],
+  ['b1job', 'Пошук роботи', 'Vorstellungsgespräch'], ['b1work', 'На роботі', 'Besprechung'], ['b1docs', 'Документи й установи', 'Unterlagen'], ['b1rent', 'Оренда квартири', 'Miete'], ['b1doctor', 'У лікаря', 'verschreiben'], ['b1money', 'Гроші й покупки', 'Gebühr'], ['b1road', 'Дорога й погода', 'Stau'], ['b1tech', 'Техніка й інтернет'], ['b1food', 'Їжа й побут'], ['b1feel', 'Почуття й стосунки', 'Streit'], ['b1news', 'Новини й суспільство', 'Nachricht'], ['b1act', 'Рішення й дії', 'feststellen'], ['b1cause', 'Причини й наслідки', 'Ursache'], ['b1link', 'Слова-зв’язки', 'Zusammenhang'],
+  ['b2career', 'Кар’єра й праця', 'Fortschritt'], ['b2law', 'Права й документи', 'Genehmigung'], ['b2home', 'Житло й ремонт', 'undicht'], ['b2health', 'Здоров’я й догляд', 'Behandlung'], ['b2study', 'Навчання й наука', 'Vorlesung'], ['b2char', 'Характер людини', 'großzügig'], ['b2feel', 'Почуття', 'Sehnsucht'], ['b2soc', 'Суспільство й політика', 'Gesellschaft'], ['b2eco', 'Екологія', 'Umwelt'], ['b2service', 'Покупки й послуги'], ['b2argue', 'Аргументи й дискусія', 'überzeugend'], ['b2cause', 'Причини й наслідки', 'Auswirkung'], ['b2link', 'Слова-зв’язки', 'Widerspruch']].map(([t, n, c]) => [t, n, c || '#' + t, [t]]).concat([
   ['base', 'Загальні', 'Kenntnisse', ['base']], ['work', 'Робота й навчання', 'Besprechung', ['work', 'study', 'tech']], ['health', 'Здоров’я й документи', 'Unterlagen', ['health', 'docs']],
   ['home', 'Дім', 'einrichten', ['home', 'c1home']], ['food', 'Їжа й покупки', '#food', ['food', 'shop']], ['trip', 'Дорога й природа', 'Ausflug', ['trip', 'nature']],
   ['people', 'Люди й дозвілля', '#people', ['people', 'feel', 'free']], ['news', 'Суспільство', 'Regierung', ['news']], ['c1talk', 'Розмовне', 'Krimskrams', ['c1talk']], ['c1char', 'Характер', 'Dickkopf', ['c1char']]]);
-META.forEach(m => { m.t = m.l < 3 && m.t === 'news' ? 'base' : GROUPS.find(g => g[3].includes(m.t))[0]; });
+META.forEach(m => { m.t = GROUPS.find(g => g[3].includes(m.t))[0]; });
 // які теми є на кожному рівні
 const HERE = LEVELS.map((_, l) => new Set(META.filter(m => m.l === l).map(m => m.t)));
 // слова для вправи «Картинка»: лише ті, які малюнок показує однозначно
@@ -1253,8 +1418,8 @@ const VAGUE = new Set('Haus, Wohnung, Größe, Gemüse, Obst, Getränk, Durst, H
 const DRAWN = new Set(['a0num', 'a0col', 'a0fruit', 'a0veg', 'a0pet', 'a1furn', 'a1food', 'a1wear', 'a1body', 'a1city', 'a1nature']);
 const PICK = new Set(START.flatMap(([art, de], i) => DRAWN.has(META[i].t) && (art || /^a0/.test(META[i].t)) && !VAGUE.has(de) ? ['b' + i] : []));
 // навіщо людині німецька: ці теми йдуть першими
-const AIMS = [['work', 'Робота', ['work', 'a1work']], ['docs', 'Документи й побут', ['health', 'home', 'food', 'a1doc', 'a1body', 'a1home', 'a1furn', 'a1shop']],
-  ['exam', 'Навчання та іспити', ['base', 'news', 'work', 'a1verb', 'a1time', 'a1adj', 'a1work']], ['life', 'Спілкування й дозвілля', ['people', 'food', 'trip', 'c1talk', 'c1char', 'a1people', 'a1food', 'a1wear', 'a1city', 'a1nature']]];
+const AIMS = [['work', 'Робота', ['work', 'a1work', 'a2work', 'a2study', 'b1job', 'b1work', 'b2career', 'b2study']], ['docs', 'Документи й побут', ['health', 'home', 'food', 'a1doc', 'a1body', 'a1home', 'a1furn', 'a1shop', 'a2home', 'a2body', 'a2shop', 'a2city', 'b1docs', 'b1rent', 'b1doctor', 'b1money', 'b2law', 'b2home', 'b2health', 'b2service']],
+  ['exam', 'Навчання та іспити', ['base', 'news', 'work', 'a1verb', 'a1time', 'a1adj', 'a1work', 'a2act', 'a2link', 'a2adj', 'a2study', 'b1act', 'b1cause', 'b1link', 'b1news', 'b2argue', 'b2cause', 'b2link', 'b2soc', 'b2study']], ['life', 'Спілкування й дозвілля', ['people', 'food', 'trip', 'c1talk', 'c1char', 'a1people', 'a1food', 'a1wear', 'a1city', 'a1nature', 'a2people', 'a2free', 'a2travel', 'a2kitchen', 'b1feel', 'b1food', 'b1road', 'b2feel', 'b2char']]];
 // слова тесту: по 16 на рівень, часті й без схожих українських відповідників, щоб не вгадувати за звучанням
 const TEST = ['gelb grün schwarz weiß Gurke Erdbeere Kuh Ente Hase Huhn Mittwoch Junge Mädchen Frau Kirsche Schaf',
   'Schlüssel suchen brauchen Wohnung teuer bezahlen Schwester Arzt Fehler gestern müde Blume Fenster schreiben Rechnung Bahnhof',

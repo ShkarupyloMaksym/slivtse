@@ -109,8 +109,10 @@ $('#form').addEventListener('submit', e => {
 
 /* ---------- «помилка в слові» ---------- */
 const BUGS = { uk: 'переклад', ex: 'приклад', art: 'артикль', other: 'інше' };
+// c12 – речення зі сполучником, решта – слова з набору; власник отримує номер b9012
+const bugged = id => { const c = /^c\d+$/.test(id) && CONJ[id.slice(1)]; return c ? { id: 'b' + (9000 + +id.slice(1)), art: '', de: whole1(c), uk: c.word } : find(id); };
 function openBug(id) {
-  const w = find(id);
+  const w = bugged(id);
   $('#info').close(); $('#bug').dataset.id = id;
   $('#b-word').innerHTML = `${deHtml(w)} – ${esc(w.uk)}${w.ex ? `<br><span lang="de">${esc(w.ex)}</span>` : ''}`;
   $('#b-uk').checked = true; $('#b-note').value = ''; $('#b-err').textContent = ''; $('#b-go').disabled = false;
@@ -118,7 +120,7 @@ function openBug(id) {
 }
 $('#bform').addEventListener('submit', async e => {
   e.preventDefault();
-  const w = find($('#bug').dataset.id), kind = $('#bform').elements.kind.value, note = $('#b-note').value.trim(), id = $('#bug').dataset.id;
+  const w = bugged($('#bug').dataset.id), kind = $('#bform').elements.kind.value, note = $('#b-note').value.trim(), id = $('#bug').dataset.id;
   if (!w || $('#b-go').disabled) return;
   if (kind === 'other' && !note) { $('#b-err').textContent = 'Напиши, що не так.'; return $('#b-note').focus(); }
   $('#b-go').disabled = true; $('#b-err').textContent = '';
@@ -126,7 +128,7 @@ $('#bform').addEventListener('submit', async e => {
   try { res = await fetch(API + '/api/report', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: w.id, de: full(w), uk: w.uk, kind, note }), signal: AbortSignal.timeout(15000) }); } catch {}
   if ($('#bug').dataset.id !== id || !$('#bug').open) return;
   $('#b-go').disabled = false;
-  if (res?.ok) { $('#bug').close(); return toast('Дякуємо! Перевіримо це слово.'); }
+  if (res?.ok) { $('#bug').close(); return toast(`Дякуємо! Перевіримо ${id[0] === 'c' ? 'це речення' : 'це слово'}.`); }
   $('#b-err').textContent = res?.status === 429 ? 'Сьогодні вже багато повідомлень. Спробуй завтра.' : 'Не вдалося надіслати. Перевір інтернет і спробуй ще раз.';
 });
 
@@ -145,7 +147,7 @@ function openCode(text = '') {
 function swap(next, text) {
   const old = S, img = Object.fromEntries(S.words.filter(w => w.img).map(w => [w.id, w.img]));
   next.words.forEach(w => { if (img[w.id] && !w.img) w.img = img[w.id]; });
-  S = { ...next, base: old.base }; ses = null; save(); applyLook(); render();
+  S = { ...next, base: old.base }; ses = null; conj = null; save(); applyLook(); render();
   toast(text, () => { S = { ...old, base: S.base }; save(); applyLook(); render(); });
 }
 $('#xform').addEventListener('submit', e => {
@@ -156,4 +158,4 @@ $('#xform').addEventListener('submit', e => {
     $('#xfer').close(); swap({ ...d, hi: true }, 'Прогрес замінено.');
   } catch { $('#x-err').textContent = 'Це не схоже на код прогресу. Скопіюй його повністю.'; }
 });
-const wipe = () => swap({ ...S, log: {}, words: S.words.map(w => ({ ...w, ...blank() })) }, 'Прогрес скинуто.');
+const wipe = () => swap({ ...S, log: {}, cj: {}, words: S.words.map(w => ({ ...w, ...blank() })) }, 'Прогрес скинуто.');

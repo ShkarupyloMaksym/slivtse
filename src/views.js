@@ -41,7 +41,7 @@ function home() {
 <div class="plan">${dial(r, goal)}<div class="num"><b>${n}</b><span>повторити</span></div><div class="num"><b>${neu}</b><span>${pl(neu, 'нове', 'нові', 'нових')}</span></div><div class="num"><b>${known(l)}</b><span>вивчено</span></div></div></div>
 ${S.words.length ? `<div class="tops"><h2>Теми</h2>${topicBar(true)}</div>` : ''}
 <div class="do"><button class="btn big" data-act="start">${!S.words.length ? 'Додати слово' : n || neu ? 'Почати навчання' : 'Пройти ще раз'}</button>
-${ready() ? `<a class="btn quiet up" href="#settings">Усі слова ${LEVELS[lvl()]} вже почато. Обрати новий рівень</a>` : ''}${S.words.length ? `<div class="modes ${lvl() < 2 && TTS ? 'five' : ''}" role="group" aria-label="Вправи">${MODES.filter(([k]) => k === 'pick' ? lvl() < 2 : k !== 'hear' || TTS).map(([k, t, s, i]) => `<button data-act="${k}"><svg viewBox="0 0 40 40" stroke-linecap="round" aria-hidden="true">${i}</svg><strong>${t}</strong><small>${s}</small></button>`).join('')}</div>` : ''}</div>
+${ready() ? `<a class="btn quiet up" href="#settings">Усі слова ${LEVELS[lvl()]} вже почато. Обрати новий рівень</a>` : ''}${S.words.length ? `<div class="modes ${lvl() < 2 && TTS ? 'five' : conjOn() ? 'n' : ''}" style="--n:${TTS ? 4 : 3}" role="group" aria-label="Вправи">${MODES.filter(([k]) => k === 'pick' ? lvl() < 2 : k !== 'hear' || TTS).map(([k, t, s, i]) => `<button data-act="${k}"><svg viewBox="0 0 40 40" stroke-linecap="round" aria-hidden="true">${i}</svg><strong>${t}</strong><small>${s}</small></button>`).join('')}${conjOn() ? `<button class="wide" data-act="conj"><svg viewBox="0 0 40 40" stroke-linecap="round" aria-hidden="true"><rect x="3" y="13" width="20" height="14" rx="7" fill="none" stroke="#2b6596" stroke-width="4.500"/><rect x="17" y="13" width="20" height="14" rx="7" fill="none" stroke="#ec8a3c" stroke-width="4.500"/></svg><span><strong>Сполучники</strong><small>${lvl() === 3 ? 'obwohl, deshalb, trotzdem…' : 'dennoch, sofern, je … desto…'}</small></span></button>` : ''}</div>` : ''}</div>
 <div class="low"><div class="wk"><h2>Твій тиждень</h2><ul class="week">${week}</ul></div>${wordOfDay()}</div></section>`;
 }
 
@@ -191,12 +191,12 @@ ${box ? `<section class="box">${boxHead(drawn('Nachricht'), 'Telegram')}${icon ?
 const view = () => ['words', 'progress', 'settings'].find(v => '#' + v === location.hash) || 'learn';
 function render() {
   const v = view(), b = document.body.classList;
-  b.toggle('learn', v === 'learn' && (quiz ? !quiz.done : !!ses?.q.length)); b.toggle('at-home', v === 'learn' && !ses && !quiz); b.toggle('swipe', v === 'learn' && ses?.kind === 'cards' && !!ses.q.length);
-  app.innerHTML = v === 'words' ? list() : v === 'progress' ? progress() : v === 'settings' ? settings() : quiz ? quizView() : ses ? study() : home();
+  b.toggle('learn', v === 'learn' && (quiz ? !quiz.done : conj ? conj.q.length > 0 : !!ses?.q.length)); b.toggle('at-home', v === 'learn' && !ses && !quiz && !conj); b.toggle('swipe', v === 'learn' && ses?.kind === 'cards' && !!ses.q.length);
+  app.innerHTML = v === 'words' ? list() : v === 'progress' ? progress() : v === 'settings' ? settings() : quiz ? quizView() : conj ? conjView() : ses ? study() : home();
   if (v === 'words') watchRows();
   document.querySelectorAll('nav a, .gear').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const g = $('.gear'); g.title = v === 'settings' ? 'На головну' : 'Налаштування'; g.setAttribute('aria-label', g.title);
-  snowfall(); fit(); seeTopic(); backButton(v === 'settings' || v === 'learn' && !!(ses || quiz));
+  snowfall(); fit(); seeTopic(); backButton(v === 'settings' || v === 'learn' && !!(ses || quiz || conj));
 }
 // вибрана тема має бути видна в рядку тем
 const seeTopic = () => { const b = $('.topics [aria-pressed=true]'), l = b?.parentElement; if (b && b.offsetLeft + b.offsetWidth > l.clientWidth) l.scrollLeft = b.offsetLeft - 20; };
