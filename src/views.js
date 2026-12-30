@@ -214,7 +214,7 @@ ${READY[lvl() - 1] ? flip('data-low id="s-low"', low(), `Повторювати 
 <h3>Швидкість голосу</h3>${seg('rate', opt('rate'), [[.6, 'повільно'], [.9, 'звичайно'], [1.1, 'швидко']])}
 ${v.length > 1 ? `<h3><label for="s-who">Голос</label></h3><select class="field" id="s-who">${v.map(x => `<option ${x.name === (device('-voice') || v[0].name) ? 'selected' : ''} value="${esc(x.name)}">${esc(x.name)}</option>`).join('')}</select>` : ''}
 <button class="btn quiet" data-act="demo">${SOUND}Послухати приклад</button>` : '<p class="soft">Цей браузер не вміє озвучувати слова.</p>'}</section>
-<section class="box">${boxHead(drawn('einrichten'), 'Вигляд')}${seg('look', opt('look'), [['light', 'світлий'], ['dark', 'темний'], ['auto', 'як у системі']])}
+<section class="box">${boxHead(drawn('einrichten'), 'Вигляд')}${seg('look', opt('look'), [['auto', 'як у системі'], ['light', 'світлий'], ['dark', 'темний']])}
 ${flip('data-opt="cat" id="s-cat"', opt('cat'), 'Кіт на картці', 'радіє правильним відповідям')}${TGA ? flip('data-opt="buzz" id="s-buzz"', opt('buzz'), 'Вібрація', 'легкий відгук після відповіді') : ''}</section>
 ${box ? `<section class="box">${boxHead(drawn('Nachricht'), 'Telegram')}${icon ? '<button class="btn quiet" data-act="icon">Іконка на головний екран</button>' : ''}<p class="note"><strong>Хмара Telegram:</strong> <span id="sync" role="status">${esc(note)}</span></p><button class="btn quiet" data-act="sync">Зберегти зараз</button></section>` : ''}
 <section class="box">${boxHead(drawn('Fortschritt'), 'Мій прогрес')}<p class="soft">Код прогресу допоможе перенести навчання в інший браузер або зберегти копію. Власні фото до слів у нього не входять.</p>
