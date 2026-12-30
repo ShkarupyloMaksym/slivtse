@@ -1,10 +1,10 @@
 /* ---------- дії ---------- */
 const act = {
-  start: () => start(ses?.kind || 'cards'), write: () => start('write'), art: () => start('art'), gap: () => start('gap'), hear: () => start('hear'),
+  start: () => start(ses?.kind || 'cards'), write: () => start('write'), art: () => start('art'), gap: () => start('gap'), hear: () => start('hear'), pick: () => start('pick'),
   hardest() { S.topic = 'hard'; save(); start('cards'); },
   reveal: () => reveal(), choose, back, easy: () => rate(true), hard: () => rate(false), giveup: () => check(''),
   stop() { ses = null; if (TTS) speechSynthesis.cancel(); render(); scrollTo(0, 0); },
-  say: id => say(full(find(id || ses.q[0].id))), slow: id => say(full(find(id || ses.q[0].id)), false, true),
+  say: id => say(spoken(find(id || ses.q[0].id))), slow: id => say(spoken(find(id || ses.q[0].id)), false, true),
   festSay() { const [art, de] = fest() || []; if (de) say(full({ art, de })); },
   demo: () => say('Guten Tag! Schön, dass du da bist.'),
   mute() { mute = !mute; device('-mute', mute ? '1' : '0'); if (mute && TTS) speechSynthesis.cancel(); const b = $('[data-act=mute]'); b.innerHTML = mute ? MUTED : SOUND; b.setAttribute('aria-pressed', !mute); if (!mute) voice(); },
@@ -46,7 +46,7 @@ document.addEventListener('change', e => {
   else if (t.dataset.opt) { setOpt(t.dataset.opt, t.type === 'checkbox' ? on : isNaN(v) ? v : +v); if (t.dataset.opt === 'look') applyLook(); }
   else if (t.dataset.topic) {
     const id = t.dataset.topic;
-    if (!on && !S.words.some(w => topicOf(w) !== id && !hidden(topicOf(w)))) { t.checked = true; return toast('Залиш хоча б одну тему.'); }
+    if (!on && !S.words.some(w => topicOf(w) !== id && fits(w) && !hidden(topicOf(w)))) { t.checked = true; return toast('Залиш хоча б одну тему.'); }
     setOpt('hide', on ? opt('hide').filter(x => x !== id) : [...opt('hide'), id]); if (hidden(listTopic)) listTopic = 'all';
   }
   else if (t.id === 's-voice') { mute = !on; device('-mute', mute ? '1' : '0'); }

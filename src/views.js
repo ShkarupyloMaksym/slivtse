@@ -12,13 +12,14 @@ const topicBar = more => {
   return `<div class="topics" role="group" aria-label="Тема" style="--cols:${Math.min(8, Math.ceil((l.length + !!more) / 2))}">${l.map(([t, name, pic]) => { const p = average(t === 'all' ? opened() : words4(t)); return `<button data-act="topic" data-id="${t}" aria-pressed="${t === now}">${cover(drawn(pic))}<span class="tn"><strong>${name}</strong><span class="tb"><i><b style="width:${p}%"></b></i><small>${p}%</small></span></span></button>`; }).join('')}${more ? `<a class="more" href="#settings"><span>${PLUS}</span>Вибрати теми</a>` : ''}</div>`;
 };
 const MODES = [
+  ['pick', 'Картинка', 'знайди малюнок', '<rect x="4" y="5" width="32" height="30" rx="5" fill="#5c9a68"/><rect x="8" y="9" width="24" height="22" rx="2" fill="#fffdf8"/><circle cx="26" cy="15" r="3.500" fill="#f6c65b"/><path d="M8 29l8-11 6 7 4-4 6 7v3H8z" fill="#ec8a3c"/>'],
   ['write', 'Напиши', 'слово німецькою', '<path d="M8 32h24" stroke="#1f4d3a" stroke-width="3"/><path d="M11 27l2-7L27 6l6 6-14 14z" fill="#ec8a3c"/><path d="M27 6l6 6-3 3-6-6z" fill="#b23f3b"/><path d="M11 27l2-7 6 6z" fill="#fdeccb"/>'],
   ['art', 'Артиклі', 'der, die чи das', '<circle cx="13" cy="14" r="8" fill="#2b6596"/><circle cx="27" cy="14" r="8" fill="#b23f3b"/><circle cx="20" cy="26" r="8" fill="#3b7a45"/>'],
   ['gap', 'Речення', 'встав слово', '<path d="M5 8h30a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H18l-8 7v-7H5a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z" fill="#5c9a68"/><path d="M8 15h8M26 15h6M8 21h14" stroke="#fff" stroke-width="2.600"/><path d="M18 16h6" stroke="#f6c65b" stroke-width="3.400"/>'],
   ['hear', 'Диктант', 'почуй і напиши', '<path d="M7 24v-5a13 13 0 0 1 26 0v5" fill="none" stroke="#1f4d3a" stroke-width="3.600"/><rect x="4" y="21" width="9" height="14" rx="4.500" fill="#ec8a3c"/><rect x="27" y="21" width="9" height="14" rx="4.500" fill="#ec8a3c"/><path d="M17 26q3-3 0-6M22 28q5-5 0-10" fill="none" stroke="#5c9a68" stroke-width="2.600"/>']];
 const seg = (name, val, list) => `<div class="seg" style="--n:${list.length}" role="radiogroup">${list.map(([v, t]) => `<label><input type="radio" name="o-${name}" id="o-${name}-${v}" data-opt="${name}" value="${v}" ${String(v) === String(val) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
 const flip = (attr, on, title, sub = '', pre = '') => `<label class="sw">${pre}<span><strong>${title}</strong>${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" role="switch" ${attr} ${on ? 'checked' : ''}><i aria-hidden="true"></i></label>`;
-const topicFlips = () => TOPICS.filter(([t]) => !['all', 'hard'].includes(t) && words4(t).length).map(([t, name, p]) => flip(`data-topic="${t}" id="t-${t}"`, !hidden(t), name, `${words(words4(t).length)}, ${average(words4(t))}%`, cover(drawn(p)))).join('');
+const topicFlips = () => TOPICS.filter(([t]) => !['all', 'hard', 'other'].includes(t) && words4(t).length).map(([t, name, p]) => flip(`data-topic="${t}" id="t-${t}"`, !hidden(t), name, `${words(words4(t).length)}, ${average(words4(t))}%`, cover(drawn(p)))).join('');
 
 /* ---------- головна ---------- */
 function wordOfDay() {
@@ -40,7 +41,7 @@ function home() {
 <div class="plan">${dial(r, goal)}<div class="num"><b>${n}</b><span>повторити</span></div><div class="num"><b>${neu}</b><span>${pl(neu, 'нове', 'нові', 'нових')}</span></div><div class="num"><b>${known(l)}</b><span>вивчено</span></div></div></div>
 ${S.words.length ? `<div class="tops"><h2>Теми</h2>${topicBar(true)}</div>` : ''}
 <div class="do"><button class="btn big" data-act="start">${!S.words.length ? 'Додати слово' : n || neu ? 'Почати навчання' : 'Пройти ще раз'}</button>
-${ready() ? `<a class="btn quiet up" href="#settings">Усі слова ${LEVELS[lvl()]} вже почато. Обрати новий рівень</a>` : ''}${S.words.length ? `<div class="modes" role="group" aria-label="Вправи">${MODES.filter(([k]) => k !== 'hear' || TTS).map(([k, t, s, i]) => `<button data-act="${k}"><svg viewBox="0 0 40 40" stroke-linecap="round" aria-hidden="true">${i}</svg><strong>${t}</strong><small>${s}</small></button>`).join('')}</div>` : ''}</div>
+${ready() ? `<a class="btn quiet up" href="#settings">Усі слова ${LEVELS[lvl()]} вже почато. Обрати новий рівень</a>` : ''}${S.words.length ? `<div class="modes ${lvl() < 2 && TTS ? 'five' : ''}" role="group" aria-label="Вправи">${MODES.filter(([k]) => k === 'pick' ? lvl() < 2 : k !== 'hear' || TTS).map(([k, t, s, i]) => `<button data-act="${k}"><svg viewBox="0 0 40 40" stroke-linecap="round" aria-hidden="true">${i}</svg><strong>${t}</strong><small>${s}</small></button>`).join('')}</div>` : ''}</div>
 <div class="low"><div class="wk"><h2>Твій тиждень</h2><ul class="week">${week}</ul></div>${wordOfDay()}</div></section>`;
 }
 
@@ -50,6 +51,7 @@ const wordP = (t, x = '', html) => `<p class="word ${t.length > 17 ? 'long xl' :
 const listenBtn = (slow = true) => TTS ? `<div class="says"><button class="say" data-act="say">${SOUND}Послухати</button>${slow ? '<button class="say" data-act="slow">Повільно</button>' : ''}</div>` : '';
 const exHtml = w => (w.ex ? `<p class="ex" lang="de">${esc(w.ex)}</p>` : '') + (w.exUk ? `<p class="soft">${esc(w.exUk)}</p>` : '');
 const deck = (c, body, attr = '') => `<div class="deck ${opt('cat') ? 'with-cat' : ''}">${opt('cat') ? catPeek(ses?.mood || '') : ''}<div class="${c}" ${attr}>${body}</div></div>`;
+const EAR = '<button class="ear" data-act="say" aria-label="Послухати ще раз"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>';
 // «Артиклі»: слово й три кнопки. «Речення»: приклад із пропуском і чотири слова.
 function drill(c, w, o, total) {
   const art = ses.kind === 'art', bad = o && ses.result !== 'ok';
@@ -57,6 +59,11 @@ function drill(c, w, o, total) {
   if (art) {
     body = `<div id="focus" tabindex="-1"><p class="ask">Який артикль?</p>${pic(w)}${o ? `<span class="art ${w.art}" lang="de">${w.art}</span>` : ''}${wordP(w.de, 'lang="de"')}<p class="soft">${esc(w.uk)}</p></div>${o ? `<div class="ans" tabindex="-1"><p class="verdict bad" role="status">Не ${esc(ses.typed)}, а ${w.art}</p>${listenBtn(false)}<p class="soft">${why(w)}</p></div>` : ''}`;
     acts = o ? '<button class="btn one" data-act="hard" id="go">Далі</button>' : ['der', 'die', 'das'].map(a => `<button class="btn ${a}" data-act="choose" data-id="${a}" lang="de">${a}</button>`).join('');
+  } else if (ses.kind === 'pick') {
+    c.opts ||= pictures(w); c.ear ??= TTS && voices().length > 0 && rnd(2) === 1;   // половина карток – на слух
+    const ear = c.ear && !o;
+    body = `<div id="focus" tabindex="-1"><p class="ask">${ear ? 'Послухай і вибери картинку' : 'Вибери картинку'}</p>${ear ? EAR : wordP(w.de, 'lang="de"', deHtml(w)) + listenBtn(false)}</div>${o ? `<div class="ans" tabindex="-1"><p class="verdict bad" role="status">Твоя відповідь: ${esc(find(ses.typedId)?.uk || '')}</p>${pic(w)}<p class="uk">${esc(w.uk)}</p></div>` : ''}`;
+    acts = o ? '<button class="btn one" data-act="hard" id="go">Далі</button>' : c.opts.map(find).filter(Boolean).map(x => `<button class="tile" data-act="choose" data-id="${esc(x.id)}" aria-label="${esc(x.uk)}">${pic(x)}</button>`).join('');
   } else {
     const h = hole(w), form = w.ex.slice(h.at, h.at + h.len);
     c.opts ||= options(w);
@@ -71,14 +78,14 @@ function study() {
   ses.q = ses.q.filter(c => find(c.id)); ses.ids = ses.ids.filter(find); ses.ok = ses.ok.filter(find);
   if (!ses.q.length) return finish();
   const card = ses.q[0], { id, d } = card, w = find(id), o = ses.open, total = ses.ids.length, k = tryNo(card);
-  if (ses.kind === 'art' || ses.kind === 'gap') return drill(card, w, o, total);
+  if (['art', 'gap', 'pick'].includes(ses.kind)) return drill(card, w, o, total);
   const a = d === 'a', wr = TYPED(ses.kind), hear = ses.kind === 'hear', bad = wr && o && ses.result !== 'ok';
   const plus = card.x || FREE(d) ? 0 : Math.round((after(w, d, k) - w[d]) * 10);   // скільки відсотків дасть правильна відповідь
   const tab = w.art && (a || o) ? `<span class="art ${w.art}" lang="de">${w.art}</span> ` : '';
   const verdict = wr && o ? `<p class="verdict ${bad ? 'bad' : ''}" role="status">${{ ok: 'Правильно!', art: `Слово правильне, а артикль – ${w.art}`, no: ses.typed ? `Твоя відповідь: <s lang="de">${esc(ses.typed)}</s>` : 'Запам’ятай:' }[ses.result]}</p>`
     : '';
   const typing = wr && !o ? `<form id="typing" novalidate autocomplete="off"><input class="field" id="t-word" lang="de" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Німецьке слово" placeholder="${w.art ? 'слово з артиклем' : 'німецьке слово'}"><div class="chips">${[...(w.art ? ['der', 'die', 'das'] : []), 'ä', 'ö', 'ü', 'ß'].map(c => `<button type="button" class="${c}" data-chip="${c}" lang="de">${c}</button>`).join('')}</div></form>` : '';
-  const face = hear ? (o ? pic(w) : '<button class="ear" data-act="say" aria-label="Послухати ще раз"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg></button><button class="say" data-act="slow">Повільно</button>') : a ? tab + wordP(w.de, 'lang="de"') : `${pic(w)}${wordP(w.uk)}`;
+  const face = hear ? (o ? pic(w) : EAR + '<button class="say" data-act="slow">Повільно</button>') : a ? tab + wordP(w.de, 'lang="de"') : `${letter(w) ? '' : pic(w)}${wordP(w.uk)}`;
   const answer = a ? `<div class="side">${pic(w)}<div>${verdict}<p class="uk">${esc(w.uk)}</p>${exHtml(w)}</div></div>` : `${verdict}${tab}${wordP(w.de, 'lang="de"', bad && ses.typed && marks(ses.typed, w))}${hear ? `<p class="uk">${esc(w.uk)}</p>` : ''}${listenBtn()}${exHtml(w)}`;
   const gain = plus > 0 ? `+${plus}%` : 'правильно';
   const acts = wr ? (o ? `<button class="btn ${bad ? '' : 'one'}" data-act="${bad ? 'hard' : 'easy'}" id="go">Далі</button>${bad ? '<button class="btn quiet" data-act="easy">Зарахувати<small>це теж правильно</small></button>' : ''}` : '<button class="btn" form="typing">Перевірити</button><button class="btn hard" data-act="giveup">Не знаю</button>')
@@ -87,7 +94,7 @@ function study() {
   return `<section class="study ${wr ? 'write' : ''}">${topRow(total, ses.kind === 'cards' ? 50 : 100)}
 ${deck(`card ${a ? '' : 'back'} ${o || wr ? '' : 'shut'}`, `<div class="corner">${ses.kind === 'cards' && !w.n ? `<button class="knew" data-act="knew">${TICK}Вже знаю</button>` : `<span class="pct">${pct(w)}%${k > 1 ? ` · спроба ${k}` : ''}</span>`}${o && meta(w) ? `<button class="ic flag" data-act="bug" data-id="${esc(id)}" aria-label="Помилка в слові" title="Помилка в слові">${FLAG}</button>` : ''}</div>
 ${wr ? '' : '<span class="stamp know" aria-hidden="true">Знаю</span><span class="stamp again" aria-hidden="true">Не знаю</span>'}
-<div id="focus" tabindex="-1" class="${o && !a ? 'side' : ''}"><p class="ask">${hear ? 'Напиши, що чуєш' : a ? 'Як це українською?' : wr ? 'Напиши німецькою' : 'Як це німецькою?'}</p>${face}</div>
+<div id="focus" tabindex="-1" class="${o && !a ? 'side' : ''}"><p class="ask">${hear ? 'Напиши, що чуєш' : letter(w) ? (a ? 'Як це читається?' : 'Які це букви?') : a ? 'Як це українською?' : wr ? 'Напиши німецькою' : 'Як це німецькою?'}</p>${face}</div>
 ${a ? listenBtn(!o) : ''}${typing}${o ? `<div class="ans" tabindex="-1">${answer}</div>` : wr ? '' : '<p class="tip">Торкнися або змахни в будь-який бік</p>'}`, o || wr ? '' : 'data-act="reveal"')}
 <div class="acts">${acts}</div>
 <p class="keys">${wr ? 'Клавіша: Enter' : o ? 'Клавіші: ← знаю, → не знаю' : 'Клавіша: пробіл – переклад'}</p></section>`;
@@ -164,7 +171,7 @@ function settings() {
 ${seg('lvl', LEVELS[lvl()], LEVELS.map(l => [l, l]))}<button class="btn quiet" data-act="test">Пройти тест на рівень</button>
 ${lvl() ? flip('data-low id="s-low"', low(), `Повторювати вивчене з ${LEVELS[lvl() - 1]}`, `нові слова – лише з ${LEVELS[lvl()]}`) : ''}
 <h3>Навіщо тобі німецька? Ці теми йдуть першими</h3>${aimChips()}</section>
-<section class="box">${boxHead(drawn('Vielfalt'), 'Теми')}<p class="soft">Вимкнена тема зникає з навчання, списків і саду. Її прогрес зберігається: увімкни тему, і все повернеться. Теми однакові на всіх рівнях, кількість слів – для обраного.</p><div class="picks">${topicFlips()}</div></section>
+<section class="box">${boxHead(drawn('Vielfalt'), 'Теми')}<p class="soft">Вимкнена тема зникає з навчання, списків і саду. Її прогрес зберігається: увімкни тему, і все повернеться. Тут теми обраного рівня.</p><div class="picks">${topicFlips()}</div></section>
 <section class="box">${boxHead(drawn('sich vorbereiten'), 'Навчання')}
 <h3>Слів у раунді</h3>${seg('round', opt('round'), [[5, '5'], [10, '10'], [15, '15'], [20, '20']])}
 <h3>Ціль: карток на день</h3>${seg('goal', opt('goal'), [[10, '10'], [20, '20'], [30, '30'], [50, '50']])}

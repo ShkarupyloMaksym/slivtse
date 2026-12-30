@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Слівце</title>
 <meta name="description" content="Німецькі слова на кожен день: картки, вправи й озвучення українською.">
-<meta name="claude:search" content="Застосунок із картками для вивчення німецьких слів з української. 1071 слово A1–C1 у темах, малюнки, артиклі, приклади й озвучення; картки в двох напрямках, вправи «Напиши», «Артиклі», «Речення», «Диктант», сад слів і налаштування. Кремовий фон, темно-зелені кнопки, кіт на підвіконні. German flashcards, spaced repetition, similar to DuoCards or Anki.">
+<meta name="claude:search" content="Застосунок із картками для вивчення німецьких слів з української. 1325 слів A0–C1 у темах, малюнки, артиклі, приклади й озвучення; картки в двох напрямках, вправи «Напиши», «Артиклі», «Речення», «Диктант», сад слів і налаштування. Кремовий фон, темно-зелені кнопки, кіт на підвіконні. German flashcards, spaced repetition, similar to DuoCards or Anki.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbf5e7">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -141,7 +141,7 @@ main{max-width:1160px;margin:auto;padding:30px 28px 72px}
 .bubble::before{content:"";position:absolute;left:-9px;top:20px;border:10px solid transparent;border-right-color:var(--paper);border-left:0}
 .levels{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
 .levels button{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:22px;background:var(--paper);border:2px solid var(--line);line-height:1.3}.levels button:hover{border-color:var(--leaf);background:var(--mint)}
-.levels button:first-child{grid-column:1/-1}.levels b{font-size:27px;font-weight:800;color:var(--green)}
+.levels b{font-size:27px;font-weight:800;color:var(--green)}
 .welcome .btn.quiet{margin-top:12px;max-width:none}.welcome .say{margin:10px auto 0;display:flex}
 .seg.aims{grid-template-columns:repeat(4,1fr)}.welcome .seg.aims{max-width:none;margin-top:18px}
 .levels em{display:block;margin-top:2px;font-style:normal;font-weight:700;font-size:14px;color:var(--num)}
@@ -216,6 +216,7 @@ div.wod:hover{color:inherit}.wod .soft{display:block;font-size:15px;line-height:
 .line{font-size:25px;line-height:1.45;font-weight:700;margin-bottom:12px}
 .hole{border-bottom:4px solid var(--orange);border-radius:4px;background:var(--peach)}.hole.on{color:var(--green);background:var(--mint);border-color:var(--leaf)}
 .acts.by-art{grid-template-columns:repeat(3,1fr)}.acts .der,.acts .die,.acts .das{background:var(--f);font-size:24px}
+.acts.by-pick{gap:10px}.tile{overflow:hidden;border-radius:18px;background:var(--mint);border:2px solid var(--line);aspect-ratio:200/130}.tile:hover{border-color:var(--leaf)}.tile .pic{display:block;width:100%;height:100%;border-radius:0;margin:0}
 .acts.by-gap{row-gap:10px}.acts.by-gap .btn{font-size:18px;overflow-wrap:anywhere;padding-inline:8px;min-height:60px}
 
 /* на широкому екрані картинка стоїть поруч із перекладом, тож усе видно без гортання */
@@ -324,7 +325,7 @@ h1{font-size:33px}h1:first-child{padding-right:48px}
 .topics button,.topics .more{flex:none;width:112px;padding:6px 6px 8px;border-radius:18px;box-shadow:0 2px 8px var(--shade)}
 .topics .cover{aspect-ratio:16/9;border-radius:12px}.tn{padding:6px 4px 0}.tn strong{font-size:14px}.tb{margin-top:4px}.tb small{font-size:13px}
 .do{margin-top:4px}.btn.big{min-height:60px;font-size:20px}
-.modes{gap:8px;margin-top:10px}.modes button{padding:9px 2px 8px;border-radius:18px}.modes svg{width:32px;height:32px;margin-bottom:3px}.modes strong{font-size:14px}.modes small{display:none}
+.modes{gap:8px;margin-top:10px}.modes.five{grid-template-columns:repeat(5,1fr);gap:6px}.modes.five strong{font-size:12.5px;letter-spacing:-.02em}.modes button{padding:9px 2px 8px;border-radius:18px}.modes svg{width:32px;height:32px;margin-bottom:3px}.modes strong{font-size:14px}.modes small{display:none}
 .low{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px}.wk{padding:16px 16px 14px}.week{font-size:14px}.wod{padding:12px;gap:14px}.wod .cover{width:112px}.wod strong{font-size:20px}
 body.at-home header{position:absolute;right:0;top:0;padding:10px 12px;z-index:3}body.at-home .brand{display:none}
 body.at-home .gear{background:#fffdf8e6;color:#1f4d3a;box-shadow:0 2px 10px #0003}
@@ -352,6 +353,7 @@ body.learn main{min-height:100dvh;display:flex}
 .study:not(.write) .card:not(.shut) .ans,.study:not(.write) .ans .side,.study:not(.write) .card.back:not(.shut) #focus,.drill .card #focus{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .study:not(.write) .card.back:not(.shut) .ans{flex:none}
 .study:not(.write) .card:not(.shut) .pic{flex:1 1 76px;width:auto!important;min-height:0;max-height:200px;max-width:100%}
+.study:not(.write) .ans .side .pic{min-width:min(270px,68vw)}
 .study.drill .card:not(.shut) .ans{flex:none}
 .card.shut .pic{width:min(100%,300px)!important}
 .card.shut{padding-bottom:12px;background-size:190px}.card.shut #focus{margin-top:auto}.card.shut .tip{margin-top:auto}.card.shut .says{margin-top:4px}
@@ -1639,27 +1641,334 @@ const PACKS = [
 ['die','Geschichte','історія; оповідання','Erzähl uns eine Geschichte!','Розкажи нам історію!','📜'],
 ['der','Zettel','аркушик, записка','Der Zettel liegt auf dem Tisch.','Записка лежить на столі.','🗒️'],
 ['','stattfinden','відбуватися','Der Kurs kann heute nicht stattfinden.','Курс сьогодні не може відбутися.','📌'],
-['die','Werkstatt','майстерня','Das Auto ist in der Werkstatt.','Машина в майстерні.','🔧']]]
+['die','Werkstatt','майстерня','Das Auto ist in der Werkstatt.','Машина в майстерні.','🔧']]],
+['A0','a0hi',[
+['','Hallo','привіт','Hallo, ich bin Anna.','Привіт, я Анна.','👋'],
+['','Guten Morgen','доброго ранку','Guten Morgen, Frau Müller!','Доброго ранку, пані Мюллер!','🌅'],
+['','Guten Tag','доброго дня','Guten Tag, Herr Weber!','Доброго дня, пане Вебер!','☀️'],
+['','Guten Abend','доброго вечора','Guten Abend, wie geht es Ihnen?','Доброго вечора, як ви?','🌆'],
+['','Gute Nacht','на добраніч','Gute Nacht, Mama!','На добраніч, мамо!','🌙'],
+['','Tschüss','бувай, па-па','Tschüss, bis morgen!','Бувай, до завтра!','🙋'],
+['','Auf Wiedersehen','до побачення','Auf Wiedersehen, Herr Weber!','До побачення, пане Вебер!','🚪'],
+['','Bis bald','до зустрічі, скоро побачимося','Bis bald, Paul!','До зустрічі, Паулю!','🔜'],
+['','Wie geht’s?','як справи?','Hallo, wie geht’s?','Привіт, як справи?','🙂'],
+['','Mir geht es gut','у мене все добре','Danke, mir geht es gut.','Дякую, у мене все добре.','😊'],
+['','danke','дякую','Danke, das ist sehr nett!','Дякую, це дуже мило!','🙏'],
+['','bitte','будь ласка','Einen Tee, bitte!','Чай, будь ласка!','🍵'],
+['','Entschuldigung','вибачте, перепрошую','Entschuldigung, wo ist das Bad?','Перепрошую, де ванна кімната?','😅'],
+['','Willkommen','ласкаво просимо','Willkommen in Deutschland!','Ласкаво просимо до Німеччини!','🤗'],
+['','Alles Gute','усього найкращого','Alles Gute zum Geburtstag!','Усього найкращого з днем народження!','🎉']]],
+['A0','a0say',[
+['','ja','так','Ja, das ist richtig.','Так, це правильно.','✅'],
+['','nein','ні','Nein, danke.','Ні, дякую.','❌'],
+['','Ich heiße','мене звати','Ich heiße Olena.','Мене звати Олена.','📛'],
+['','Wie heißt du?','як тебе звати?','Hallo, wie heißt du?','Привіт, як тебе звати?','❓'],
+['','Ich komme aus','я з (країни, міста)','Ich komme aus der Ukraine.','Я з України.','🌻'],
+['','Ich verstehe nicht','я не розумію','Entschuldigung, ich verstehe nicht.','Перепрошую, я не розумію.','😕'],
+['','Ich weiß nicht','я не знаю','Ich weiß nicht, wo er ist.','Я не знаю, де він.','🤷'],
+['','Noch einmal, bitte','ще раз, будь ласка','Noch einmal, bitte!','Ще раз, будь ласка!','🔁'],
+['','Ich möchte','я хочу (ввічливо)','Ich möchte einen Kaffee.','Я хочу каву.','☕'],
+['','Was ist das?','що це?','Was ist das? Das ist ein Apfel.','Що це? Це яблуко.','🔍'],
+['','Wo ist','де (є)','Wo ist die Toilette?','Де туалет?','🗺️'],
+['','Ich spreche ein bisschen Deutsch','я трохи говорю німецькою','Ich spreche ein bisschen Deutsch.','Я трохи говорю німецькою.','🗣️'],
+['','Hilfe','допоможіть; допомога','Hilfe, mein Kind ist krank!','Допоможіть, моя дитина хвора!','🆘'],
+['','Kein Problem','немає проблем, нічого','Kein Problem, ich warte.','Нічого страшного, я почекаю.','👌']]],
+['A0','a0abc',[
+['','ä','як «е»','der Käse','сир'],
+['','ö','між «о» та «е», губи трубочкою','schön','гарний'],
+['','ü','між «у» та «і», губи трубочкою','fünf','п’ять'],
+['','ß','як «с»','die Straße','вулиця'],
+['','ei','як «ай»','eins','один'],
+['','ie','як довге «і»','vier','чотири'],
+['','eu','як «ой»','neun','дев’ять'],
+['','ch','як «х» або м’яке «хь»','das Buch, ich','книжка, я'],
+['','sch','як «ш»','die Schule','школа'],
+['','sp','як «шп» (на початку слова)','der Sport','спорт'],
+['','st','як «шт» (на початку слова)','die Stadt','місто'],
+['','z','як «ц»','zehn','десять'],
+['','v','як «ф»','der Vater','батько'],
+['','w','як «в»','das Wasser','вода'],
+['','j','як «й»','ja','так'],
+['','s','як «з» (перед голосним)','die Sonne','сонце']]],
+['A0','a0num',[
+['','null','нуль','Heute sind es null Grad.','Сьогодні нуль градусів.'],
+['','eins','один','Die Nummer eins ist Tim.','Номер один – Тім.'],
+['','zwei','два','Ich habe zwei Kinder.','У мене двоє дітей.'],
+['','drei','три','Das Kind ist drei Jahre alt.','Дитині три роки.'],
+['','vier','чотири','Ein Auto hat vier Räder.','У машини чотири колеса.'],
+['','fünf','п’ять','Die Hand hat fünf Finger.','На руці п’ять пальців.'],
+['','sechs','шість','Der Kurs beginnt um sechs.','Курс починається о шостій.'],
+['','sieben','сім','Eine Woche hat sieben Tage.','У тижні сім днів.'],
+['','acht','вісім','Ich stehe um acht auf.','Я встаю о восьмій.'],
+['','neun','дев’ять','Der Laden öffnet um neun.','Магазин відчиняється о дев’ятій.'],
+['','zehn','десять','Das kostet zehn Euro.','Це коштує десять євро.'],
+['','elf','одинадцять','Meine Tochter ist elf Jahre alt.','Моїй доньці одинадцять років.'],
+['','zwölf','дванадцять','Ein Jahr hat zwölf Monate.','У році дванадцять місяців.'],
+['','dreizehn','тринадцять','Meine Hausnummer ist dreizehn.','Номер мого будинку – тринадцять.'],
+['','vierzehn','чотирнадцять','Zwei Wochen sind vierzehn Tage.','Два тижні – це чотирнадцять днів.'],
+['','fünfzehn','п’ятнадцять','Die Pause dauert fünfzehn Minuten.','Перерва триває п’ятнадцять хвилин.'],
+['','sechzehn','шістнадцять','Mein Bruder ist sechzehn.','Моєму братові шістнадцять.'],
+['','siebzehn','сімнадцять','Das T-Shirt kostet siebzehn Euro.','Футболка коштує сімнадцять євро.'],
+['','achtzehn','вісімнадцять','Mit achtzehn ist man erwachsen.','У вісімнадцять людина вже доросла.'],
+['','neunzehn','дев’ятнадцять','Meine Schwester ist neunzehn.','Моїй сестрі дев’ятнадцять.'],
+['','zwanzig','двадцять','Der Bus kommt in zwanzig Minuten.','Автобус приїде за двадцять хвилин.'],
+['','einundzwanzig','двадцять один','Ich bin einundzwanzig Jahre alt.','Мені двадцять один рік.'],
+['','dreißig','тридцять','Im Kurs sind dreißig Leute.','На курсі тридцять людей.'],
+['','vierzig','сорок','Er arbeitet vierzig Stunden pro Woche.','Він працює сорок годин на тиждень.'],
+['','fünfzig','п’ятдесят','Die Jacke kostet fünfzig Euro.','Куртка коштує п’ятдесят євро.'],
+['','sechzig','шістдесят','Eine Stunde hat sechzig Minuten.','У годині шістдесят хвилин.'],
+['','siebzig','сімдесят','Mein Opa ist siebzig Jahre alt.','Моєму дідусеві сімдесят років.'],
+['','achtzig','вісімдесят','Meine Oma wird heute achtzig.','Моїй бабусі сьогодні вісімдесят.'],
+['','neunzig','дев’яносто','Der Film dauert neunzig Minuten.','Фільм триває дев’яносто хвилин.'],
+['','hundert','сто','Die Schuhe kosten hundert Euro.','Взуття коштує сто євро.'],
+['','tausend','тисяча','Das Fahrrad kostet tausend Euro.','Велосипед коштує тисячу євро.']]],
+['A0','a0col',[
+['','rot','червоний','Die Tomate ist rot.','Помідор червоний.'],
+['','blau','синій, блакитний','Der Himmel ist blau.','Небо блакитне.'],
+['','grün','зелений','Der Salat ist grün.','Салат зелений.'],
+['','gelb','жовтий','Die Banane ist gelb.','Банан жовтий.'],
+['','schwarz','чорний','Meine Katze ist schwarz.','Моя кішка чорна.'],
+['','weiß','білий','Der Schnee ist weiß.','Сніг білий.'],
+['','grau','сірий','Die Maus ist grau.','Миша сіра.'],
+['','braun','коричневий','Der Bär ist braun.','Ведмідь бурий.'],
+['','orange','помаранчевий','Die Karotte ist orange.','Морква помаранчева.'],
+['','rosa','рожевий','Das Schwein ist rosa.','Свинка рожева.'],
+['','lila','фіолетовий','Die Blume ist lila.','Квітка фіолетова.'],
+['','bunt','різнокольоровий','Der Ball ist bunt.','М’яч різнокольоровий.']]],
+['A0','a0fruit',[
+['die','Banane','банан','Die Banane ist gelb.','Банан жовтий.','🍌'],
+['die','Birne','груша','Die Birne ist süß.','Груша солодка.','🍐'],
+['die','Erdbeere','полуниця','Die Erdbeere ist rot.','Полуниця червона.','🍓'],
+['die','Kirsche','вишня, черешня','Die Kirsche ist klein.','Вишня маленька.','🍒'],
+['die','Zitrone','лимон','Die Zitrone ist sauer.','Лимон кислий.','🍋'],
+['die','Mandarine','мандарин','Ich esse eine Mandarine.','Я їм мандарин.','🍊'],
+['die','Traube','виноград, виноградина','Die Traube ist lila.','Виноград фіолетовий.','🍇'],
+['die','Melone','диня, кавун','Im Sommer esse ich gern Melone.','Улітку я люблю їсти кавун.','🍉'],
+['der','Pfirsich','персик','Der Pfirsich ist weich.','Персик м’який.','🍑'],
+['die','Ananas','ананас','Die Ananas kommt aus Costa Rica.','Ананас із Коста-Рики.','🍍']]],
+['A0','a0veg',[
+['die','Tomate','помідор','Die Tomate ist rot.','Помідор червоний.','🍅'],
+['die','Gurke','огірок','Die Gurke ist grün.','Огірок зелений.','🥒'],
+['die','Karotte','морква','Der Hase isst eine Karotte.','Заєць їсть моркву.','🥕'],
+['der','Salat','салат','Der Salat ist frisch.','Салат свіжий.','🥬'],
+['der','Brokkoli','броколі','Ich mag Brokkoli.','Я люблю броколі.','🥦'],
+['der','Mais','кукурудза','Der Mais ist gelb.','Кукурудза жовта.','🌽'],
+['der','Pilz','гриб','Der Pilz ist im Wald.','Гриб у лісі.','🍄'],
+['der','Knoblauch','часник','Ich mag keinen Knoblauch.','Я не люблю часнику.','🧄'],
+['der','Kürbis','гарбуз','Der Kürbis ist groß.','Гарбуз великий.','🎃'],
+['die','Aubergine','баклажан','Die Aubergine ist lila.','Баклажан фіолетовий.','🍆']]],
+['A0','a0day',[
+['der','Montag','понеділок','Am Montag habe ich Deutschkurs.','У понеділок у мене курс німецької.'],
+['der','Dienstag','вівторок','Am Dienstag arbeite ich.','У вівторок я працюю.'],
+['der','Mittwoch','середа','Heute ist Mittwoch.','Сьогодні середа.'],
+['der','Donnerstag','четвер','Morgen ist Donnerstag.','Завтра четвер.'],
+['der','Freitag','п’ятниця','Am Freitag gehen wir tanzen.','У п’ятницю ми йдемо танцювати.'],
+['der','Samstag','субота','Am Samstag habe ich frei.','У суботу в мене вихідний.'],
+['der','Sonntag','неділя','Am Sonntag schlafe ich lange.','У неділю я довго сплю.'],
+['der','Januar','січень','Der Januar ist kalt.','Січень холодний.'],
+['der','Februar','лютий','Der Februar ist kurz.','Лютий короткий.'],
+['der','März','березень','Im März kommt der Frühling.','У березні приходить весна.'],
+['der','April','квітень','Im April regnet es oft.','У квітні часто йде дощ.'],
+['der','Mai','травень','Der Mai ist schön.','Травень гарний.'],
+['der','Juni','червень','Im Juni ist es warm.','У червні тепло.'],
+['der','Juli','липень','Im Juli habe ich Urlaub.','У липні в мене відпустка.'],
+['der','August','серпень','Der August ist heiß.','Серпень спекотний.'],
+['der','September','вересень','Im September beginnt die Schule.','У вересні починається школа.'],
+['der','Oktober','жовтень','Der Oktober ist bunt.','Жовтень барвистий.'],
+['der','November','листопад','Der November ist grau.','Листопад сірий.'],
+['der','Dezember','грудень','Im Dezember ist Weihnachten.','У грудні Різдво.']]],
+['A0','a0fam',[
+['die','Mama','мама','Meine Mama kocht gern.','Моя мама любить готувати.','👩'],
+['der','Papa','тато','Mein Papa ist groß.','Мій тато високий.','👨'],
+['die','Oma','бабуся','Meine Oma ist lieb.','Моя бабуся мила.','👵'],
+['der','Opa','дідусь','Mein Opa hat einen Hund.','У мого дідуся є собака.','👴'],
+['das','Baby','малюк, немовля','Das Baby schläft.','Малюк спить.','👶'],
+['der','Junge','хлопець, хлопчик','Der Junge ist sechs Jahre alt.','Хлопчикові шість років.','👦'],
+['das','Mädchen','дівчина, дівчинка','Das Mädchen heißt Lisa.','Дівчинку звати Ліза.','👧'],
+['der','Mann','чоловік','Der Mann ist nett.','Чоловік приємний.','🧔'],
+['die','Frau','жінка; дружина','Die Frau kommt aus Berlin.','Жінка з Берліна.','👱‍♀️'],
+['die','Tante','тітка','Meine Tante heißt Maria.','Мою тітку звати Марія.','💁‍♀️'],
+['der','Onkel','дядько','Mein Onkel wohnt in Bonn.','Мій дядько живе в Бонні.','🎩']]],
+['A0','a0pet',[
+['die','Kuh','корова','Die Kuh gibt Milch.','Корова дає молоко.','🐄'],
+['das','Schwein','свиня','Das Schwein ist rosa.','Свинка рожева.','🐷'],
+['die','Maus','миша','Die Maus ist klein.','Миша маленька.','🐭'],
+['das','Huhn','курка','Das Huhn legt ein Ei.','Курка несе яйце.','🐔'],
+['die','Ente','качка','Die Ente schwimmt im See.','Качка плаває в озері.','🦆'],
+['der','Hase','заєць','Der Hase ist schnell.','Заєць швидкий.','🐰'],
+['der','Bär','ведмідь','Der Bär ist stark.','Ведмідь сильний.','🐻'],
+['der','Löwe','лев','Der Löwe schläft viel.','Лев багато спить.','🦁'],
+['der','Affe','мавпа','Der Affe isst eine Banane.','Мавпа їсть банан.','🐵'],
+['der','Elefant','слон','Der Elefant ist sehr groß.','Слон дуже великий.','🐘'],
+['der','Frosch','жаба','Der Frosch ist grün.','Жаба зелена.','🐸'],
+['die','Biene','бджола','Die Biene macht Honig.','Бджола робить мед.','🐝'],
+['das','Schaf','вівця','Das Schaf ist weiß.','Вівця біла.','🐑'],
+['der','Schmetterling','метелик','Der Schmetterling ist bunt.','Метелик барвистий.','🦋']]],
+['A1','a1furn',[
+['das','Sofa','диван','Das Sofa ist bequem.','Диван зручний.','🛋️'],
+['der','Sessel','крісло','Opa sitzt im Sessel.','Дідусь сидить у кріслі.'],
+['das','Regal','полиця, стелаж','Die Bücher stehen im Regal.','Книжки стоять на полиці.'],
+['die','Lampe','лампа','Die Lampe ist an.','Лампа ввімкнена.'],
+['der','Spiegel','дзеркало','Der Spiegel hängt im Bad.','Дзеркало висить у ванній.'],
+['der','Schreibtisch','письмовий стіл','Am Schreibtisch lerne ich Deutsch.','За письмовим столом я вчу німецьку.'],
+['die','Kommode','комод','Die Socken sind in der Kommode.','Шкарпетки в комоді.'],
+['der','Herd','плита (кухонна)','Der Herd ist noch heiß.','Плита ще гаряча.'],
+['der','Fernseher','телевізор','Der Fernseher ist zu laut.','Телевізор надто гучний.','📺'],
+['die','Waschmaschine','пральна машина','Die Waschmaschine ist kaputt.','Пральна машина зламалася.'],
+['der','Vorhang','штора, завіса','Der Vorhang ist blau.','Штора синя.'],
+['die','Uhr','годинник','Die Uhr hängt an der Wand.','Годинник висить на стіні.'],
+['das','Bild','картина, малюнок','Das Bild ist schön.','Картина гарна.','🖼️']]],
+['A1','a1home',[
+['das','Haus','будинок','Das Haus hat einen Garten.','Біля будинку є сад.','🏠'],
+['der','Garten','сад, город','Die Kinder spielen im Garten.','Діти граються в саду.','🏡'],
+['der','Balkon','балкон','Der Balkon ist klein.','Балкон маленький.','🌇'],
+['das','Wohnzimmer','вітальня','Das Wohnzimmer ist groß.','Вітальня велика.','🛋️'],
+['das','Schlafzimmer','спальня','Das Schlafzimmer ist ruhig.','Спальня тиха.','🛏️'],
+['die','Toilette','туалет','Wo ist die Toilette?','Де туалет?','🚽']]],
+['A1','a1food',[
+['der','Kaffee','кава','Der Kaffee ist heiß.','Кава гаряча.','☕'],
+['der','Tee','чай','Ich trinke gern Tee.','Я люблю пити чай.','🍵'],
+['der','Saft','сік','Der Saft ist süß.','Сік солодкий.','🧃'],
+['die','Butter','масло','Ich esse Brot mit Butter.','Я їм хліб із маслом.','🧈'],
+['der','Reis','рис','Heute gibt es Reis mit Fisch.','Сьогодні рис із рибою.','🍚'],
+['die','Suppe','суп','Die Suppe ist sehr gut.','Суп дуже смачний.','🍲'],
+['das','Salz','сіль','Kannst du mir das Salz geben?','Можеш дати мені сіль?','🧂'],
+['der','Zucker','цукор','Ich trinke Kaffee ohne Zucker.','Я п’ю каву без цукру.','🍬'],
+['der','Hunger','голод','Ich habe Hunger.','Я хочу їсти.','😋'],
+['das','Restaurant','ресторан','Das Restaurant ist heute zu.','Ресторан сьогодні зачинений.','🍽️'],
+['die','Schokolade','шоколад','Die Schokolade ist lecker.','Шоколад смачний.','🍫']]],
+['A1','a1wear',[
+['der','Pullover','светр','Der Pullover ist warm.','Светр теплий.','🧶'],
+['das','T-Shirt','футболка','Das T-Shirt ist neu.','Футболка нова.','👕'],
+['der','Rock','спідниця','Der Rock ist zu kurz.','Спідниця закоротка.','👗'],
+['die','Mütze','шапка','Im Winter trage ich eine Mütze.','Узимку я ношу шапку.','🧢'],
+['die','Socke','шкарпетка','Wo ist meine Socke?','Де моя шкарпетка?','🧦'],
+['die','Tasche','сумка; кишеня','Die Tasche ist schwer.','Сумка важка.','👜'],
+['die','Brille','окуляри','Oma braucht eine Brille.','Бабусі потрібні окуляри.','👓'],
+['der','Handschuh','рукавичка','Mein Handschuh ist weg.','Моя рукавичка зникла.','🧤'],
+['der','Schal','шарф','Der Schal ist lang und warm.','Шарф довгий і теплий.','🧣'],
+['','tragen','носити; нести','Er möchte keine Jacke tragen.','Він не хоче носити куртку.','🎒'],
+['','anziehen','одягати','Du musst eine Jacke anziehen.','Тобі треба одягнути куртку.','🧥']]],
+['A1','a1body',[
+['die','Nase','ніс','Meine Nase ist kalt.','У мене холодний ніс.','👃'],
+['der','Mund','рот','Öffnen Sie bitte den Mund!','Відкрийте, будь ласка, рот!','👄'],
+['das','Haar','волосся, волосина','Ihr Haar ist lang.','У неї довге волосся.','💇'],
+['der','Finger','палець (на руці)','Mein Finger tut weh.','У мене болить палець.','☝️'],
+['der','Bauch','живіт','Mir tut der Bauch weh.','У мене болить живіт.','🤢'],
+['das','Herz','серце','Das Herz schlägt schnell.','Серце б’ється швидко.','❤️']]],
+['A1','a1city',[
+['der','Bus','автобус','Der Bus kommt um acht.','Автобус приходить о восьмій.','🚌'],
+['die','U-Bahn','метро','Die U-Bahn ist schnell.','Метро швидке.','🚇'],
+['das','Hotel','готель','Das Hotel ist im Zentrum.','Готель у центрі.','🏨'],
+['der','Platz','площа; місце','Ist dieser Platz frei?','Це місце вільне?','💺'],
+['','geradeaus','прямо','Gehen Sie immer geradeaus.','Ідіть весь час прямо.','⬆️'],
+['der','Eingang','вхід','Der Eingang ist links.','Вхід ліворуч.','🚪']]],
+['A1','a1nature',[
+['der','Wind','вітер','Der Wind ist kalt.','Вітер холодний.','🌬️'],
+['das','Meer','море','Im Sommer fahren wir ans Meer.','Улітку ми їдемо на море.','🌊'],
+['der','Winter','зима','Der Winter ist kalt.','Зима холодна.','⛄'],
+['der','Sommer','літо','Der Sommer ist heiß.','Літо спекотне.','🌞'],
+['der','Frühling','весна','Im Frühling blühen die Blumen.','Навесні цвітуть квіти.','🌷'],
+['der','Herbst','осінь','Der Herbst ist bunt.','Осінь барвиста.','🍂'],
+['','heiß','гарячий, спекотний','Heute ist es sehr heiß.','Сьогодні дуже спекотно.','🥵'],
+['der','Park','парк','Wir gehen in den Park.','Ми йдемо до парку.','🏞️']]],
+['A1','a1time',[
+['der','Tag','день','Der Tag ist lang.','День довгий.','🌞'],
+['die','Nacht','ніч','Die Nacht ist kurz.','Ніч коротка.','🌙'],
+['die','Stunde','година','Der Film dauert eine Stunde.','Фільм триває одну годину.','🕐'],
+['die','Minute','хвилина','Warte bitte eine Minute!','Зачекай, будь ласка, хвилину!','⏱️'],
+['','früh','рано; ранній','Ich stehe früh auf.','Я рано встаю.','🐓'],
+['','spät','пізно; пізній','Es ist schon spät.','Уже пізно.','🦉'],
+['','bald','скоро, незабаром','Ich komme bald.','Я скоро прийду.','🔜']]],
+['A1','a1work',[
+['der','Stift','ручка, олівець','Hast du einen Stift?','Маєш ручку?','🖊️'],
+['der','Computer','комп’ютер','Der Computer ist langsam.','Комп’ютер повільний.','💻'],
+['der','Kollege','колега','Mein Kollege heißt Tim.','Мого колегу звати Тім.','👨‍💼'],
+['der','Chef','начальник','Der Chef ist heute nicht da.','Начальника сьогодні немає.','👔'],
+['die','Pause','перерва','Wir machen eine Pause.','Ми робимо перерву.','⏸️'],
+['die','Frage','запитання','Ich habe eine Frage.','У мене є запитання.','❓']]],
+['A1','a1doc',[
+['der','Name','ім’я; прізвище','Mein Name ist Anna Bondar.','Моє ім’я Анна Бондар.','📛'],
+['die','Adresse','адреса','Wie ist Ihre Adresse?','Яка у вас адреса?','📍'],
+['die','Nummer','номер','Haben Sie meine Nummer?','У вас є мій номер?','🔢'],
+['das','Formular','бланк, формуляр','Das Formular ist sehr lang.','Бланк дуже довгий.','📄'],
+['die','Post','пошта','Die Post ist um die Ecke.','Пошта за рогом.','📮'],
+['das','Land','країна; село','Aus welchem Land kommen Sie?','З якої ви країни?','🌍'],
+['','buchstabieren','називати по літерах','Können Sie das bitte buchstabieren?','Можете назвати це по літерах?','🔤']]],
+['A1','a1shop',[
+['die','Kasse','каса','Bitte zahlen Sie an der Kasse.','Платіть, будь ласка, на касі.','🧾'],
+['der','Supermarkt','супермаркет','Der Supermarkt ist groß.','Супермаркет великий.','🛒'],
+['die','Bäckerei','пекарня','Die Bäckerei ist schon offen.','Пекарня вже відчинена.','🥐'],
+['','offen','відчинений','Das Fenster ist offen.','Вікно відчинене.','🔓'],
+['','geschlossen','зачинений','Am Sonntag ist der Laden geschlossen.','У неділю магазин зачинений.','🔒'],
+['','verkaufen','продавати','Wir wollen das Auto verkaufen.','Ми хочемо продати машину.','🏷️']]],
+['A1','a1verb',[
+['','machen','робити','Was machst du heute?','Що ти робиш сьогодні?','🛠️'],
+['','sehen','бачити, дивитися','Ich kann dich nicht sehen.','Я тебе не бачу.','👀'],
+['','öffnen','відчиняти, відкривати','Kannst du bitte die Tür öffnen?','Можеш відчинити двері?','🔑'],
+['','schließen','зачиняти, закривати','Bitte schließen Sie das Fenster.','Зачиніть, будь ласка, вікно.','🚪'],
+['','beginnen','починати, починатися','Wir beginnen um neun Uhr.','Ми починаємо о дев’ятій.','▶️'],
+['','mögen','любити, подобатися','Kinder mögen Eis.','Діти люблять морозиво.','🍦'],
+['','bringen','приносити','Können Sie mir Wasser bringen?','Можете принести мені води?','🤲']]],
+['A1','a1adj',[
+['','gut','добрий, хороший; добре','Das ist eine gute Idee.','Це хороша ідея.','👍'],
+['','lang','довгий','Die Straße ist sehr lang.','Вулиця дуже довга.','🦒'],
+['','kurz','короткий','Die Pause ist zu kurz.','Перерва закоротка.','✂️'],
+['','jung','молодий','Meine Lehrerin ist noch jung.','Моя вчителька ще молода.','🌱'],
+['','frei','вільний','Ist der Tisch frei?','Стіл вільний?','🕊️'],
+['','schwer','важкий (за вагою); складний','Der Koffer ist schwer.','Валіза важка.','🏋️'],
+['','wichtig','важливий','Das ist sehr wichtig.','Це дуже важливо.','❗'],
+['','laut','голосний, гучний','Die Musik ist zu laut.','Музика надто гучна.','🔊']]]
 ];
-const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'];
-// рівні перших 215 слів за порядком тем: 1 – A2, 2 – B1, 3 – B2, 4 – C1
-const FIRST = ['2223223232', '2223222233', '2233333233', '2223221123', '2232323332', '121212122221123', '222121222323122', '321222331323223', '122111122113223', '111132132133331', '222333223332323', '222221223323222', '111111111122231', '4'.repeat(45)].join('');
+const LEVELS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1'];
+// рівні перших 215 слів за порядком тем: 2 – A2, 3 – B1, 4 – B2, 5 – C1
+const FIRST = ['3334334343', '3334333344', '3344444344', '3334332234', '3343434443', '232323233332234', '333232333434233', '432333442434334', '233222233224334', '222243243244442', '333444334443434', '333332334434333', '222222222233342', '5'.repeat(45)].join('');
 // META[номер слова] – тема й рівень
 const META = START.map((_, i) => ({ t: i < BASE ? 'base' : THEMES[Math.floor((i - BASE) / 15)][0], l: +FIRST[i] }));
 PACKS.forEach(([l, t, list]) => list.forEach(w => { START.push(w); META.push({ t, l: LEVELS.indexOf(l) }); }));
 // ці слова додано з рівнем A2, але в списку Goethe вони належать до A1 (заважкі для початківців лишилися в A2); місце в наборі не міняємо через прогрес
 const BASIC = new Set('ausfüllen, Miete, umziehen, Prüfung, wiederholen, Abfahrt, Gleis, Fahrkarte, Gepäck, erklären, benutzen, dauern, pünktlich, aufhören, Kunde, Ausweis, Anmeldung, Termin, unterschreiben, Fieber, Schlüssel, Treppe, Aufzug, Stock, Kühlschrank, Unterricht, Hausaufgabe, Fehler, leicht, sich freuen, lachen, ruhig, gefallen, Haltestelle, aussteigen, Ankunft, Koffer, übernachten, Ausgang, Speisekarte, bestellen, Rechnung, schmecken, Gemüse, Getränk, Durst, Angebot, günstig, Größe, bar, Konto, Laden, Drucker, Anruf, schicken, See, wandern, Geschenk, einladen, feiern, gewinnen, Lied, sich treffen, heiraten, Hochzeit, kennenlernen, lustig'.split(', '));
-META.forEach((m, i) => { if (m.l === 1 && BASIC.has(START[i][1])) m.l = 0; });
-// Теми однакові на всіх рівнях, «Розмовне» й «Характер» є лише на C1. [тема, назва, обкладинка, з яких наборів слова]
-const GROUPS = [['base', 'Загальні', 'Kenntnisse', ['base']], ['work', 'Робота й навчання', 'Besprechung', ['work', 'study', 'tech']], ['health', 'Здоров’я й документи', 'Unterlagen', ['health', 'docs']],
+META.forEach((m, i) => { if (m.l === 2 && BASIC.has(START[i][1])) m.l = 1; });
+// найперші слова: раніше були в A1
+const ZERO = { a0fruit: 'Apfel', a0veg: 'Kartoffel', a0pet: 'Hund, Katze' };
+// слова A1, які додано ще до поділу на дрібні теми
+const SORT = {
+  a1furn: 'Tisch, Stuhl, Bett, Schrank, Kühlschrank',
+  a1home: 'Miete, umziehen, Schlüssel, Treppe, Aufzug, Stock, wohnen, Wohnung, Zimmer, Küche, Tür, Fenster, Bad',
+  a1food: 'Speisekarte, bestellen, schmecken, Gemüse, Getränk, Durst, essen, trinken, kochen, Brot, Wasser, Milch, Ei, Fleisch, Obst, Käse, Fisch, Frühstück, Kuchen',
+  a1wear: 'Hose, Schuh, Kleid, Jacke, Größe',
+  a1body: 'Fieber, Arzt, krank, gesund, Kopf, Hand, Auge, Fuß, Bein, Apotheke, müde',
+  a1city: 'Abfahrt, Gleis, Fahrkarte, Gepäck, Haltestelle, aussteigen, Ankunft, Koffer, übernachten, Ausgang, Bahnhof, Zug, Auto, Fahrrad, Straße, Stadt, fahren, gehen, fliegen, Flughafen, links, rechts',
+  a1nature: 'See, wandern, Wetter, Sonne, Regen, kalt, warm, Blume, Baum',
+  a1time: 'dauern, pünktlich, heute, morgen, gestern, jetzt, immer, manchmal, nie, oft, Zeit, Woche, Monat, Jahr',
+  a1people: 'sich freuen, lachen, gefallen, Geschenk, einladen, feiern, gewinnen, Lied, sich treffen, heiraten, Hochzeit, kennenlernen, lustig, Familie, Mutter, Vater, Bruder, Schwester, Kind, Sohn, Tochter, Eltern, Freund, glücklich, lieben, spielen, tanzen, schwimmen',
+  a1work: 'Prüfung, wiederholen, Kunde, Unterricht, Hausaufgabe, Fehler, Drucker, Anruf, schicken, arbeiten, Arbeit, Beruf, Schule, lernen, Buch, lesen, schreiben, hören, Lehrer, Sprache',
+  a1doc: 'ausfüllen, Ausweis, Anmeldung, Termin, unterschreiben, heißen, Brief, Geburtstag',
+  a1shop: 'Rechnung, Angebot, günstig, bar, Konto, Laden, Geld, Preis, teuer, billig, kaufen, bezahlen',
+  a1verb: 'erklären, benutzen, aufhören, sprechen, verstehen, wissen, fragen, antworten, suchen, finden, brauchen, geben, nehmen, kommen, bleiben, warten, helfen, schlafen',
+  a1adj: 'viel, wenig, groß, klein, schlecht, neu, alt, schnell, langsam, richtig, falsch, leicht, ruhig, schön'
+};
+[[ZERO, 0], [SORT, 1]].forEach(([map, l]) => Object.entries(map).forEach(([t, list]) => { const set = new Set(list.split(', ')); META.forEach((m, i) => { if (m.l === 1 && set.has(START[i][1])) Object.assign(m, { t, l }); }); }));
+// [тема, назва, обкладинка, з яких наборів слова]. Теми A0 і A1 свої, далі спільні; «Розмовне» й «Характер» є лише на C1
+const GROUPS = [['a0hi', 'Привітання'], ['a0say', 'Перші фрази'], ['a0num', 'Цифри'], ['a0col', 'Кольори'], ['a0abc', 'Букви й звуки'], ['a0fam', 'Сім’я'], ['a0fruit', 'Фрукти'], ['a0veg', 'Овочі'], ['a0pet', 'Тварини'], ['a0day', 'Дні й місяці'],
+  ['a1verb', 'Важливі дієслова'], ['a1people', 'Люди'], ['a1home', 'Дім і кімнати'], ['a1furn', 'Меблі'], ['a1food', 'Їжа й напої'], ['a1shop', 'Покупки'], ['a1wear', 'Одяг'], ['a1body', 'Тіло і здоров’я'], ['a1time', 'Час'],
+  ['a1city', 'Місто й транспорт'], ['a1nature', 'Погода й природа'], ['a1work', 'Школа й робота'], ['a1doc', 'Про себе й документи'], ['a1adj', 'Який? Яка? Яке?']].map(([t, n]) => [t, n, '#' + t, [t]]).concat([
+  ['base', 'Загальні', 'Kenntnisse', ['base']], ['work', 'Робота й навчання', 'Besprechung', ['work', 'study', 'tech']], ['health', 'Здоров’я й документи', 'Unterlagen', ['health', 'docs']],
   ['home', 'Дім', 'einrichten', ['home', 'c1home']], ['food', 'Їжа й покупки', '#food', ['food', 'shop']], ['trip', 'Дорога й природа', 'Ausflug', ['trip', 'nature']],
-  ['people', 'Люди й дозвілля', '#people', ['people', 'feel', 'free']], ['news', 'Суспільство', 'Regierung', ['news']], ['c1talk', 'Розмовне', 'Krimskrams', ['c1talk']], ['c1char', 'Характер', 'Dickkopf', ['c1char']]];
-META.forEach(m => { m.t = m.l < 2 && m.t === 'news' ? 'base' : GROUPS.find(g => g[3].includes(m.t))[0]; });
+  ['people', 'Люди й дозвілля', '#people', ['people', 'feel', 'free']], ['news', 'Суспільство', 'Regierung', ['news']], ['c1talk', 'Розмовне', 'Krimskrams', ['c1talk']], ['c1char', 'Характер', 'Dickkopf', ['c1char']]]);
+META.forEach(m => { m.t = m.l < 3 && m.t === 'news' ? 'base' : GROUPS.find(g => g[3].includes(m.t))[0]; });
+// які теми є на кожному рівні
+const HERE = LEVELS.map((_, l) => new Set(META.filter(m => m.l === l).map(m => m.t)));
+// слова для вправи «Картинка»: лише ті, які малюнок показує однозначно
+const VAGUE = new Set('Haus, Wohnung, Größe, Gemüse, Obst, Getränk, Durst, Hunger, Speisekarte, Restaurant, Fieber, Abfahrt, Ankunft, Ausgang, Eingang, Platz, Gleis, Haltestelle, Straße, Wetter, Frühstück, Bahnhof, U-Bahn, Stadt, See, Park, Sommer, Frühling, Zucker, Bauch, Finger, Bild, Wind, bunt'.split(', '));
+const DRAWN = new Set(['a0num', 'a0col', 'a0fruit', 'a0veg', 'a0pet', 'a1furn', 'a1food', 'a1wear', 'a1body', 'a1city', 'a1nature']);
+const PICK = new Set(START.flatMap(([art, de], i) => DRAWN.has(META[i].t) && (art || /^a0/.test(META[i].t)) && !VAGUE.has(de) ? ['b' + i] : []));
 // навіщо людині німецька: ці теми йдуть першими
-const AIMS = [['work', 'Робота', ['work']], ['docs', 'Документи й побут', ['health', 'home', 'food']],
-  ['exam', 'Навчання та іспити', ['base', 'news', 'work']], ['life', 'Спілкування й дозвілля', ['people', 'food', 'trip', 'c1talk', 'c1char']]];
+const AIMS = [['work', 'Робота', ['work', 'a1work']], ['docs', 'Документи й побут', ['health', 'home', 'food', 'a1doc', 'a1body', 'a1home', 'a1furn', 'a1shop']],
+  ['exam', 'Навчання та іспити', ['base', 'news', 'work', 'a1verb', 'a1time', 'a1adj', 'a1work']], ['life', 'Спілкування й дозвілля', ['people', 'food', 'trip', 'c1talk', 'c1char', 'a1people', 'a1food', 'a1wear', 'a1city', 'a1nature']]];
 // слова тесту: по 16 на рівень, часті й без схожих українських відповідників, щоб не вгадувати за звучанням
-const TEST = ['Schlüssel suchen brauchen Wohnung teuer bezahlen Schwester Arzt Fehler gestern müde Hund Fenster schreiben Rechnung Bahnhof',
+const TEST = ['gelb grün schwarz weiß Gurke Erdbeere Kuh Ente Hase Huhn Mittwoch Junge Mädchen Frau Kirsche Schaf',
+  'Schlüssel suchen brauchen Wohnung teuer bezahlen Schwester Arzt Fehler gestern müde Blume Fenster schreiben Rechnung Bahnhof',
   'vergessen Gewitter Löffel sparen Nachbar plötzlich Kreuzung Rücken Brücke gefährlich aufräumen traurig Vertrag versuchen Unterschied schmutzig',
   'Vorteil vermeiden Ursache zuverlässig Eindruck Voraussetzung Ausnahme verhindern obwohl Behörde Geduld abhängig verbieten Lärm ablehnen Grenze',
   'berücksichtigen Aufwand scheitern angemessen Zuschuss erheblich Umgang gewährleisten misstrauisch umstritten Nachweis verzweifelt Ausmaß bewältigen verdorben vorübergehend',
@@ -1667,7 +1976,7 @@ const TEST = ['Schlüssel suchen brauchen Wohnung teuer bezahlen Schwester Arzt 
   .map(s => s.split(' ').map(w => START.findIndex(x => x[1] === w.replace('_', ' '))));
 
 /* ---------- основа ---------- */
-const KEY = 'slivtse-v1', SET = 'lv-a1';
+const KEY = 'slivtse-v1', SET = 'lv-a0';
 const MAX = 5;                      // рівень 5 в обох напрямках – це 100%
 const GAIN = [1, .7, .5, .3, .1];   // рівень за правильну відповідь: з першої спроби +10%, з другої 7, далі 5, 3 і 1%
 const GAP = [1, 1, 2, 3, 7, 14];    // пауза в днях для 0, 20, 40, 60, 80 і 100%
@@ -1705,12 +2014,16 @@ const FIELDS = Object.keys(blank());
 const builtin = i => { const [art, de, uk, ex, exUk, emo] = START[i]; return { id: 'b' + i, art, de, uk, ex, exUk, ...(emo && { emo }) }; };
 const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ...blank() })), log: {} });
 // перехід зі старіших версій: власні слова, історія й прогрес лишаються, нові теми додаються
+const ZEROS = new Set(START.flatMap((x, i) => i < 1071 && META[i].l === 0 ? ['b' + i] : []));
 function upgrade(d, raw) {
-  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215, 'lv-851': 851 }[d.set] ?? 0;
+  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215, 'lv-851': 851, 'lv-a1': 1071 }[d.set] ?? 0;
   if (!d.set) {                     // перший набір (id s0…s29) замінюємо, його дані лишаємо в копії
     try { localStorage.setItem(KEY + '-a1', raw); } catch {}
     own = own.filter(w => !/^s\d+$/.test(w.id));
   }
+  // чотири слова перейшли з A1 в A0: хто їх уже вчить на A1, бачитиме їх і далі
+  const moved = d.set === 'lv-a1' && d.opt?.lvl === 'A1' ? own.filter(w => w.n && ZEROS.has(w.id)).map(w => w.id) : [];
+  if (moved.length) d = { ...d, opt: { ...d.opt, add: [...new Set([...d.opt.add || [], ...moved])] } };
   own = own.map(({ box, ...w }) => box === undefined ? w : { ...w, a: Math.min(MAX, box), b: 0 });
   return { ...d, set: SET, words: [...own, ...fresh().words.slice(from).filter(w => !own.some(o => full(o) === full(w)))] };
 }
@@ -1718,7 +2031,7 @@ function upgrade(d, raw) {
 function tidy(d) {
   if (d.opt && !d.opt.hide) {
     const off = Array.isArray(d.opt.off) ? d.opt.off : [];
-    d.opt = { ...d.opt, hide: [...GROUPS.filter(g => g[0].slice(0, 2) !== 'c1' && g[3].every(t => t === 'c1home' || off.includes(t))).map(g => g[0]), ...off.filter(t => t === 'mine')] };
+    d.opt = { ...d.opt, hide: [...GROUPS.filter(g => !/^[ac][01]/.test(g[0]) && g[3].every(t => t === 'c1home' || off.includes(t))).map(g => g[0]), ...off.filter(t => t === 'mine')] };
   }
   const sent = d.words?.find(w => w.de === 'überweisen' && w.uk === 'переказувати (гроші); направляти (до лікаря)');
   if (sent) sent.uk = 'переказувати (гроші)';   // виправлений переклад для тих, у кого слово вже збережено
@@ -1770,22 +2083,26 @@ const grow = (w, d, k) => { const v = after(w, d, k); touch(w, d); w[d] = v; };
 const slip = (w, d) => { if (touch(w, d)) w[d] = r1(Math.max(0, w[d] - 1)); };
 
 /* ---------- теми й рівні ---------- */
+// у літер вголос читаємо слово-приклад, а не саму літеру
+const letter = w => topicOf(w) === 'a0abc';
+const spoken = w => letter(w) ? w.ex : full(w);
 const metas = new Map(META.map((m, i) => ['b' + i, m]));
 const meta = w => metas.get(w.id);
 const topicOf = w => meta(w)?.t || 'mine';
 const rankOf = w => meta(w)?.l ?? -1;           // номер рівня, -1 – власне слово
-const lvl = () => { const i = LEVELS.indexOf(opt('lvl')); return i < 0 ? 2 : i; };
-const low = () => lvl() > 0 && (opt('low') ? opt('low') === 'on' : lvl() > 2);
+const lvl = () => { const i = LEVELS.indexOf(opt('lvl')); return i < 0 ? 3 : i; };
+const low = () => lvl() > 0 && (opt('low') ? opt('low') === 'on' : lvl() > 3);
 // Видно слова обраного рівня, а з попереднього – лише вже почате (і пропущене в тесті), щоб не забувалося. Інші рівні чекають, їхній прогрес цілий.
 const near = w => { const r = rankOf(w) - lvl(); return r === 0 || r === -1 && low(); };
 const chosen = w => opt('add').includes(w.id) || opt('first').includes(w.id) && near(w);
 const fits = w => !meta(w) || rankOf(w) === lvl() || chosen(w) || w.n > 0 && near(w);
-const TOPICS = [['all', 'Усі разом', 'Vielfalt'], ['hard', 'Складні', 'Aufwand'], ['mine', 'Мої слова', '#mine'], ...GROUPS];
+const TOPICS = [['all', 'Усі разом', 'Vielfalt'], ['hard', 'Складні', 'Aufwand'], ['mine', 'Мої слова', '#mine'], ...GROUPS, ['other', 'З інших рівнів', 'Vielfalt']];
+const here = t => HERE[lvl()].has(t);          // тема є на обраному рівні
 const topicName = t => TOPICS.find(x => x[0] === t)[1];
 const hidden = t => opt('hide').includes(t);
 const visible = () => S.words.filter(w => chosen(w) || !hidden(topicOf(w)) && fits(w));
 const isHard = w => w.bad > 1 && pct(w) < 70;
-const words4 = t => t === 'all' ? visible() : t === 'hard' ? visible().filter(isHard) : S.words.filter(w => topicOf(w) === t && fits(w));
+const words4 = t => t === 'all' ? visible() : t === 'hard' ? visible().filter(isHard) : t === 'other' ? visible().filter(w => meta(w) && !here(topicOf(w))) : t !== 'mine' && !here(t) ? [] : S.words.filter(w => topicOf(w) === t && fits(w));
 const aims = () => new Set(AIMS.filter(([k]) => opt('aim').includes(k)).flatMap(a => a[2]));
 // після «Усі разом» ідуть важливі для людини теми, далі решта
 const topics = () => {
@@ -1801,19 +2118,22 @@ const quota = () => opt('fresh') ? Math.max(0, opt('fresh') - (today().f || 0)) 
 /* ---------- раунд ---------- */
 let ses = null, query = '', sort = '', listTopic = 'all', editing = null;
 // з якого боку починає вправа: a – з німецької, b – з української, g – артикль, h – на слух
-const SIDE = { cards: 'a', write: 'b', gap: 'a', art: 'g', hear: 'h' };
+const SIDE = { cards: 'a', pick: 'a', write: 'b', gap: 'a', art: 'g', hear: 'h' };
 const FREE = d => d === 'g' || d === 'h';      // артиклі й диктант відсотків не змінюють
 const TYPED = k => k === 'write' || k === 'hear';
 // Черга нових слів (менше – раніше): власні, незнайомі з тесту, далі важливі для людини теми, потім решта.
+const topicOrder = new Map(GROUPS.map((g, i) => [g[0], i]));
 function turnOf() {
   const aim = aims();
-  return w => { const t = topicOf(w); return t === 'mine' ? -3 : chosen(w) ? -2 : aim.size && !aim.has(t) ? .7 : 0; };
+  // на A0 теми йдуть по черзі: спершу привітання, фрази й цифри
+  const step = lvl() ? () => 0 : t => topicOrder.get(t) * .25;
+  return w => { const t = topicOf(w); return t === 'mine' ? -3 : chosen(w) ? -2 : (aim.size && !aim.has(t) ? .7 : 0) + step(t); };
 }
 const newbies = pool => mix(pool.filter(w => !w.n), turnOf());
 function start(kind = 'cards') {
   if (!S.words.length) return openForm();
-  const size = opt('round'), pool = words4(topic()).filter(kind === 'art' ? w => w.art : kind === 'gap' ? hole : () => true);
-  if (!pool.length) return toast(kind === 'art' ? 'У цій темі немає іменників.' : 'У цій темі немає слів із прикладами.');
+  const size = opt('round'), pool = words4(topic()).filter(kind === 'art' ? w => w.art : kind === 'gap' ? hole : kind === 'pick' ? w => PICK.has(w.id) : kind === 'hear' ? w => !letter(w) : () => true);
+  if (!pool.length) return toast(kind === 'art' ? 'У цій темі немає іменників.' : kind === 'pick' ? 'У цій темі немає слів для цієї вправи. Спробуй іншу тему.' : 'У цій темі немає слів із прикладами.');
   const weak = w => w.bad && pct(w) < 60 ? -.5 : 0, turn = turnOf();
   const due = mix(pool.filter(isDue), weak), neu = newbies(pool), rest = mix(pool.filter(w => w.n && !isDue(w)), w => pct(w) / 25);
   const done = w => w['u' + SIDE[kind]] === day();   // сьогодні в цьому напрямку вже було
@@ -1891,7 +2211,7 @@ const whole = () => { const o = $('.ans').getBoundingClientRect().bottom - $('.a
 const focusWord = () => { ($('#t-word') || $('#focus'))?.focus({ preventScroll: true }); scrollTo(0, 0); };
 
 /* ---------- «напиши слово» й диктант ---------- */
-const plain = s => s.toLowerCase().trim().replace(/[.,!?]+$/, '').replace(/\s+/g, ' ').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+const plain = s => s.toLowerCase().trim().replace(/[.,!?]+$/, '').replace(/[’'`]/g, '').replace(/\s+/g, ' ').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
 function judge(typed, w) {
   const t = plain(typed), word = plain(w.de);
   if (t === plain(full(w))) return 'ok';
@@ -1920,7 +2240,7 @@ function check(typed) {
 /* ---------- вправи «артиклі» та «речення» ---------- */
 // де в прикладі стоїть слово (з урахуванням форми); null – не знайшли, тоді для «Речень» слово не беремо
 function hole(w) {
-  if (!w.ex) return null;
+  if (!w.ex || letter(w)) return null;
   const goal = plain(w.de.replace(/^sich /, ''));
   let best = null;
   for (const m of w.ex.matchAll(/[\p{L}-]+/gu)) {
@@ -1938,6 +2258,15 @@ function options(w) {
   const near = mix(S.words.filter(o => o.id !== w.id && sort3(o) === sort3(w) && plain(o.de) !== plain(w.de)), o => topicOf(o) === topicOf(w) ? 0 : fits(o) ? .6 : 2);
   return shuffle([w, ...near.slice(0, 3)]).map(o => o.id);
 }
+// «Картинка»: чотири різні малюнки, найперше з тієї самої теми
+function pictures(w) {
+  const seen = new Set([pic(w)]), out = [w.id];
+  for (const o of mix(S.words.filter(o => PICK.has(o.id)), o => topicOf(o) === topicOf(w) ? 0 : 2)) {
+    if (out.length === 4) break;
+    if (!seen.has(pic(o))) { seen.add(pic(o)); out.push(o.id); }
+  }
+  return shuffle(out);
+}
 // надійні підказки роду за закінченням
 const RULES = [['die', /(ung|heit|keit|schaft|tion|sion|tät)$/], ['das', /(chen|lein)$/], ['der', /(ismus|ling)$/]];
 function why(w) {
@@ -1947,9 +2276,10 @@ function why(w) {
 function choose(id) {
   if (!ses || ses.open) return;
   const w = find(ses.q[0].id), art = ses.kind === 'art', ok = art ? id === w.art : id === w.id;
-  ses.typed = art ? id : find(id)?.de || ''; ses.result = ok ? 'ok' : 'no'; ses.open = true;
+  ses.typed = art ? id : find(id)?.de || ''; ses.typedId = id; ses.result = ok ? 'ok' : 'no'; ses.open = true;
   if (art && ok) { if (TTS && !mute) say(full(w), true); return rate(true); }   // правильний артикль: одразу далі
-  render(); turn(); if (TTS && !mute) say(art ? full(w) : w.ex, true);
+  if (ses.kind === 'pick' && ok) return rate(true);
+  render(); turn(); if (TTS && !mute) say(art || ses.kind === 'pick' ? full(w) : w.ex, true);
   $('#go')?.focus({ preventScroll: true }); scrollTo(0, 0);
 }
 
@@ -1964,7 +2294,7 @@ function fly(easy, dx = 0) {
   const b = c.getBoundingClientRect(), g = c.cloneNode(true), to = (easy ? -1 : 1) * (innerWidth * .6 + b.width);
   g.removeAttribute('data-act'); g.querySelectorAll('[data-act],[id]').forEach(e => { e.removeAttribute('data-act'); e.removeAttribute('id'); });
   g.classList.add('ghost'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
-  const st = g.querySelector(easy ? '.know' : '.again'); if (st) { st.textContent = ses.kind === 'art' && easy ? full(find(ses.q[0].id)) : easy ? 'Знаю' : 'Ще раз'; st.style.opacity = 1; }
+  const st = g.querySelector(easy ? '.know' : '.again'); if (st) { st.textContent = (ses.kind === 'art' || ses.kind === 'pick') && easy ? full(find(ses.q[0].id)) : easy ? 'Знаю' : 'Ще раз'; st.style.opacity = 1; }
   Object.assign(g.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' });
   document.body.append(g);
   const end = () => g.remove();
@@ -2030,7 +2360,8 @@ function voice() {
   const c = TTS && ses?.q[0];
   if (!c) return;
   if (ses.kind === 'hear') { if (!ses.open) say(full(find(c.id)), true); return; }
-  if (!mute && ['cards', 'write'].includes(ses.kind) && (c.d === 'a' || ses.open)) say(full(find(c.id)), true);
+  if (ses.kind === 'pick') { if (!ses.open && (c.ear || !mute)) say(full(find(c.id)), true); return; }
+  if (!mute && ['cards', 'write'].includes(ses.kind) && (c.d === 'a' || ses.open)) say(spoken(find(c.id)), true);
 }
 const deHtml = w => `<span lang="de">${w.art ? `<span class="art ${w.art}">${w.art}</span> ` : ''}${esc(w.de)}</span>`;
 
@@ -2425,6 +2756,60 @@ const PICS = (() => {
   ALL['#food'] = r(0, 0, 200, 130, 0, '#f7ddb8') + oval(100, 74, 56, 46, '#0001') + c(100, 68, 48, W) + ring(100, 68, 36, '#efe3cc', 3) + c(86, 72, 17, R) + p('M86 57c-4-6 2-10 4-8 5-3 9 3 3 8z', L) + p('M104 50c18-4 30 8 28 22-14 4-30-6-28-22z', L) + l('M108 54l18 15', M, 3) + p('M100 90l28-9 4 10-28 8z', O) + l('M108 90l4 6M118 86l4 6', '#c96a1e', 2.5) + l('M22 26v20M31 26v20M40 26v20M22 46q9 12 18 0M31 54v52', S, 5) + p('M166 24c14 8 15 32 9 48h-9z', S) + r(163, 70, 9, 38, 4, K);
   ALL['#people'] = r(0, 0, 200, 130, 0, '#fdeccb') + ground + long(52, 118, 1.050) + man(52, 118, O, 1.050, '#8a4210') + man(148, 118, L, 1.050, '#5a3a2c') + man(100, 122, B, 1.250) + smile(52, 74, .9) + smile(148, 74, .9) + smile(100, 69, 1.100) + heart(76, 24, .800) + heart(126, 18, .600, O);
   ALL['#mine'] = r(50, 8, 92, 114, 7, R) + r(50, 8, 14, 114, 6, '#8f2f2c') + r(80, 24, 48, 28, 5, W) + l('M88 34h32M88 43h20', T, 4) + star(104, 84, 2.300) + pen(156, 116, 24, O);
+  // цифри: велике число, а до десяти – ще й стільки ж крапок
+  const big = (t, x = 100, y = 94, z = 82, f = G) => `<text x="${x}" y="${y}" font-size="${z}" font-weight="800" text-anchor="middle" fill="${f}">${t}</text>`;
+  const paper = f => r(0, 0, 200, 130, 0, f);
+  Object.entries({ null: 0, eins: 1, zwei: 2, drei: 3, vier: 4, 'fünf': 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, 'zwölf': 12, dreizehn: 13, vierzehn: 14, 'fünfzehn': 15, sechzehn: 16, siebzehn: 17, achtzehn: 18, neunzehn: 19, zwanzig: 20,
+    einundzwanzig: 21, 'dreißig': 30, vierzig: 40, 'fünfzig': 50, sechzig: 60, siebzig: 70, achtzig: 80, neunzig: 90, hundert: 100, tausend: 1000 }).forEach(([w, n]) => {
+    const tint = ['#fdeccb', '#e2edd9', '#d8ebee', '#f7ddb8', '#f8dcd2'][n % 5 + (n > 20 ? n / 10 % 5 : 0) & 3];
+    ALL[w] = paper(tint) + (n > 0 && n < 11 ? big(n, 100, 74, 74) + Array.from({ length: n }, (_, i) => { const row = n > 5 ? i / 5 | 0 : 0, k = n > 5 ? (row ? n - 5 : 5) : n; return c(100 + (i % 5 - (k - 1) / 2) * 19, (n > 5 ? 94 : 103) + row * 19, 7, O); }).join('') : big(n, 100, n > 999 ? 90 : 95, n > 999 ? 70 : 86));
+  });
+  // кольори: пляма фарби
+  const blot = f => p('M100 14c26-10 38 10 56 12 22 4 26 26 16 40-8 12 6 24-10 38-14 12-30 0-44 8-18 10-34 8-46-4-10-10-32-2-42-18-10-18 6-26 6-40 0-18 18-28 34-24 12 2 18-8 30-12z', f);
+  Object.entries({ rot: '#d62f2f', blau: '#2566c8', 'grün': '#2f9440', gelb: '#f7cf1d', schwarz: '#17191a', 'weiß': '#ffffff', grau: '#8f9499', braun: '#7b4a26', orange: '#f28a1c', rosa: '#f59ac0', lila: '#8246ad' })
+    .forEach(([w, f]) => { ALL[w] = paper(w === 'weiß' ? '#b9cbd6' : '#f6efdf') + blot(f); });
+  ALL['bunt'] = paper('#f6efdf') + [['#d62f2f', 48, 46], ['#f7cf1d', 98, 34], ['#2f9440', 150, 48], ['#2566c8', 70, 90], ['#8246ad', 126, 92]].map(([f, x, y]) => c(x, y, 27, f)).join('');
+  // букви
+  ['ä', 'ö', 'ü', 'ß', 'ei', 'ie', 'eu', 'ch', 'sch', 'sp', 'st', 'z', 'v', 'w', 'j', 's'].forEach((w, i) => { ALL[w] = paper(['#fdeccb', '#d8ebee', '#e2edd9'][i % 3]) + big(w === 'ß' ? 'ß' : w[0].toUpperCase() + w.slice(1) + ' ' + w, 100, 90, w.length > 2 ? 48 : 72, [G, B, R][i % 3]); });
+  // календар: день тижня або номер місяця
+  const leafOf = (t, f, z) => r(48, 16, 104, 104, 12, W) + p('M48 46V28a12 12 0 0 1 12-12h80a12 12 0 0 1 12 12v18z', f) + l('M74 8v16M126 8v16', K, 6) + big(t, 100, 102, z, K);
+  ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'].forEach((w, i) => { ALL[w] = paper('#e2edd9') + leafOf(['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'][i], i > 4 ? R : G, 44); });
+  ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'].forEach((w, i) => { const q = Math.floor((i + 1) % 12 / 3); ALL[w] = paper(['#d8ebee', '#e2edd9', '#fdeccb', '#f7ddb8'][q]) + leafOf(i + 1, [B, L, Y, O][q], 50); });
+  // меблі й речі, для яких немає вдалого емодзі
+  const wall = r(0, 0, 200, 130, 0, '#fdf1da') + r(0, 112, 200, 18, 0, '#e4c79c'), D = '#5f3a20', knob = (x, y) => c(x, y, 3, Y);
+  Object.assign(ALL, {
+    'Tisch': wall + r(28, 48, 144, 12, 4, N) + r(38, 60, 11, 56, 2, D) + r(151, 60, 11, 56, 2, D) + r(49, 60, 102, 8, 0, D),
+    'Schreibtisch': wall + r(20, 56, 160, 10, 3, N) + r(26, 66, 9, 50, 2, D) + r(120, 66, 52, 50, 3, N) + r(125, 71, 42, 18, 2, D) + r(125, 93, 42, 18, 2, D) + knob(146, 80) + knob(146, 102) + r(56, 22, 50, 31, 4, K) + r(60, 26, 42, 23, 2, A) + r(50, 52, 62, 5, 2, S) + r(140, 40, 14, 16, 3, R) + l('M144 40l-3-13M150 40l4-11', G, 3),
+    'Schrank': wall + r(52, 8, 96, 106, 4, N) + r(57, 13, 41, 95, 2, D) + r(102, 13, 41, 95, 2, D) + knob(92, 62) + knob(108, 62) + r(58, 112, 10, 8, 1, D) + r(132, 112, 10, 8, 1, D),
+    'Kommode': wall + r(44, 42, 112, 70, 4, N) + [48, 69, 90].map(y => r(50, y, 100, 17, 2, D) + knob(78, y + 8) + knob(122, y + 8)).join('') + r(50, 112, 9, 8, 1, D) + r(141, 112, 9, 8, 1, D) + r(86, 26, 14, 16, 3, B) + l('M90 26l-4-14M96 26l5-12', L, 3),
+    'Regal': wall + r(50, 8, 100, 108, 3, D) + [13, 47, 81].map((y, k) => r(56, y, 88, 29, 0, '#f3dfbd') + [R, B, G, O, Y, L, B].slice(k, k + 5).map((f, i) => r(60 + i * 12, y + 5 + i % 3 * 3, 9, 24 - i % 3 * 3, 1, f)).join('')).join('') + c(134, 103, 7, O),
+    'Sessel': wall + r(62, 24, 76, 66, 18, B) + r(68, 68, 64, 30, 8, '#3f80b5') + r(46, 56, 24, 50, 11, '#1f4f78') + r(130, 56, 24, 50, 11, '#1f4f78') + r(62, 94, 76, 13, 3, '#1f4f78') + r(56, 106, 8, 11, 2, D) + r(136, 106, 8, 11, 2, D),
+    'Sofa': wall + r(30, 36, 140, 52, 14, R) + r(38, 68, 60, 26, 7, '#cc5a52') + r(102, 68, 60, 26, 7, '#cc5a52') + r(16, 56, 26, 48, 11, '#8f2f2c') + r(158, 56, 26, 48, 11, '#8f2f2c') + r(34, 92, 132, 13, 3, '#8f2f2c') + r(30, 104, 9, 12, 2, D) + r(161, 104, 9, 12, 2, D) + g('rotate(14 62 58)', r(50, 46, 26, 24, 5, Y)),
+    'Bett': wall + r(20, 28, 12, 86, 4, D) + r(168, 58, 12, 56, 4, D) + r(28, 72, 144, 28, 4, N) + r(32, 54, 138, 24, 6, W) + r(36, 42, 40, 22, 9, '#e9eef0') + p('M78 52h84a10 10 0 0 1 10 10v26H78z', B) + r(74, 52, 12, 36, 4, A),
+    'Stuhl': wall + r(70, 12, 9, 104, 2, D) + r(70, 16, 48, 9, 3, N) + r(70, 34, 48, 9, 3, N) + r(112, 12, 9, 54, 2, D) + r(66, 64, 66, 11, 3, N) + r(120, 74, 9, 42, 2, D),
+    'Kühlschrank': wall + r(62, 6, 76, 110, 8, '#dfe7ea') + l('M62 46h76', '#9fb0b8', 3) + r(70, 20, 6, 18, 3, '#7f929b') + r(70, 56, 6, 32, 3, '#7f929b') + r(104, 60, 20, 16, 2, Y) + c(114, 58, 3, R),
+    'Lampe': wall + p('M78 16h44l20 44H58z', Y) + r(97, 60, 6, 46, 2, K) + r(74, 104, 52, 9, 4, K) + l('M46 74l-10 10M154 74l10 10M62 72l-4 14M138 72l4 14', O, 4) + l('M120 60v14', T, 2) + c(120, 76, 3, R),
+    'Spiegel': wall + `<ellipse cx="100" cy="60" rx="42" ry="52" fill="${Y}"/><ellipse cx="100" cy="60" rx="34" ry="44" fill="${A}"/>` + l('M84 66l24-30M92 80l28-36', W, 6),
+    'Herd': wall + r(48, 24, 104, 92, 5, '#dfe7ea') + r(48, 24, 104, 22, 5, '#b7c4ca') + [62, 82, 118, 138].map(x => c(x, 35, 5, K)).join('') + r(60, 56, 80, 48, 5, K) + r(68, 66, 64, 30, 3, '#f2a65a') + r(64, 50, 72, 4, 2, '#7f929b') + r(76, 8, 36, 15, 3, R) + r(70, 10, 48, 4, 2, '#8f2f2c'),
+    'Waschmaschine': wall + r(50, 10, 100, 106, 7, '#eef2f3') + r(50, 10, 100, 22, 7, '#c6d1d6') + r(58, 16, 26, 10, 2, W) + c(132, 21, 6, B) + c(100, 74, 32, '#8fa1aa') + c(100, 74, 25, A) + p('M76 78q12-9 24 0t24 0a25 25 0 0 1-48 0z', B) + c(94, 66, 4, W) + c(108, 62, 3, W),
+    'Vorhang': r(0, 0, 200, 130, 0, '#fdf1da') + r(56, 22, 88, 84, 2, A) + l('M100 22v84M56 64h88', W, 5) + l('M20 14h160', D, 7) + p('M26 16h48c4 40-8 64-26 98H26z', R) + p('M174 16h-48c-4 40 8 64 26 98h22z', R) + l('M40 20v88M54 20q0 44-10 74M160 20v88M146 20q0 44 10 74', '#8f2f2c', 3),
+    'Uhr': wall + c(100, 62, 50, K) + c(100, 62, 43, W) + Array.from({ length: 12 }, (_, i) => g(`rotate(${i * 30} 100 62)`, r(98.500, 23, 3, i % 3 ? 5 : 9, 1, K))).join('') + l('M100 62V36', K, 5) + l('M100 62l20 12', R, 5) + c(100, 62, 4, K),
+    'Pullover': paper('#f6efdf') + p('M74 18h52l34 20 14 62-22 6-12-40v52H60V66l-12 40-22-6 14-62z', G) + p('M82 18q18 18 36 0l6 2q-24 26-48 0z', L) + l('M62 80h76M62 92h76', Y, 5) + r(60, 110, 80, 9, 2, L),
+    'Rock': paper('#f6efdf') + p('M72 24h56l32 82q-60 18-120 0z', '#c85b8c') + r(70, 18, 60, 13, 3, '#8f3a62') + l('M86 34l-14 74M100 34v78M114 34l14 74', '#8f3a62', 3)
+  });
+  // обкладинки тем A0 і A1: свій колір і великий знак теми
+  const sign = (f, ...e) => paper(f) + e.map(([t, x, y, z]) => `<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle">${t}</text>`).join('');
+  Object.assign(ALL, {
+    '#a0hi': sign('#fbd9a0', ['👋', 84, 92, 74], ['☀️', 154, 52, 34]), '#a0say': paper('#cfe3f0') + talk(74, 48, B, 1.500) + talk(136, 82, O, -1.300) + big('Ja!', 76, 56, 30, W) + big('Nein', 133, 90, 22, W),
+    '#a0num': paper('#e2edd9') + big('1', 48, 88, 68, R) + big('2', 100, 74, 68, B) + big('3', 152, 98, 68, G), '#a0col': ALL['bunt'],
+    '#a0abc': paper('#f8dcd2') + [['ä', 48, G], ['ö', 100, B], ['ü', 152, R]].map(([t, x, f], i) => r(x - 24, 34 + i % 2 * 14, 48, 56, 9, f) + big(t, x, 74 + i % 2 * 14, 42, W)).join(''),
+    '#a0fam': sign('#fdeccb', ['👨', 52, 88, 56], ['👩', 148, 88, 56], ['👧', 100, 112, 50]), '#a0fruit': sign('#fbe3a8', ['🍌', 54, 78, 54], ['🍓', 144, 74, 50], ['🍎', 98, 112, 52]),
+    '#a0veg': sign('#d5e8c8', ['🥕', 52, 78, 54], ['🍅', 146, 76, 50], ['🥒', 98, 114, 52]), '#a0pet': sign('#cfe6e4', ['🐶', 60, 84, 60], ['🐱', 140, 100, 60]), '#a0day': paper('#e7def0') + g('translate(4 0) scale(.96)', leafOf('31', R, 48)),
+    '#a1verb': sign('#d8ebee', ['🗣️', 60, 82, 58], ['🔎', 138, 104, 56]), '#a1people': ALL['#people'], '#a1home': sign('#cfe3f0', ['🏠', 100, 98, 88]), '#a1furn': ALL['Sofa'], '#a1food': sign('#f7ddb8', ['🍞', 62, 80, 56], ['☕', 138, 104, 58]),
+    '#a1shop': sign('#e2edd9', ['🛒', 100, 98, 84]), '#a1wear': sign('#f8dcd2', ['👕', 64, 82, 60], ['👞', 138, 108, 54]), '#a1body': sign('#d8ebee', ['👂', 50, 78, 50], ['✋', 104, 104, 62], ['❤️', 158, 70, 40]),
+    '#a1time': ALL['Uhr'], '#a1city': sign('#e7def0', ['🚌', 66, 84, 62], ['🚲', 140, 112, 56]), '#a1nature': sign('#cfe6e4', ['⛅', 66, 78, 62], ['🌳', 142, 106, 64]), '#a1work': sign('#fdeccb', ['📕', 62, 84, 56], ['✏️', 136, 104, 58]),
+    '#a1doc': sign('#cfe3f0', ['📛', 64, 86, 58], ['📄', 138, 104, 60]), '#a1adj': sign('#fbd9a0', ['🐘', 72, 96, 84], ['🐜', 158, 98, 28])
+  });
   return ALL;
 })();
 
@@ -2445,13 +2830,14 @@ const topicBar = more => {
   return `<div class="topics" role="group" aria-label="Тема" style="--cols:${Math.min(8, Math.ceil((l.length + !!more) / 2))}">${l.map(([t, name, pic]) => { const p = average(t === 'all' ? opened() : words4(t)); return `<button data-act="topic" data-id="${t}" aria-pressed="${t === now}">${cover(drawn(pic))}<span class="tn"><strong>${name}</strong><span class="tb"><i><b style="width:${p}%"></b></i><small>${p}%</small></span></span></button>`; }).join('')}${more ? `<a class="more" href="#settings"><span>${PLUS}</span>Вибрати теми</a>` : ''}</div>`;
 };
 const MODES = [
+  ['pick', 'Картинка', 'знайди малюнок', '<rect x="4" y="5" width="32" height="30" rx="5" fill="#5c9a68"/><rect x="8" y="9" width="24" height="22" rx="2" fill="#fffdf8"/><circle cx="26" cy="15" r="3.500" fill="#f6c65b"/><path d="M8 29l8-11 6 7 4-4 6 7v3H8z" fill="#ec8a3c"/>'],
   ['write', 'Напиши', 'слово німецькою', '<path d="M8 32h24" stroke="#1f4d3a" stroke-width="3"/><path d="M11 27l2-7L27 6l6 6-14 14z" fill="#ec8a3c"/><path d="M27 6l6 6-3 3-6-6z" fill="#b23f3b"/><path d="M11 27l2-7 6 6z" fill="#fdeccb"/>'],
   ['art', 'Артиклі', 'der, die чи das', '<circle cx="13" cy="14" r="8" fill="#2b6596"/><circle cx="27" cy="14" r="8" fill="#b23f3b"/><circle cx="20" cy="26" r="8" fill="#3b7a45"/>'],
   ['gap', 'Речення', 'встав слово', '<path d="M5 8h30a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H18l-8 7v-7H5a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z" fill="#5c9a68"/><path d="M8 15h8M26 15h6M8 21h14" stroke="#fff" stroke-width="2.600"/><path d="M18 16h6" stroke="#f6c65b" stroke-width="3.400"/>'],
   ['hear', 'Диктант', 'почуй і напиши', '<path d="M7 24v-5a13 13 0 0 1 26 0v5" fill="none" stroke="#1f4d3a" stroke-width="3.600"/><rect x="4" y="21" width="9" height="14" rx="4.500" fill="#ec8a3c"/><rect x="27" y="21" width="9" height="14" rx="4.500" fill="#ec8a3c"/><path d="M17 26q3-3 0-6M22 28q5-5 0-10" fill="none" stroke="#5c9a68" stroke-width="2.600"/>']];
 const seg = (name, val, list) => `<div class="seg" style="--n:${list.length}" role="radiogroup">${list.map(([v, t]) => `<label><input type="radio" name="o-${name}" id="o-${name}-${v}" data-opt="${name}" value="${v}" ${String(v) === String(val) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
 const flip = (attr, on, title, sub = '', pre = '') => `<label class="sw">${pre}<span><strong>${title}</strong>${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" role="switch" ${attr} ${on ? 'checked' : ''}><i aria-hidden="true"></i></label>`;
-const topicFlips = () => TOPICS.filter(([t]) => !['all', 'hard'].includes(t) && words4(t).length).map(([t, name, p]) => flip(`data-topic="${t}" id="t-${t}"`, !hidden(t), name, `${words(words4(t).length)}, ${average(words4(t))}%`, cover(drawn(p)))).join('');
+const topicFlips = () => TOPICS.filter(([t]) => !['all', 'hard', 'other'].includes(t) && words4(t).length).map(([t, name, p]) => flip(`data-topic="${t}" id="t-${t}"`, !hidden(t), name, `${words(words4(t).length)}, ${average(words4(t))}%`, cover(drawn(p)))).join('');
 
 /* ---------- головна ---------- */
 function wordOfDay() {
@@ -2473,7 +2859,7 @@ function home() {
 <div class="plan">${dial(r, goal)}<div class="num"><b>${n}</b><span>повторити</span></div><div class="num"><b>${neu}</b><span>${pl(neu, 'нове', 'нові', 'нових')}</span></div><div class="num"><b>${known(l)}</b><span>вивчено</span></div></div></div>
 ${S.words.length ? `<div class="tops"><h2>Теми</h2>${topicBar(true)}</div>` : ''}
 <div class="do"><button class="btn big" data-act="start">${!S.words.length ? 'Додати слово' : n || neu ? 'Почати навчання' : 'Пройти ще раз'}</button>
-${ready() ? `<a class="btn quiet up" href="#settings">Усі слова ${LEVELS[lvl()]} вже почато. Обрати новий рівень</a>` : ''}${S.words.length ? `<div class="modes" role="group" aria-label="Вправи">${MODES.filter(([k]) => k !== 'hear' || TTS).map(([k, t, s, i]) => `<button data-act="${k}"><svg viewBox="0 0 40 40" stroke-linecap="round" aria-hidden="true">${i}</svg><strong>${t}</strong><small>${s}</small></button>`).join('')}</div>` : ''}</div>
+${ready() ? `<a class="btn quiet up" href="#settings">Усі слова ${LEVELS[lvl()]} вже почато. Обрати новий рівень</a>` : ''}${S.words.length ? `<div class="modes ${lvl() < 2 && TTS ? 'five' : ''}" role="group" aria-label="Вправи">${MODES.filter(([k]) => k === 'pick' ? lvl() < 2 : k !== 'hear' || TTS).map(([k, t, s, i]) => `<button data-act="${k}"><svg viewBox="0 0 40 40" stroke-linecap="round" aria-hidden="true">${i}</svg><strong>${t}</strong><small>${s}</small></button>`).join('')}</div>` : ''}</div>
 <div class="low"><div class="wk"><h2>Твій тиждень</h2><ul class="week">${week}</ul></div>${wordOfDay()}</div></section>`;
 }
 
@@ -2483,6 +2869,7 @@ const wordP = (t, x = '', html) => `<p class="word ${t.length > 17 ? 'long xl' :
 const listenBtn = (slow = true) => TTS ? `<div class="says"><button class="say" data-act="say">${SOUND}Послухати</button>${slow ? '<button class="say" data-act="slow">Повільно</button>' : ''}</div>` : '';
 const exHtml = w => (w.ex ? `<p class="ex" lang="de">${esc(w.ex)}</p>` : '') + (w.exUk ? `<p class="soft">${esc(w.exUk)}</p>` : '');
 const deck = (c, body, attr = '') => `<div class="deck ${opt('cat') ? 'with-cat' : ''}">${opt('cat') ? catPeek(ses?.mood || '') : ''}<div class="${c}" ${attr}>${body}</div></div>`;
+const EAR = '<button class="ear" data-act="say" aria-label="Послухати ще раз"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>';
 // «Артиклі»: слово й три кнопки. «Речення»: приклад із пропуском і чотири слова.
 function drill(c, w, o, total) {
   const art = ses.kind === 'art', bad = o && ses.result !== 'ok';
@@ -2490,6 +2877,11 @@ function drill(c, w, o, total) {
   if (art) {
     body = `<div id="focus" tabindex="-1"><p class="ask">Який артикль?</p>${pic(w)}${o ? `<span class="art ${w.art}" lang="de">${w.art}</span>` : ''}${wordP(w.de, 'lang="de"')}<p class="soft">${esc(w.uk)}</p></div>${o ? `<div class="ans" tabindex="-1"><p class="verdict bad" role="status">Не ${esc(ses.typed)}, а ${w.art}</p>${listenBtn(false)}<p class="soft">${why(w)}</p></div>` : ''}`;
     acts = o ? '<button class="btn one" data-act="hard" id="go">Далі</button>' : ['der', 'die', 'das'].map(a => `<button class="btn ${a}" data-act="choose" data-id="${a}" lang="de">${a}</button>`).join('');
+  } else if (ses.kind === 'pick') {
+    c.opts ||= pictures(w); c.ear ??= TTS && voices().length > 0 && rnd(2) === 1;   // половина карток – на слух
+    const ear = c.ear && !o;
+    body = `<div id="focus" tabindex="-1"><p class="ask">${ear ? 'Послухай і вибери картинку' : 'Вибери картинку'}</p>${ear ? EAR : wordP(w.de, 'lang="de"', deHtml(w)) + listenBtn(false)}</div>${o ? `<div class="ans" tabindex="-1"><p class="verdict bad" role="status">Твоя відповідь: ${esc(find(ses.typedId)?.uk || '')}</p>${pic(w)}<p class="uk">${esc(w.uk)}</p></div>` : ''}`;
+    acts = o ? '<button class="btn one" data-act="hard" id="go">Далі</button>' : c.opts.map(find).filter(Boolean).map(x => `<button class="tile" data-act="choose" data-id="${esc(x.id)}" aria-label="${esc(x.uk)}">${pic(x)}</button>`).join('');
   } else {
     const h = hole(w), form = w.ex.slice(h.at, h.at + h.len);
     c.opts ||= options(w);
@@ -2504,14 +2896,14 @@ function study() {
   ses.q = ses.q.filter(c => find(c.id)); ses.ids = ses.ids.filter(find); ses.ok = ses.ok.filter(find);
   if (!ses.q.length) return finish();
   const card = ses.q[0], { id, d } = card, w = find(id), o = ses.open, total = ses.ids.length, k = tryNo(card);
-  if (ses.kind === 'art' || ses.kind === 'gap') return drill(card, w, o, total);
+  if (['art', 'gap', 'pick'].includes(ses.kind)) return drill(card, w, o, total);
   const a = d === 'a', wr = TYPED(ses.kind), hear = ses.kind === 'hear', bad = wr && o && ses.result !== 'ok';
   const plus = card.x || FREE(d) ? 0 : Math.round((after(w, d, k) - w[d]) * 10);   // скільки відсотків дасть правильна відповідь
   const tab = w.art && (a || o) ? `<span class="art ${w.art}" lang="de">${w.art}</span> ` : '';
   const verdict = wr && o ? `<p class="verdict ${bad ? 'bad' : ''}" role="status">${{ ok: 'Правильно!', art: `Слово правильне, а артикль – ${w.art}`, no: ses.typed ? `Твоя відповідь: <s lang="de">${esc(ses.typed)}</s>` : 'Запам’ятай:' }[ses.result]}</p>`
     : '';
   const typing = wr && !o ? `<form id="typing" novalidate autocomplete="off"><input class="field" id="t-word" lang="de" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Німецьке слово" placeholder="${w.art ? 'слово з артиклем' : 'німецьке слово'}"><div class="chips">${[...(w.art ? ['der', 'die', 'das'] : []), 'ä', 'ö', 'ü', 'ß'].map(c => `<button type="button" class="${c}" data-chip="${c}" lang="de">${c}</button>`).join('')}</div></form>` : '';
-  const face = hear ? (o ? pic(w) : '<button class="ear" data-act="say" aria-label="Послухати ще раз"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg></button><button class="say" data-act="slow">Повільно</button>') : a ? tab + wordP(w.de, 'lang="de"') : `${pic(w)}${wordP(w.uk)}`;
+  const face = hear ? (o ? pic(w) : EAR + '<button class="say" data-act="slow">Повільно</button>') : a ? tab + wordP(w.de, 'lang="de"') : `${letter(w) ? '' : pic(w)}${wordP(w.uk)}`;
   const answer = a ? `<div class="side">${pic(w)}<div>${verdict}<p class="uk">${esc(w.uk)}</p>${exHtml(w)}</div></div>` : `${verdict}${tab}${wordP(w.de, 'lang="de"', bad && ses.typed && marks(ses.typed, w))}${hear ? `<p class="uk">${esc(w.uk)}</p>` : ''}${listenBtn()}${exHtml(w)}`;
   const gain = plus > 0 ? `+${plus}%` : 'правильно';
   const acts = wr ? (o ? `<button class="btn ${bad ? '' : 'one'}" data-act="${bad ? 'hard' : 'easy'}" id="go">Далі</button>${bad ? '<button class="btn quiet" data-act="easy">Зарахувати<small>це теж правильно</small></button>' : ''}` : '<button class="btn" form="typing">Перевірити</button><button class="btn hard" data-act="giveup">Не знаю</button>')
@@ -2520,7 +2912,7 @@ function study() {
   return `<section class="study ${wr ? 'write' : ''}">${topRow(total, ses.kind === 'cards' ? 50 : 100)}
 ${deck(`card ${a ? '' : 'back'} ${o || wr ? '' : 'shut'}`, `<div class="corner">${ses.kind === 'cards' && !w.n ? `<button class="knew" data-act="knew">${TICK}Вже знаю</button>` : `<span class="pct">${pct(w)}%${k > 1 ? ` · спроба ${k}` : ''}</span>`}${o && meta(w) ? `<button class="ic flag" data-act="bug" data-id="${esc(id)}" aria-label="Помилка в слові" title="Помилка в слові">${FLAG}</button>` : ''}</div>
 ${wr ? '' : '<span class="stamp know" aria-hidden="true">Знаю</span><span class="stamp again" aria-hidden="true">Не знаю</span>'}
-<div id="focus" tabindex="-1" class="${o && !a ? 'side' : ''}"><p class="ask">${hear ? 'Напиши, що чуєш' : a ? 'Як це українською?' : wr ? 'Напиши німецькою' : 'Як це німецькою?'}</p>${face}</div>
+<div id="focus" tabindex="-1" class="${o && !a ? 'side' : ''}"><p class="ask">${hear ? 'Напиши, що чуєш' : letter(w) ? (a ? 'Як це читається?' : 'Які це букви?') : a ? 'Як це українською?' : wr ? 'Напиши німецькою' : 'Як це німецькою?'}</p>${face}</div>
 ${a ? listenBtn(!o) : ''}${typing}${o ? `<div class="ans" tabindex="-1">${answer}</div>` : wr ? '' : '<p class="tip">Торкнися або змахни в будь-який бік</p>'}`, o || wr ? '' : 'data-act="reveal"')}
 <div class="acts">${acts}</div>
 <p class="keys">${wr ? 'Клавіша: Enter' : o ? 'Клавіші: ← знаю, → не знаю' : 'Клавіша: пробіл – переклад'}</p></section>`;
@@ -2597,7 +2989,7 @@ function settings() {
 ${seg('lvl', LEVELS[lvl()], LEVELS.map(l => [l, l]))}<button class="btn quiet" data-act="test">Пройти тест на рівень</button>
 ${lvl() ? flip('data-low id="s-low"', low(), `Повторювати вивчене з ${LEVELS[lvl() - 1]}`, `нові слова – лише з ${LEVELS[lvl()]}`) : ''}
 <h3>Навіщо тобі німецька? Ці теми йдуть першими</h3>${aimChips()}</section>
-<section class="box">${boxHead(drawn('Vielfalt'), 'Теми')}<p class="soft">Вимкнена тема зникає з навчання, списків і саду. Її прогрес зберігається: увімкни тему, і все повернеться. Теми однакові на всіх рівнях, кількість слів – для обраного.</p><div class="picks">${topicFlips()}</div></section>
+<section class="box">${boxHead(drawn('Vielfalt'), 'Теми')}<p class="soft">Вимкнена тема зникає з навчання, списків і саду. Її прогрес зберігається: увімкни тему, і все повернеться. Тут теми обраного рівня.</p><div class="picks">${topicFlips()}</div></section>
 <section class="box">${boxHead(drawn('sich vorbereiten'), 'Навчання')}
 <h3>Слів у раунді</h3>${seg('round', opt('round'), [[5, '5'], [10, '10'], [15, '15'], [20, '20']])}
 <h3>Ціль: карток на день</h3>${seg('goal', opt('goal'), [[10, '10'], [20, '20'], [30, '30'], [50, '50']])}
@@ -2636,7 +3028,7 @@ function pickLevel(i) {
   setOpt('lvl', LEVELS[i]);
 }
 // усі слова рівня вже почато: час запропонувати наступний
-const ready = () => { const l = S.words.filter(w => rankOf(w) === lvl() && !hidden(topicOf(w))); return lvl() < 4 && l.length > 0 && l.every(w => w.n); };
+const ready = () => { const l = S.words.filter(w => rankOf(w) === lvl() && !hidden(topicOf(w))); return lvl() < 5 && l.length > 0 && l.every(w => w.n); };
 
 // слово є в наборі, але сховане через рівень або вимкнену тему: додаємо його до навчання
 function bring(w) {
@@ -2696,7 +3088,7 @@ function askNext() {
 }
 function test() {
   ses = null; quiz = { at: lvl(), got: LEVELS.map(() => [0, 0]), used: [], right: [], miss: [], done: false };
-  if (!opt('lvl')) quiz.at = 2;
+  if (!opt('lvl')) quiz.at = 3;
   askNext();
   if (view() !== 'learn') location.hash = '#learn';
   render(); scrollTo(0, 0);
@@ -2714,11 +3106,11 @@ function step() {
   const { got, used } = quiz, part = i => got[i][0] / got[i][1], ok = i => got[i][1] > 0 && part(i) >= .8;
   const bad = LEVELS.findIndex((_, i) => got[i][1] > 0 && !ok(i)), top = LEVELS.findLastIndex((_, i) => ok(i));
   let to = -1;
-  if (bad < 0) to = top < 4 ? top + 1 : -1;                 // досі все знає: вище
-  else if (bad > 0 && !got[bad - 1][1]) to = bad - 1;       // забагато незнайомих: нижче
+  if (bad < 0) to = top < 5 ? top + 1 : -1;                 // досі все знає: вище
+  else if (bad > 0 && !got[bad - 1][1]) to = bad - (got[bad][0] || bad < 2 || got[bad - 2][1] ? 1 : 2);   // забагато незнайомих: нижче, а якщо не знає жодного – одразу на два
   else if (bad > 0) to = [bad - 1, bad].filter(i => got[i][1] < 2 * BLOCK && part(i) > .5 && part(i) < 1).sort((x, y) => Math.abs(part(x) - .8) - Math.abs(part(y) - .8))[0] ?? -1;
   if (to >= 0 && used.length + BLOCK <= LIMIT) quiz.at = to;
-  else Object.assign(quiz, { done: true, level: bad >= 0 ? bad : Math.min(4, top + 1) });
+  else Object.assign(quiz, { done: true, level: bad >= 0 ? bad : Math.min(5, top + 1) });
 }
 // знайомі слова одразу стають на 80% і за тиждень прийдуть на перевірку, незнайомі підуть у перші раунди
 function take() {
@@ -2737,7 +3129,7 @@ ${deck('card', `<div id="focus" tabindex="-1"><p class="ask">Що означає
 <div class="acts by-gap">${opts.map(j => `<button class="btn quiet" data-act="answer" data-id="${j}">${esc(short(START[j][2]))}</button>`).join('')}<button class="btn hard one" data-act="answer" data-id="">Не знаю</button></div></section>`;
 }
 function quizEnd() {
-  const { got, level } = quiz, below1 = level > 2 || opt('low') === 'on' || !S.hi && !S.words.some(w => w.n), mine = l => l.filter(i => META[i].l === level || META[i].l === level - 1 && below1), right = mine(quiz.right), miss = mine(quiz.miss), below = level > 0 && got[level - 1][1] > 0, top = level === 4 && got[4][1] && got[4][0] / got[4][1] >= .8;
+  const { got, level } = quiz, below1 = level > 3 || opt('low') === 'on' || !S.hi && !S.words.some(w => w.n), mine = l => l.filter(i => META[i].l === level || META[i].l === level - 1 && below1), right = mine(quiz.right), miss = mine(quiz.miss), below = level > 0 && got[level - 1][1] > 0, top = level === 5 && got[5][1] && got[5][0] / got[5][1] >= .8;
   const lead = top ? 'Ти знаєш майже все, що ми спитали. Лишаються рідкісні слова.' : below ? `Слова ${LEVELS[level - 1]} ти вже добре знаєш.` : level ? 'Саме тут починаються незнайомі слова.' : 'Візьмемо найпотрібніші слова й від них підемо далі.';
   return `<section class="end quizend">${catSit()}<h1 id="focus" tabindex="-1">Починаємо зі слів ${LEVELS[level]}</h1><p class="lead soft">${lead}</p>
 <ul class="gains">${got.map(([ok, all], i) => all ? `<li><span>Слова ${LEVELS[i]}</span><i><b style="width:${ok / all * 100}%"></b></i><strong>${ok} з ${all}</strong></li>` : '').join('')}</ul>
@@ -2747,14 +3139,14 @@ function quizEnd() {
 
 /* ---------- перший запуск ---------- */
 // людина каже, який рівень уже має, а вчить слова наступного
-const ASK = [['З нуля', 'ще майже нічого не знаю'], ['A1', 'знаю основи'], ['A2', 'розумію прості фрази'], ['B1', 'порозуміюся в щоденних справах'], ['B2 і вище', 'говорю вільно, але бракує слів']];
+const ASK = [['З нуля', 'ще нічого не знаю'], ['A0', 'вітаюся, знаю цифри й кольори'], ['A1', 'знаю основи'], ['A2', 'розумію прості фрази'], ['B1', 'порозуміюся в щоденних справах'], ['B2 і вище', 'говорю вільно, але бракує слів']];
 // новій людині – вітання, а тим, хто вже вчиться, – коротке пояснення, що змінилося
 const askLevel = () => {
   const old = S.hi || S.words.some(w => w.n);
   return `<section class="welcome"><div class="hello">${catSit()}<p class="bubble" lang="de">${old ? 'Neu!' : 'Hallo!'}</p></div>
-<h1>${old ? 'Який у тебе рівень?' : 'Привіт! Який у тебе рівень німецької?'}</h1><p class="lead soft">${old ? `Слів стало ${START.length}, від A1 до C1. Вкажи рівень, і нові слова будуть саме для тебе. Твій прогрес лишається.` : 'Це «Слівце»: німецькі слова на кожен день. Під твій рівень підберемо, з чого почати.'}</p>
+<h1>${old ? 'Який у тебе рівень?' : 'Привіт! Який у тебе рівень німецької?'}</h1><p class="lead soft">${old ? `Слів стало ${START.length}, від A0 до C1. Вкажи рівень, і нові слова будуть саме для тебе. Твій прогрес лишається.` : 'Це «Слівце»: німецькі слова на кожен день. Під твій рівень підберемо, з чого почати.'}</p>
 <div class="levels">${ASK.map(([l, t], i) => `<button data-act="level" data-id="${i}"><b>${l}</b><span>${t}<em>вчитимеш слова ${LEVELS[i]}</em></span></button>`).join('')}</div>
-<button class="btn big quiet" data-act="test">Не знаю – пройти тест на 2&nbsp;хвилини</button>${old ? '<button class="say" data-act="level" data-id="2">Пізніше</button>' : ''}</section>`;
+<button class="btn big quiet" data-act="test">Не знаю – пройти тест на 2&nbsp;хвилини</button>${old ? '<button class="say" data-act="level" data-id="3">Пізніше</button>' : ''}</section>`;
 };
 const aimChips = () => `<div class="seg aims">${AIMS.map(([k, t]) => `<label><input type="checkbox" data-aim="${k}" id="aim-${k}" ${opt('aim').includes(k) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
 const welcome = () => `<section class="welcome"><div class="hello">${catSit()}<p class="bubble" lang="de">Super!</p></div>
@@ -3057,11 +3449,11 @@ async function telegram() {
 
 /* ---------- дії ---------- */
 const act = {
-  start: () => start(ses?.kind || 'cards'), write: () => start('write'), art: () => start('art'), gap: () => start('gap'), hear: () => start('hear'),
+  start: () => start(ses?.kind || 'cards'), write: () => start('write'), art: () => start('art'), gap: () => start('gap'), hear: () => start('hear'), pick: () => start('pick'),
   hardest() { S.topic = 'hard'; save(); start('cards'); },
   reveal: () => reveal(), choose, back, easy: () => rate(true), hard: () => rate(false), giveup: () => check(''),
   stop() { ses = null; if (TTS) speechSynthesis.cancel(); render(); scrollTo(0, 0); },
-  say: id => say(full(find(id || ses.q[0].id))), slow: id => say(full(find(id || ses.q[0].id)), false, true),
+  say: id => say(spoken(find(id || ses.q[0].id))), slow: id => say(spoken(find(id || ses.q[0].id)), false, true),
   festSay() { const [art, de] = fest() || []; if (de) say(full({ art, de })); },
   demo: () => say('Guten Tag! Schön, dass du da bist.'),
   mute() { mute = !mute; device('-mute', mute ? '1' : '0'); if (mute && TTS) speechSynthesis.cancel(); const b = $('[data-act=mute]'); b.innerHTML = mute ? MUTED : SOUND; b.setAttribute('aria-pressed', !mute); if (!mute) voice(); },
@@ -3103,7 +3495,7 @@ document.addEventListener('change', e => {
   else if (t.dataset.opt) { setOpt(t.dataset.opt, t.type === 'checkbox' ? on : isNaN(v) ? v : +v); if (t.dataset.opt === 'look') applyLook(); }
   else if (t.dataset.topic) {
     const id = t.dataset.topic;
-    if (!on && !S.words.some(w => topicOf(w) !== id && !hidden(topicOf(w)))) { t.checked = true; return toast('Залиш хоча б одну тему.'); }
+    if (!on && !S.words.some(w => topicOf(w) !== id && fits(w) && !hidden(topicOf(w)))) { t.checked = true; return toast('Залиш хоча б одну тему.'); }
     setOpt('hide', on ? opt('hide').filter(x => x !== id) : [...opt('hide'), id]); if (hidden(listTopic)) listTopic = 'all';
   }
   else if (t.id === 's-voice') { mute = !on; device('-mute', mute ? '1' : '0'); }

@@ -1,19 +1,22 @@
 /* ---------- раунд ---------- */
 let ses = null, query = '', sort = '', listTopic = 'all', editing = null;
 // з якого боку починає вправа: a – з німецької, b – з української, g – артикль, h – на слух
-const SIDE = { cards: 'a', write: 'b', gap: 'a', art: 'g', hear: 'h' };
+const SIDE = { cards: 'a', pick: 'a', write: 'b', gap: 'a', art: 'g', hear: 'h' };
 const FREE = d => d === 'g' || d === 'h';      // артиклі й диктант відсотків не змінюють
 const TYPED = k => k === 'write' || k === 'hear';
 // Черга нових слів (менше – раніше): власні, незнайомі з тесту, далі важливі для людини теми, потім решта.
+const topicOrder = new Map(GROUPS.map((g, i) => [g[0], i]));
 function turnOf() {
   const aim = aims();
-  return w => { const t = topicOf(w); return t === 'mine' ? -3 : chosen(w) ? -2 : aim.size && !aim.has(t) ? .7 : 0; };
+  // на A0 теми йдуть по черзі: спершу привітання, фрази й цифри
+  const step = lvl() ? () => 0 : t => topicOrder.get(t) * .25;
+  return w => { const t = topicOf(w); return t === 'mine' ? -3 : chosen(w) ? -2 : (aim.size && !aim.has(t) ? .7 : 0) + step(t); };
 }
 const newbies = pool => mix(pool.filter(w => !w.n), turnOf());
 function start(kind = 'cards') {
   if (!S.words.length) return openForm();
-  const size = opt('round'), pool = words4(topic()).filter(kind === 'art' ? w => w.art : kind === 'gap' ? hole : () => true);
-  if (!pool.length) return toast(kind === 'art' ? 'У цій темі немає іменників.' : 'У цій темі немає слів із прикладами.');
+  const size = opt('round'), pool = words4(topic()).filter(kind === 'art' ? w => w.art : kind === 'gap' ? hole : kind === 'pick' ? w => PICK.has(w.id) : kind === 'hear' ? w => !letter(w) : () => true);
+  if (!pool.length) return toast(kind === 'art' ? 'У цій темі немає іменників.' : kind === 'pick' ? 'У цій темі немає слів для цієї вправи. Спробуй іншу тему.' : 'У цій темі немає слів із прикладами.');
   const weak = w => w.bad && pct(w) < 60 ? -.5 : 0, turn = turnOf();
   const due = mix(pool.filter(isDue), weak), neu = newbies(pool), rest = mix(pool.filter(w => w.n && !isDue(w)), w => pct(w) / 25);
   const done = w => w['u' + SIDE[kind]] === day();   // сьогодні в цьому напрямку вже було
@@ -91,7 +94,7 @@ const whole = () => { const o = $('.ans').getBoundingClientRect().bottom - $('.a
 const focusWord = () => { ($('#t-word') || $('#focus'))?.focus({ preventScroll: true }); scrollTo(0, 0); };
 
 /* ---------- «напиши слово» й диктант ---------- */
-const plain = s => s.toLowerCase().trim().replace(/[.,!?]+$/, '').replace(/\s+/g, ' ').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+const plain = s => s.toLowerCase().trim().replace(/[.,!?]+$/, '').replace(/[’'`]/g, '').replace(/\s+/g, ' ').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
 function judge(typed, w) {
   const t = plain(typed), word = plain(w.de);
   if (t === plain(full(w))) return 'ok';
@@ -120,7 +123,7 @@ function check(typed) {
 /* ---------- вправи «артиклі» та «речення» ---------- */
 // де в прикладі стоїть слово (з урахуванням форми); null – не знайшли, тоді для «Речень» слово не беремо
 function hole(w) {
-  if (!w.ex) return null;
+  if (!w.ex || letter(w)) return null;
   const goal = plain(w.de.replace(/^sich /, ''));
   let best = null;
   for (const m of w.ex.matchAll(/[\p{L}-]+/gu)) {
@@ -138,6 +141,15 @@ function options(w) {
   const near = mix(S.words.filter(o => o.id !== w.id && sort3(o) === sort3(w) && plain(o.de) !== plain(w.de)), o => topicOf(o) === topicOf(w) ? 0 : fits(o) ? .6 : 2);
   return shuffle([w, ...near.slice(0, 3)]).map(o => o.id);
 }
+// «Картинка»: чотири різні малюнки, найперше з тієї самої теми
+function pictures(w) {
+  const seen = new Set([pic(w)]), out = [w.id];
+  for (const o of mix(S.words.filter(o => PICK.has(o.id)), o => topicOf(o) === topicOf(w) ? 0 : 2)) {
+    if (out.length === 4) break;
+    if (!seen.has(pic(o))) { seen.add(pic(o)); out.push(o.id); }
+  }
+  return shuffle(out);
+}
 // надійні підказки роду за закінченням
 const RULES = [['die', /(ung|heit|keit|schaft|tion|sion|tät)$/], ['das', /(chen|lein)$/], ['der', /(ismus|ling)$/]];
 function why(w) {
@@ -147,9 +159,10 @@ function why(w) {
 function choose(id) {
   if (!ses || ses.open) return;
   const w = find(ses.q[0].id), art = ses.kind === 'art', ok = art ? id === w.art : id === w.id;
-  ses.typed = art ? id : find(id)?.de || ''; ses.result = ok ? 'ok' : 'no'; ses.open = true;
+  ses.typed = art ? id : find(id)?.de || ''; ses.typedId = id; ses.result = ok ? 'ok' : 'no'; ses.open = true;
   if (art && ok) { if (TTS && !mute) say(full(w), true); return rate(true); }   // правильний артикль: одразу далі
-  render(); turn(); if (TTS && !mute) say(art ? full(w) : w.ex, true);
+  if (ses.kind === 'pick' && ok) return rate(true);
+  render(); turn(); if (TTS && !mute) say(art || ses.kind === 'pick' ? full(w) : w.ex, true);
   $('#go')?.focus({ preventScroll: true }); scrollTo(0, 0);
 }
 
@@ -164,7 +177,7 @@ function fly(easy, dx = 0) {
   const b = c.getBoundingClientRect(), g = c.cloneNode(true), to = (easy ? -1 : 1) * (innerWidth * .6 + b.width);
   g.removeAttribute('data-act'); g.querySelectorAll('[data-act],[id]').forEach(e => { e.removeAttribute('data-act'); e.removeAttribute('id'); });
   g.classList.add('ghost'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
-  const st = g.querySelector(easy ? '.know' : '.again'); if (st) { st.textContent = ses.kind === 'art' && easy ? full(find(ses.q[0].id)) : easy ? 'Знаю' : 'Ще раз'; st.style.opacity = 1; }
+  const st = g.querySelector(easy ? '.know' : '.again'); if (st) { st.textContent = (ses.kind === 'art' || ses.kind === 'pick') && easy ? full(find(ses.q[0].id)) : easy ? 'Знаю' : 'Ще раз'; st.style.opacity = 1; }
   Object.assign(g.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' });
   document.body.append(g);
   const end = () => g.remove();
@@ -230,6 +243,7 @@ function voice() {
   const c = TTS && ses?.q[0];
   if (!c) return;
   if (ses.kind === 'hear') { if (!ses.open) say(full(find(c.id)), true); return; }
-  if (!mute && ['cards', 'write'].includes(ses.kind) && (c.d === 'a' || ses.open)) say(full(find(c.id)), true);
+  if (ses.kind === 'pick') { if (!ses.open && (c.ear || !mute)) say(full(find(c.id)), true); return; }
+  if (!mute && ['cards', 'write'].includes(ses.kind) && (c.d === 'a' || ses.open)) say(spoken(find(c.id)), true);
 }
 const deHtml = w => `<span lang="de">${w.art ? `<span class="art ${w.art}">${w.art}</span> ` : ''}${esc(w.de)}</span>`;

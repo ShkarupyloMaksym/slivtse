@@ -1,5 +1,5 @@
 /* ---------- основа ---------- */
-const KEY = 'slivtse-v1', SET = 'lv-a1';
+const KEY = 'slivtse-v1', SET = 'lv-a0';
 const MAX = 5;                      // рівень 5 в обох напрямках – це 100%
 const GAIN = [1, .7, .5, .3, .1];   // рівень за правильну відповідь: з першої спроби +10%, з другої 7, далі 5, 3 і 1%
 const GAP = [1, 1, 2, 3, 7, 14];    // пауза в днях для 0, 20, 40, 60, 80 і 100%
@@ -37,12 +37,16 @@ const FIELDS = Object.keys(blank());
 const builtin = i => { const [art, de, uk, ex, exUk, emo] = START[i]; return { id: 'b' + i, art, de, uk, ex, exUk, ...(emo && { emo }) }; };
 const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ...blank() })), log: {} });
 // перехід зі старіших версій: власні слова, історія й прогрес лишаються, нові теми додаються
+const ZEROS = new Set(START.flatMap((x, i) => i < 1071 && META[i].l === 0 ? ['b' + i] : []));
 function upgrade(d, raw) {
-  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215, 'lv-851': 851 }[d.set] ?? 0;
+  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215, 'lv-851': 851, 'lv-a1': 1071 }[d.set] ?? 0;
   if (!d.set) {                     // перший набір (id s0…s29) замінюємо, його дані лишаємо в копії
     try { localStorage.setItem(KEY + '-a1', raw); } catch {}
     own = own.filter(w => !/^s\d+$/.test(w.id));
   }
+  // чотири слова перейшли з A1 в A0: хто їх уже вчить на A1, бачитиме їх і далі
+  const moved = d.set === 'lv-a1' && d.opt?.lvl === 'A1' ? own.filter(w => w.n && ZEROS.has(w.id)).map(w => w.id) : [];
+  if (moved.length) d = { ...d, opt: { ...d.opt, add: [...new Set([...d.opt.add || [], ...moved])] } };
   own = own.map(({ box, ...w }) => box === undefined ? w : { ...w, a: Math.min(MAX, box), b: 0 });
   return { ...d, set: SET, words: [...own, ...fresh().words.slice(from).filter(w => !own.some(o => full(o) === full(w)))] };
 }
@@ -50,7 +54,7 @@ function upgrade(d, raw) {
 function tidy(d) {
   if (d.opt && !d.opt.hide) {
     const off = Array.isArray(d.opt.off) ? d.opt.off : [];
-    d.opt = { ...d.opt, hide: [...GROUPS.filter(g => g[0].slice(0, 2) !== 'c1' && g[3].every(t => t === 'c1home' || off.includes(t))).map(g => g[0]), ...off.filter(t => t === 'mine')] };
+    d.opt = { ...d.opt, hide: [...GROUPS.filter(g => !/^[ac][01]/.test(g[0]) && g[3].every(t => t === 'c1home' || off.includes(t))).map(g => g[0]), ...off.filter(t => t === 'mine')] };
   }
   const sent = d.words?.find(w => w.de === 'überweisen' && w.uk === 'переказувати (гроші); направляти (до лікаря)');
   if (sent) sent.uk = 'переказувати (гроші)';   // виправлений переклад для тих, у кого слово вже збережено
@@ -102,22 +106,26 @@ const grow = (w, d, k) => { const v = after(w, d, k); touch(w, d); w[d] = v; };
 const slip = (w, d) => { if (touch(w, d)) w[d] = r1(Math.max(0, w[d] - 1)); };
 
 /* ---------- теми й рівні ---------- */
+// у літер вголос читаємо слово-приклад, а не саму літеру
+const letter = w => topicOf(w) === 'a0abc';
+const spoken = w => letter(w) ? w.ex : full(w);
 const metas = new Map(META.map((m, i) => ['b' + i, m]));
 const meta = w => metas.get(w.id);
 const topicOf = w => meta(w)?.t || 'mine';
 const rankOf = w => meta(w)?.l ?? -1;           // номер рівня, -1 – власне слово
-const lvl = () => { const i = LEVELS.indexOf(opt('lvl')); return i < 0 ? 2 : i; };
-const low = () => lvl() > 0 && (opt('low') ? opt('low') === 'on' : lvl() > 2);
+const lvl = () => { const i = LEVELS.indexOf(opt('lvl')); return i < 0 ? 3 : i; };
+const low = () => lvl() > 0 && (opt('low') ? opt('low') === 'on' : lvl() > 3);
 // Видно слова обраного рівня, а з попереднього – лише вже почате (і пропущене в тесті), щоб не забувалося. Інші рівні чекають, їхній прогрес цілий.
 const near = w => { const r = rankOf(w) - lvl(); return r === 0 || r === -1 && low(); };
 const chosen = w => opt('add').includes(w.id) || opt('first').includes(w.id) && near(w);
 const fits = w => !meta(w) || rankOf(w) === lvl() || chosen(w) || w.n > 0 && near(w);
-const TOPICS = [['all', 'Усі разом', 'Vielfalt'], ['hard', 'Складні', 'Aufwand'], ['mine', 'Мої слова', '#mine'], ...GROUPS];
+const TOPICS = [['all', 'Усі разом', 'Vielfalt'], ['hard', 'Складні', 'Aufwand'], ['mine', 'Мої слова', '#mine'], ...GROUPS, ['other', 'З інших рівнів', 'Vielfalt']];
+const here = t => HERE[lvl()].has(t);          // тема є на обраному рівні
 const topicName = t => TOPICS.find(x => x[0] === t)[1];
 const hidden = t => opt('hide').includes(t);
 const visible = () => S.words.filter(w => chosen(w) || !hidden(topicOf(w)) && fits(w));
 const isHard = w => w.bad > 1 && pct(w) < 70;
-const words4 = t => t === 'all' ? visible() : t === 'hard' ? visible().filter(isHard) : S.words.filter(w => topicOf(w) === t && fits(w));
+const words4 = t => t === 'all' ? visible() : t === 'hard' ? visible().filter(isHard) : t === 'other' ? visible().filter(w => meta(w) && !here(topicOf(w))) : t !== 'mine' && !here(t) ? [] : S.words.filter(w => topicOf(w) === t && fits(w));
 const aims = () => new Set(AIMS.filter(([k]) => opt('aim').includes(k)).flatMap(a => a[2]));
 // після «Усі разом» ідуть важливі для людини теми, далі решта
 const topics = () => {
