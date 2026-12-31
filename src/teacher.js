@@ -1,12 +1,14 @@
 /* ---------- учитель: «Чому?», листи й власний текст ---------- */
 // Відповідає Claude через /api/teacher. Коштує грошей, тому потрібен код доступу, а на тиждень є спільний запас.
 const TEACH = { limit: 'Запас учителя на цей тиждень вичерпано. У понеділок буде новий.', busy: 'Зараз забагато запитів. Спробуй за хвилину.', german: 'Тут поки немає відповіді німецькою на це завдання.' };
+let stock = null;                                // скільки відсотків тижневого запасу лишилося, каже кожна відповідь
 async function teach(kind, data) {
   let res = null, d = null;
   try {
     res = await fetch(API + '/api/teacher', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, code, lang: LANG, lvl: LEVELS[lvl()], ...data }), signal: AbortSignal.timeout(58000) });
     d = await res.json();
   } catch {}
+  if (d?.left !== undefined) stock = d.left;
   if (res?.ok && d) return d;
   if (res?.status === 401) saveCode('');
   return { err: res?.status === 401 ? 'code' : TEACH[d?.error] || (res?.status === 429 ? TEACH.busy : 'Учитель не відповів. Перевір інтернет і спробуй ще раз.') };
@@ -77,18 +79,18 @@ const papers = () => { try { return JSON.parse(device('-letters') || '{}'); } ca
 const keepPaper = (id, v) => { const all = papers(); device('-letters', JSON.stringify({ ...all, [id]: { ...all[id], ...v } })); };
 const CRIT = ['Завдання виконано', 'Побудова тексту', 'Слова', 'Граматика й правопис'], LETTER_OK = 60;
 const totalOf = m => m.reduce((s, x) => s + x, 0) * 5;
-const lettersHere = () => LETTERS.filter(t => t.lv === LEVELS[lvl()]);
+const lettersHere = () => LETTERS.filter(t => t.lv === LEVELS[lvl()]), letterNow = () => lettersHere().find(t => t.id === paper) || lettersHere()[0];
 let paper = device('-paper'), reading = '', shownUk = false;   // paper – відкрите завдання, reading – яке зараз читає вчитель
 function letters() {
   const all = papers();
   return sub('Листи', `<p class="lead">Завдання такі, як на іспитах Goethe, telc і DTZ. Учитель поставить бали, пояснить помилки й порадить слова.</p>
 ${group(lettersHere().map(t => line(t.name, { act: 'letter', id: t.id, sub: `приблизно ${words(t.n)}`, val: S.lt?.[t.id] !== undefined ? `${S.lt[t.id]}%` : all[t.id]?.t ? 'чернетка' : '' })).join(''))}
-<p class="note">Залік – від ${LETTER_OK}%. Оцінка приблизна: штучний інтелект може помилятися.</p>`, 'practice');
+<p class="note">Залік – від ${LETTER_OK}%. Оцінка приблизна: штучний інтелект може помилятися.${stock === null ? '' : ` Запас учителя на цей тиждень: ${stock}%.`}</p>`, 'practice');
 }
 function openLetter(id) { paper = id; device('-paper', id); shownUk = false; location.hash = '#letter'; }
 const enough = (n, t) => `${n} з ${words(t.n)}`;
 function letterPage() {
-  const t = lettersHere().find(t => t.id === paper) || lettersHere()[0];
+  const t = letterNow();
   if (!t) return letters();
   const { t: text = '', r } = papers()[t.id] || {}, busy = reading === t.id;
   return sub(t.name, `<div class="cur task"><p lang="de">${esc(t.de)}</p><ul lang="de">${t.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${shownUk ? `<p class="soft">${esc(t.uk)}</p>` : '<button class="say" data-act="letterUk">Переклад завдання</button>'}</div>
@@ -113,7 +115,7 @@ ${r.words.length ? `<h2 class="cap">Слова для цієї теми</h2><div
 <button class="btn quiet" data-act="letterAgain">Виправити й перевірити ще раз</button></section>`;
 }
 async function sendLetter() {
-  const t = lettersHere().find(t => t.id === paper), text = $('#l-text').value.trim(), n = tokens(text).length, no = m => { $('#l-err').textContent = m; $('#l-text').focus(); };
+  const t = letterNow(), text = $('#l-text').value.trim(), n = tokens(text).length, no = m => { $('#l-err').textContent = m; $('#l-text').focus(); };
   if (!t || reading) return;
   if (n < t.n / 3) return no(`Напиши ще трохи: треба приблизно ${words(t.n)}.`);
   keepPaper(t.id, { t: text });
@@ -126,7 +128,7 @@ async function sendLetter() {
       keepPaper(t.id, { r: { ...r, of: text, kept: keepRules(rules) } });
       S.lt = { ...S.lt, [t.id]: Math.max(S.lt?.[t.id] || 0, p) }; S.log[day()] = { ...l, r: l.r + 1 }; save();
     }
-    if (view() !== 'letter' || paper !== t.id) return !d.err && toast('Лист перевірено. Відповідь чекає в «Листах».');
+    if (view() !== 'letter' || letterNow() !== t) return !d.err && toast('Лист перевірено. Відповідь чекає в «Листах».');
     render();
     if (d.err === 'code') return askCode(sendLetter, true);
     if (d.err) $('#l-err').textContent = d.err; else { const e = $('.graded'); scrollTo({ top: e.getBoundingClientRect().top + scrollY - 70, behavior: still.matches ? 'instant' : 'smooth' }); }
@@ -135,15 +137,15 @@ async function sendLetter() {
 document.addEventListener('submit', e => { if (e.target.id === 'l-form') { e.preventDefault(); sendLetter(); } });
 document.addEventListener('input', e => {
   if (e.target.id !== 'l-text') return;
-  const t = lettersHere().find(t => t.id === paper) || lettersHere()[0];
+  const t = letterNow();
   keepPaper(t.id, { t: e.target.value }); $('#l-n').textContent = enough(tokens(e.target.value).length, t); $('#l-err').textContent = '';
 });
-const letterAgain = () => { keepPaper(paper, { r: null }); render(); $('#l-text')?.focus({ preventScroll: true }); };
+const letterAgain = () => { keepPaper(letterNow().id, { r: null }); render(); $('#l-text')?.focus({ preventScroll: true }); };
 function letterWords() {
-  const { r } = papers()[paper] || {};
+  const { id } = letterNow(), { r } = papers()[id] || {};
   if (!r) return;
   const n = addCards(r.words).length;
-  keepPaper(paper, { r: { ...r, added: true } }); save(); render();
+  keepPaper(id, { r: { ...r, added: true } }); save(); render();
   toast(`${words(n)} додано. Вони прийдуть у найближчих уроках.`);
 }
 // картки від учителя стають власними словами, а слова з набору просто вмикаємо; повертає всі ці слова

@@ -17,6 +17,9 @@ export const fix = [
 export const topics = { b1job: 'Finding a job', b1work: 'At work', b1docs: 'Papers and offices', b1rent: 'Renting a flat', b1doctor: 'At the doctor’s', b1money: 'Money and shopping', b1road: 'Travel and weather', b1tech: 'Tech and internet', b1food: 'Food and home', b1feel: 'Feelings and people', b1news: 'News and society', b1act: 'Decisions', b1cause: 'Causes and effects', b1link: 'Linking words', b1conj: 'Conjunctions', b1env: 'Environment', b1media: 'Film and media', b1hotel: 'Travel and hotels', b1char: 'What are you like?', b1cook: 'Cooking and eating out', b1verb: 'Useful verbs', b1core: 'Core words 1', b1core2: 'Core words 2', b1core3: 'Core words 3', b1link2: 'Words for talking 1', b1link3: 'Words for talking 2', b1noun: 'Key ideas 1', b1noun2: 'Key ideas 2', b1adj: 'What is he like?', b1adj2: 'What is it like?', b1house: 'Things at home', b1office: 'Office and pay', b1people: 'People around you', b1body: 'Body and hospital', b1town: 'In town', b1digital: 'Computer and phone', b1school: 'School and courses', b1food2: 'Kitchen and café', b1free: 'Games, parties, sport', b1nature: 'Nature and animals', b1society: 'State and people', b1do: 'Everyday verbs 1', b1do2: 'Everyday verbs 2', b1do3: 'Everyday verbs 3', b1do4: 'Everyday verbs 4', b1do5: 'Everyday verbs 5', b1do6: 'Everyday verbs 6' };
 export const aims = { work: 'Work', docs: 'Paperwork and daily life', exam: 'Studies and exams', life: 'Talking and free time' };
 export const runs = Object.fromEntries(`
+Запас учителя на цей тиждень|Teacher’s allowance left this week
+Торкнися підкресленого, щоб побачити переклад|Tap an underlined word to see its translation
+Послухати текст|Listen to the text
 Зарахувати|Count it
 Листи|Letters
 завдання як на іспиті й перевірка|exam-style tasks, checked for you

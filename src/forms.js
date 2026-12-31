@@ -41,8 +41,7 @@ function umlaut(s) {
   return m ? s.slice(0, m.index) + ({ a: 'ä', o: 'ö', u: 'ü', A: 'Ä', O: 'Ö', U: 'Ü', au: 'äu' }[m[0]]) + s.slice(m.index + m[0].length) : s;
 }
 // уся форма множини: die Fälle; порожньо, якщо множини немає
-function plural(de) {
-  const k = PLURAL.get(de);
+function plural(de, k = PLURAL.get(de)) {
   if (!k || /^(Sg|Pl)/.test(k)) return '';
   if (k[0] === '=') return k.slice(1);
   const e = k.replace(/^¨?-?/, '');
@@ -72,7 +71,7 @@ const IST = /^(abbiegen|abfahren|abhauen|ablaufen|abreisen|abstürzen|anbrennen|
 // [він робить, він робив, частка префікса, дієприкметник]
 function conjugate(v) {
   if (v === 'reinhängen') return ['hängt', 'hängte', 'rein', 'reingehängt'];
-  const p = !WHOLE.test(v) && !IRREG[v] && PARTS.find(x => v.startsWith(x) && /^.{2,}(en|ern|eln|un)$/.test(v.slice(x.length)));
+  const p = !WHOLE.test(v) && !IRREG[v] && PARTS.find(x => v.startsWith(x) && /^(.{2,}(en|ern|eln)|tun|sein)$/.test(v.slice(x.length)));
   if (p) { const [a, b, , c] = conjugate(v.slice(p.length)); return [a, b, p, p + c]; }
   if (IRREG[v]) { const [a, b, c] = IRREG[v]; return [a, b, '', c]; }
   const g = !OWN_GE.test(v) && v.match(GLUED)?.[0], rest = g && v.slice(g.length);

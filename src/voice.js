@@ -70,13 +70,33 @@ async function say(text, auto, slow, pack, next) {
 }
 const sayWord = (w, auto, slow) => say(spoken(w), auto, slow, packOf(w));
 const sayEx = (w, auto, slow) => say(w.ex, auto, slow, packOf(w));
-// голос телефона
+// голос телефона; з тих, що є, беремо жіночий чи чоловічий, як вибрала людина
 let utter;
+const HE = /\b(markus|viktor|yannick|stefan|conrad|killian|hans|martin|florian|male)\b/i;
+const dumb = () => speechSynthesis.getVoices().length > 0 && !voices().length;
+function phrase1(text, slow) {
+  const u = new SpeechSynthesisUtterance(text), l = voices().sort((a, b) => /^de[-_]DE/i.test(b.lang) - /^de[-_]DE/i.test(a.lang)), v = l.find(x => HE.test(x.name) === (opt('voice') === 'm')) || l[0];
+  u.lang = 'de-DE'; u.rate = slow ? .5 : opt('rate') * .9; if (v) u.voice = v;
+  return u;
+}
+// довгий текст – речення за реченням; друге натискання зупиняє
+function speakAll(text) {
+  const stop = pressed?.classList.contains('talking');
+  quiet();
+  if (stop) return;
+  if (dumb()) return toast('На цьому пристрої немає німецького голосу. Його можна додати в налаштуваннях системи.');
+  const l = text.match(/[^.!?\n]+[.!?]*/g).filter(s => /\p{L}/u.test(s)), me = turnNo, go = i => {
+    if (me !== turnNo) return;
+    if (i >= l.length) return voiceBtn(false);
+    const u = utter = phrase1(l[i].trim()); u.onstart = () => { if (me === turnNo) voiceBtn(true); }; u.onend = () => go(i + 1); u.onerror = () => { if (me === turnNo) voiceBtn(false); };
+    speechSynthesis.speak(u);
+  };
+  go(0);
+}
 function speak(text, auto, slow, again) {
   if (!TTS) { if (!auto) toast('Для цього запису ще немає, а голосу на пристрої теж.'); return false; }
-  const all = speechSynthesis.getVoices(), de = voices(), v = de.find(x => /^de[-_]DE/i.test(x.lang)) || de[0];
-  if (all.length && !v) { if (!auto) toast('На цьому пристрої немає німецького голосу. Його можна додати в налаштуваннях системи.'); return false; }
-  const u = utter = new SpeechSynthesisUtterance(text), me = turnNo; u.lang = 'de-DE'; u.rate = slow ? .5 : opt('rate') * .9; if (v) u.voice = v;
+  if (dumb()) { if (!auto) toast('На цьому пристрої немає німецького голосу. Його можна додати в налаштуваннях системи.'); return false; }
+  const u = utter = phrase1(text, slow), me = turnNo;
   u.onstart = () => { clearTimeout(waitVoice); if (me === turnNo) voiceBtn(true); };
   u.onend = () => { if (utter === u && me === turnNo) voiceBtn(false); };
   u.onerror = e => { clearTimeout(waitVoice); if (utter === u) voiceBtn(false); if (!auto && !/cancel|interrupt/.test(e.error)) toast('Не вдалося озвучити слово.'); };

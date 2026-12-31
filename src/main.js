@@ -8,7 +8,7 @@ const act = {
   conjSay: () => conjTell(conj.q[0].i),
   say: (id, slow) => { const s = !id && (ses || les)?.q[0], w = find(id || s?.id); if (w) /^(echo|copy)$/.test(s?.k) ? sayEx(w, false, slow) : sayWord(w, false, slow); }, slow: id => act.say(id, true),
   deaf: () => deaf(), lesson, lesDo, lesNext, lesStop, lesFix, lesKnew, lesTile, lesMore, gloss, lineSay, lesGive: () => lesDo(''),
-  why: askWhy, letter: openLetter, letterUk() { shownUk = true; render(); }, letterAgain, letterWords, textMore, textNew, textStart, code: () => askCode(),
+  why: askWhy, letter: openLetter, letterUk() { shownUk = true; render(); }, letterAgain, letterWords, textMore, textNew, textStart, textGloss, textSay, code: () => askCode(),
   siftStart, siftYes: () => siftDo(true), siftNo: () => siftDo(false), siftFlip, siftStop, siftMore,
   step: openStep, levels: openLevels, week: openWeek, topics: openTopics, toNow: () => toNow(),
   phrase: openPhrase, phraseSay, phraseShare, phraseLearn,
@@ -84,6 +84,7 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('hashchange', () => {
   if (skipHash) { skipHash = false; return; }
+  quiet();
   if (starting) return;
   const v = view(), was = shownView, dir = UP[v] === was ? 'push' : UP[was] === v ? 'pop' : '';
   const draw = () => { render(); if (v !== 'learn' || inside()) scrollTo(0, 0); };

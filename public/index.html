@@ -136,6 +136,7 @@ select.field{appearance:none;padding-right:34px;text-overflow:ellipsis;backgroun
 #l-form{margin-top:18px}#l-form textarea,#r-form textarea{padding:14px 16px;font-size:17px;line-height:1.45;resize:vertical}#l-form textarea[readonly]{opacity:.6}#r-form{margin-top:16px}
 .graded{margin-top:26px;text-align:center}.graded .ring{margin:0 auto 12px}.graded>*:not(.ring,h2:first-of-type,.lead){text-align:left}.graded .li .meter{width:96px;flex:none}.graded .btn{margin-top:16px;text-align:center!important}.graded .btn+.btn{margin-top:10px}
 .mail{padding:16px 18px;border-radius:18px;background:var(--sub);font-size:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.mail mark{border-radius:5px;background:var(--badt);color:inherit;box-shadow:inset 0 -2px 0 var(--bad)}
+.read{margin-top:18px}.read .gl{padding:0;font:inherit;font-weight:600}.gi{margin-left:5px;padding:1px 7px;border-radius:7px;background:var(--tint);font-size:15px;white-space:normal}.read+.say{margin:4px 0 0 -4px}
 .fixes{margin:0;padding:0;list-style:none}.fixes li{padding:12px 0;border-top:1px solid var(--line)}.fixes li:first-child{border:0;padding-top:0}.fixes p{line-height:1.4}.fixes s{color:var(--soft);text-decoration-color:var(--bad)}.fixes .soft{font-size:15px}
 .ex{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);line-height:1.4;font-size:18px}.ex+.soft{margin-top:4px;font-size:15px}
 .verb{margin-top:6px;font-size:15px;color:var(--gold)}
@@ -4570,13 +4571,33 @@ async function say(text, auto, slow, pack, next) {
 }
 const sayWord = (w, auto, slow) => say(spoken(w), auto, slow, packOf(w));
 const sayEx = (w, auto, slow) => say(w.ex, auto, slow, packOf(w));
-// голос телефона
+// голос телефона; з тих, що є, беремо жіночий чи чоловічий, як вибрала людина
 let utter;
+const HE = /\b(markus|viktor|yannick|stefan|conrad|killian|hans|martin|florian|male)\b/i;
+const dumb = () => speechSynthesis.getVoices().length > 0 && !voices().length;
+function phrase1(text, slow) {
+  const u = new SpeechSynthesisUtterance(text), l = voices().sort((a, b) => /^de[-_]DE/i.test(b.lang) - /^de[-_]DE/i.test(a.lang)), v = l.find(x => HE.test(x.name) === (opt('voice') === 'm')) || l[0];
+  u.lang = 'de-DE'; u.rate = slow ? .5 : opt('rate') * .9; if (v) u.voice = v;
+  return u;
+}
+// довгий текст – речення за реченням; друге натискання зупиняє
+function speakAll(text) {
+  const stop = pressed?.classList.contains('talking');
+  quiet();
+  if (stop) return;
+  if (dumb()) return toast('На цьому пристрої немає німецького голосу. Його можна додати в налаштуваннях системи.');
+  const l = text.match(/[^.!?\n]+[.!?]*/g).filter(s => /\p{L}/u.test(s)), me = turnNo, go = i => {
+    if (me !== turnNo) return;
+    if (i >= l.length) return voiceBtn(false);
+    const u = utter = phrase1(l[i].trim()); u.onstart = () => { if (me === turnNo) voiceBtn(true); }; u.onend = () => go(i + 1); u.onerror = () => { if (me === turnNo) voiceBtn(false); };
+    speechSynthesis.speak(u);
+  };
+  go(0);
+}
 function speak(text, auto, slow, again) {
   if (!TTS) { if (!auto) toast('Для цього запису ще немає, а голосу на пристрої теж.'); return false; }
-  const all = speechSynthesis.getVoices(), de = voices(), v = de.find(x => /^de[-_]DE/i.test(x.lang)) || de[0];
-  if (all.length && !v) { if (!auto) toast('На цьому пристрої немає німецького голосу. Його можна додати в налаштуваннях системи.'); return false; }
-  const u = utter = new SpeechSynthesisUtterance(text), me = turnNo; u.lang = 'de-DE'; u.rate = slow ? .5 : opt('rate') * .9; if (v) u.voice = v;
+  if (dumb()) { if (!auto) toast('На цьому пристрої немає німецького голосу. Його можна додати в налаштуваннях системи.'); return false; }
+  const u = utter = phrase1(text, slow), me = turnNo;
   u.onstart = () => { clearTimeout(waitVoice); if (me === turnNo) voiceBtn(true); };
   u.onend = () => { if (utter === u && me === turnNo) voiceBtn(false); };
   u.onerror = e => { clearTimeout(waitVoice); if (utter === u) voiceBtn(false); if (!auto && !/cancel|interrupt/.test(e.error)) toast('Не вдалося озвучити слово.'); };
@@ -4638,8 +4659,7 @@ function umlaut(s) {
   return m ? s.slice(0, m.index) + ({ a: 'ä', o: 'ö', u: 'ü', A: 'Ä', O: 'Ö', U: 'Ü', au: 'äu' }[m[0]]) + s.slice(m.index + m[0].length) : s;
 }
 // уся форма множини: die Fälle; порожньо, якщо множини немає
-function plural(de) {
-  const k = PLURAL.get(de);
+function plural(de, k = PLURAL.get(de)) {
   if (!k || /^(Sg|Pl)/.test(k)) return '';
   if (k[0] === '=') return k.slice(1);
   const e = k.replace(/^¨?-?/, '');
@@ -4669,7 +4689,7 @@ const IST = /^(abbiegen|abfahren|abhauen|ablaufen|abreisen|abstürzen|anbrennen|
 // [він робить, він робив, частка префікса, дієприкметник]
 function conjugate(v) {
   if (v === 'reinhängen') return ['hängt', 'hängte', 'rein', 'reingehängt'];
-  const p = !WHOLE.test(v) && !IRREG[v] && PARTS.find(x => v.startsWith(x) && /^.{2,}(en|ern|eln|un)$/.test(v.slice(x.length)));
+  const p = !WHOLE.test(v) && !IRREG[v] && PARTS.find(x => v.startsWith(x) && /^(.{2,}(en|ern|eln)|tun|sein)$/.test(v.slice(x.length)));
   if (p) { const [a, b, , c] = conjugate(v.slice(p.length)); return [a, b, p, p + c]; }
   if (IRREG[v]) { const [a, b, c] = IRREG[v]; return [a, b, '', c]; }
   const g = !OWN_GE.test(v) && v.match(GLUED)?.[0], rest = g && v.slice(g.length);
@@ -7181,12 +7201,14 @@ LETTERS.forEach((t, i) => { t.id = `${t.lv}.${i - LETTERS.findIndex(o => o.lv ==
 /* ---------- учитель: «Чому?», листи й власний текст ---------- */
 // Відповідає Claude через /api/teacher. Коштує грошей, тому потрібен код доступу, а на тиждень є спільний запас.
 const TEACH = { limit: 'Запас учителя на цей тиждень вичерпано. У понеділок буде новий.', busy: 'Зараз забагато запитів. Спробуй за хвилину.', german: 'Тут поки немає відповіді німецькою на це завдання.' };
+let stock = null;                                // скільки відсотків тижневого запасу лишилося, каже кожна відповідь
 async function teach(kind, data) {
   let res = null, d = null;
   try {
     res = await fetch(API + '/api/teacher', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, code, lang: LANG, lvl: LEVELS[lvl()], ...data }), signal: AbortSignal.timeout(58000) });
     d = await res.json();
   } catch {}
+  if (d?.left !== undefined) stock = d.left;
   if (res?.ok && d) return d;
   if (res?.status === 401) saveCode('');
   return { err: res?.status === 401 ? 'code' : TEACH[d?.error] || (res?.status === 429 ? TEACH.busy : 'Учитель не відповів. Перевір інтернет і спробуй ще раз.') };
@@ -7257,18 +7279,18 @@ const papers = () => { try { return JSON.parse(device('-letters') || '{}'); } ca
 const keepPaper = (id, v) => { const all = papers(); device('-letters', JSON.stringify({ ...all, [id]: { ...all[id], ...v } })); };
 const CRIT = ['Завдання виконано', 'Побудова тексту', 'Слова', 'Граматика й правопис'], LETTER_OK = 60;
 const totalOf = m => m.reduce((s, x) => s + x, 0) * 5;
-const lettersHere = () => LETTERS.filter(t => t.lv === LEVELS[lvl()]);
+const lettersHere = () => LETTERS.filter(t => t.lv === LEVELS[lvl()]), letterNow = () => lettersHere().find(t => t.id === paper) || lettersHere()[0];
 let paper = device('-paper'), reading = '', shownUk = false;   // paper – відкрите завдання, reading – яке зараз читає вчитель
 function letters() {
   const all = papers();
   return sub('Листи', `<p class="lead">Завдання такі, як на іспитах Goethe, telc і DTZ. Учитель поставить бали, пояснить помилки й порадить слова.</p>
 ${group(lettersHere().map(t => line(t.name, { act: 'letter', id: t.id, sub: `приблизно ${words(t.n)}`, val: S.lt?.[t.id] !== undefined ? `${S.lt[t.id]}%` : all[t.id]?.t ? 'чернетка' : '' })).join(''))}
-<p class="note">Залік – від ${LETTER_OK}%. Оцінка приблизна: штучний інтелект може помилятися.</p>`, 'practice');
+<p class="note">Залік – від ${LETTER_OK}%. Оцінка приблизна: штучний інтелект може помилятися.${stock === null ? '' : ` Запас учителя на цей тиждень: ${stock}%.`}</p>`, 'practice');
 }
 function openLetter(id) { paper = id; device('-paper', id); shownUk = false; location.hash = '#letter'; }
 const enough = (n, t) => `${n} з ${words(t.n)}`;
 function letterPage() {
-  const t = lettersHere().find(t => t.id === paper) || lettersHere()[0];
+  const t = letterNow();
   if (!t) return letters();
   const { t: text = '', r } = papers()[t.id] || {}, busy = reading === t.id;
   return sub(t.name, `<div class="cur task"><p lang="de">${esc(t.de)}</p><ul lang="de">${t.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${shownUk ? `<p class="soft">${esc(t.uk)}</p>` : '<button class="say" data-act="letterUk">Переклад завдання</button>'}</div>
@@ -7293,7 +7315,7 @@ ${r.words.length ? `<h2 class="cap">Слова для цієї теми</h2><div
 <button class="btn quiet" data-act="letterAgain">Виправити й перевірити ще раз</button></section>`;
 }
 async function sendLetter() {
-  const t = lettersHere().find(t => t.id === paper), text = $('#l-text').value.trim(), n = tokens(text).length, no = m => { $('#l-err').textContent = m; $('#l-text').focus(); };
+  const t = letterNow(), text = $('#l-text').value.trim(), n = tokens(text).length, no = m => { $('#l-err').textContent = m; $('#l-text').focus(); };
   if (!t || reading) return;
   if (n < t.n / 3) return no(`Напиши ще трохи: треба приблизно ${words(t.n)}.`);
   keepPaper(t.id, { t: text });
@@ -7306,7 +7328,7 @@ async function sendLetter() {
       keepPaper(t.id, { r: { ...r, of: text, kept: keepRules(rules) } });
       S.lt = { ...S.lt, [t.id]: Math.max(S.lt?.[t.id] || 0, p) }; S.log[day()] = { ...l, r: l.r + 1 }; save();
     }
-    if (view() !== 'letter' || paper !== t.id) return !d.err && toast('Лист перевірено. Відповідь чекає в «Листах».');
+    if (view() !== 'letter' || letterNow() !== t) return !d.err && toast('Лист перевірено. Відповідь чекає в «Листах».');
     render();
     if (d.err === 'code') return askCode(sendLetter, true);
     if (d.err) $('#l-err').textContent = d.err; else { const e = $('.graded'); scrollTo({ top: e.getBoundingClientRect().top + scrollY - 70, behavior: still.matches ? 'instant' : 'smooth' }); }
@@ -7315,15 +7337,15 @@ async function sendLetter() {
 document.addEventListener('submit', e => { if (e.target.id === 'l-form') { e.preventDefault(); sendLetter(); } });
 document.addEventListener('input', e => {
   if (e.target.id !== 'l-text') return;
-  const t = lettersHere().find(t => t.id === paper) || lettersHere()[0];
+  const t = letterNow();
   keepPaper(t.id, { t: e.target.value }); $('#l-n').textContent = enough(tokens(e.target.value).length, t); $('#l-err').textContent = '';
 });
-const letterAgain = () => { keepPaper(paper, { r: null }); render(); $('#l-text')?.focus({ preventScroll: true }); };
+const letterAgain = () => { keepPaper(letterNow().id, { r: null }); render(); $('#l-text')?.focus({ preventScroll: true }); };
 function letterWords() {
-  const { r } = papers()[paper] || {};
+  const { id } = letterNow(), { r } = papers()[id] || {};
   if (!r) return;
   const n = addCards(r.words).length;
-  keepPaper(paper, { r: { ...r, added: true } }); save(); render();
+  keepPaper(id, { r: { ...r, added: true } }); save(); render();
   toast(`${words(n)} додано. Вони прийдуть у найближчих уроках.`);
 }
 // картки від учителя стають власними словами, а слова з набору просто вмикаємо; повертає всі ці слова
@@ -7340,14 +7362,15 @@ function addCards(l) {
 // Слова з набору впізнаємо самі в усіх формах (kaufte – kaufen, Häuser – Haus, rufe … an – anrufen), а з решти вибирає й перекладає вчитель.
 const STOP = new Set('der die das den dem des ein eine einen einem einer eines kein keine keinen keinem keiner keines ich mich mir du dich dir er ihn ihm sie ihr ihnen es wir uns euch man sich mein meine meinen meinem meiner meines dein deine deinen deinem deiner deines sein seine seinen seinem seiner seines unser unsere unseren unserem unserer unseres euer eure euren eurem eurer ihre ihren ihrem ihrer ihres dieser diese dieses diesen diesem jener jene jenes jeder jede jedes jeden jedem alle allen aller alles welcher welche welches welchen welchem wer was wen wem wo wie wann warum und oder aber denn sondern auch nur noch schon nicht nein ja im am zum zur vom beim ins ans aufs in an auf aus bei mit nach von vor zu über unter zwischen neben hinter für gegen ohne um durch seit bis während wegen trotz als wenn weil dass ob so da dort hier dann nun jetzt sehr mehr viel viele vielen wenig etwas nichts mal doch halt eben bin bist ist sind seid war warst waren wart gewesen wäre wären sei hat habe hast haben habt hatte hatten hattest gehabt hätte hätten wird werde wirst werden werdet wurde wurden worden geworden würde würden kann kannst können könnt konnte konnten könnte könnten muss musst müssen müsst musste mussten müsste will willst wollen wollt wollte wollten soll sollst sollen sollt sollte sollten darf darfst dürfen dürft durfte durften dürfte mag möchte möchten möchtest euro pro'.split(' '));
 const ENDS = ['', 'e', 'en', 'er', 'es', 'em'];
-function formIndex() {
+// words – слова набору й нові картки від учителя (у них форма множини – в полі fm)
+function formIndex(words) {
   const whole = new Map(), parted = new Map();
   const put = (map, f, x) => { const k = f.toLowerCase(), l = map.get(k); l ? l.push(x) : map.set(k, [x]); };
-  for (const w of S.words) {
+  for (const w of words) {
     const v = bare(w), add = (f, base) => put(whole, f, { w, base: !!base });
     if (letter(w) || / /.test(v)) continue;
     add(v, true);
-    if (w.art) { const p = plural(w.de); [v + 's', v + 'es', ...(p ? [p, p + 'n'] : [])].forEach(f => add(f)); continue; }
+    if (w.art) { const p = plural(w.de, w.fm); [v + 's', v + 'es', ...(p ? [p, p + 'n'] : [])].forEach(f => add(f)); continue; }
     if (!verbLike(w)) { if (v.length > 3) for (const e of ENDS) { add(v + e); for (const x of new Set([v, umlaut(v)])) { add(x + 'er' + e); add(x + 'st' + e); } } continue; }
     const [he, did, part, done] = conjugate(v), root = v.slice(part.length), stem = root.replace(/(?<=e[lr])n$|en$/, ''), soft = did.endsWith('e');
     const would = IRREG[root] ? umlaut(did) + (soft ? '' : 'e') : did;
@@ -7358,15 +7381,16 @@ function formIndex() {
   }
   return { whole, parted };
 }
-// яке слово набору стоїть у тексті: іменник – лише з великої літери, на початку речення – будь-яке; рівень нижчий – імовірніше
+// яке слово стоїть у тексті: іменник – лише з великої літери, на початку речення – будь-яке; рівень нижчий – імовірніше
 function wordAt(t, first, { whole }) {
   const l = whole.get(t.toLowerCase()) || [], big = /^\p{Lu}/u.test(t), rank = x => (big && !first === !!x.w.art ? 0 : 20) + (x.base ? 0 : 10) + rankOf(x.w);
   return l.filter(x => big || !x.w.art).sort((a, b) => rank(a) - rank(b))[0]?.w;
 }
-function readText(text) {
-  const forms = formIndex(), found = new Set(), more = new Set(); let all = 0, known = 0;
-  for (const line of text.split(/[.!?\n]+/)) {
-    const l = [...line.matchAll(/\p{L}+(?:[-’']\p{L}+)*|[,;:]/gu)].map(m => m[0]), used = new Set();
+// must – слова, які показуємо, хоч вони й нижчого рівня; spots – де в тексті стоять незнайомі слова
+function readText(text, cards = [], must = new Set()) {
+  const forms = formIndex([...cards.map((c, i) => ({ ...c, id: cardKey(i) })), ...S.words]), found = new Set(), more = new Set(), spots = []; let all = 0, known = 0;
+  for (const line of text.matchAll(/[^.!?\n]+/g)) {
+    const m = [...line[0].matchAll(/\p{L}+(?:[-’']\p{L}+)*|[,;:]/gu)], l = m.map(x => x[0]), used = new Set();
     l.forEach((t, i) => {
       if (/^[,;:]$/.test(t)) return;
       all++;
@@ -7374,25 +7398,34 @@ function readText(text) {
       const end = l.findIndex((x, j) => j > i && /^[,;:]$/.test(x)), rest = l.slice(i + 1, end < 0 ? undefined : end);
       const two = (forms.parted.get(t.toLowerCase()) || []).find(x => rest.includes(x.part)), w = two?.w || !STOP.has(t.toLowerCase()) && wordAt(t, i === 0, forms);
       if (two) used.add(i + 1 + rest.lastIndexOf(two.part));
-      if (w) w.n || w.k === 1 || meta(w) && rankOf(w) < lvl() && w.k !== 2 ? known++ : found.add(w.id);
+      if (w && !must.has(w.id) && (w.n || w.k === 1 || meta(w) && rankOf(w) < lvl() && w.k !== 2)) known++;
+      else if (w) { found.add(w.id); spots.push({ at: line.index + m[i].index, len: t.length, key: w.id }); }
       else if (STOP.has(t.toLowerCase()) || t.length < 3) known++;
       else more.add(t);
     });
   }
-  return { text, all, known, ids: [...found], more: [...more].slice(0, 80), cards: [], off: [], wait: false, err: '' };
+  return { text, all, known, spots, ids: [...found], more: [...more].slice(0, 80), cards: [], off: [], wait: false, err: '' };
 }
 let reader = null;                               // розібраний текст; саме написане лишається на пристрої
 const LESSON = 8;                                // стільки слів беремо в один урок, решта прийде в наступних
-const cardKey = i => 'n' + i;
+const cardKey = i => 'n' + i, wordOf = key => key[0] === 'n' ? reader.cards[key.slice(1)] : find(key);
 const taken = () => reader.ids.length + reader.cards.length - reader.off.length;
 const goText = () => { const n = taken(); return n ? `Почати урок: ${words(Math.min(n, LESSON))}` : 'Вибери хоча б одне слово'; };
+// текст із підкресленими незнайомими словами: дотик дописує переклад поруч, другий – ховає
+const textHtml = r => { let at = 0, out = ''; r.spots.forEach((s, i) => { out += esc(r.text.slice(at, s.at)) + `<button class="gl" data-act="textGloss" data-id="${i}">${esc(r.text.slice(s.at, s.at + s.len))}</button>`; at = s.at + s.len; }); return out + esc(r.text.slice(at)); };
+function textGloss(i) {
+  const b = $(`.read .gl[data-id="${i}"]`), w = wordOf(reader.spots[i].key), on = b.classList.toggle('on');
+  if (!on) return b.nextElementSibling.remove();
+  b.insertAdjacentHTML('afterend', `<span class="gi" lang="${LANG}" role="status">${full(w).toLowerCase() === b.textContent.toLowerCase() ? '' : `<span lang="de">${esc(full(w))}</span> – `}${esc(short(w.uk))}</span>`);
+}
 function textPage() {
   const r = reader, text = r?.text ?? device('-text');
   if (!r) return sub('Свій текст', `<p class="lead">Встав текст німецькою: лист, новину чи сторінку книжки. Знайдемо нові для тебе слова й зробимо з них урок.</p>
 <form id="r-form" novalidate><textarea class="field" id="r-text" lang="de" rows="10" maxlength="2500" autocorrect="off" spellcheck="false" aria-label="Текст німецькою" placeholder="Liebe Eltern, am Freitag …">${esc(text)}</textarea><p class="err" id="r-err" role="alert"></p><button class="btn">Знайти слова</button></form>`, 'practice');
   const row = (key, w) => `<label class="li sw"><span class="txt"><strong>${deHtml(w, !!w.id)}</strong><span>${esc(w.uk)}</span></span><input type="checkbox" data-take="${key}" ${r.off.includes(key) ? '' : 'checked'}><i aria-hidden="true"></i></label>`;
   const own = r.ids.map(find).filter(Boolean), none = !own.length && !r.cards.length;
-  return sub('Свій текст', `<p class="lead" id="focus" tabindex="-1">${none && !r.wait && !r.err ? 'Нових слів тут немає: увесь текст тобі під силу.' : `Знайомих слів: ${r.known} з ${r.all}.`}</p>
+  return sub('Свій текст', `<p class="lead" id="focus" tabindex="-1">${none && !r.wait && !r.err ? 'Нових слів тут немає: увесь текст тобі під силу.' : `Знайомих слів: ${r.known} з ${r.all}. Торкнися підкресленого, щоб побачити переклад.`}</p>
+<p class="mail read" lang="de">${textHtml(r)}</p>${TTS ? `<button class="say" data-act="textSay">${SOUND}Послухати текст</button>` : ''}
 ${own.length ? group(own.map(w => row(w.id, w)).join(''), 'Є в наборі') : ''}
 ${r.cards.length ? group(r.cards.map((w, i) => row(cardKey(i), w)).join(''), 'Нові картки') : ''}
 ${r.wait ? '<p class="note" role="status">Учитель вибирає й перекладає решту слів…</p>' : r.err ? `<p class="note" role="status">${r.err}</p>` : ''}
@@ -7422,11 +7455,13 @@ function textMore() {
     r.wait = false; r.done = !d.err; if (d.err && d.err !== 'code') r.err = d.err;
     // учитель міг назвати слово, яке в наборі вже є
     for (const c of d.words || []) { const w = twinOf(c); if (!w) r.cards.push(c); else if (!w.n && !had.has(w.id)) { had.add(w.id); r.ids.push(w.id); } }
+    if (r.cards.length || had.size > r.spots.length) r.spots = readText(r.text, r.cards, had).spots;
     if (reader !== r || view() !== 'text') return;
     const y = scrollY; render(); scrollTo(0, y); if (d.err === 'code') askCode(textMore, true);
   });
 }
-const textNew = () => { reader = null; device('-text', ''); render(); $('#r-text')?.focus(); };
+const textSay = () => speakAll(reader.text);
+const textNew = () => { quiet(); reader = null; device('-text', ''); render(); $('#r-text')?.focus(); };
 function textStart() {
   const r = reader, on = k => !r.off.includes(k), own = r.ids.filter(on).map(find).filter(Boolean), out = own.filter(w => !visible().includes(w) || rankOf(w) !== lvl()).map(w => w.id);
   if (out.length) setOpt('add', [...new Set([...opt('add'), ...out])]);
@@ -7770,7 +7805,7 @@ const act = {
   conjSay: () => conjTell(conj.q[0].i),
   say: (id, slow) => { const s = !id && (ses || les)?.q[0], w = find(id || s?.id); if (w) /^(echo|copy)$/.test(s?.k) ? sayEx(w, false, slow) : sayWord(w, false, slow); }, slow: id => act.say(id, true),
   deaf: () => deaf(), lesson, lesDo, lesNext, lesStop, lesFix, lesKnew, lesTile, lesMore, gloss, lineSay, lesGive: () => lesDo(''),
-  why: askWhy, letter: openLetter, letterUk() { shownUk = true; render(); }, letterAgain, letterWords, textMore, textNew, textStart, code: () => askCode(),
+  why: askWhy, letter: openLetter, letterUk() { shownUk = true; render(); }, letterAgain, letterWords, textMore, textNew, textStart, textGloss, textSay, code: () => askCode(),
   siftStart, siftYes: () => siftDo(true), siftNo: () => siftDo(false), siftFlip, siftStop, siftMore,
   step: openStep, levels: openLevels, week: openWeek, topics: openTopics, toNow: () => toNow(),
   phrase: openPhrase, phraseSay, phraseShare, phraseLearn,
@@ -7846,6 +7881,7 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('hashchange', () => {
   if (skipHash) { skipHash = false; return; }
+  quiet();
   if (starting) return;
   const v = view(), was = shownView, dir = UP[v] === was ? 'push' : UP[was] === v ? 'pop' : '';
   const draw = () => { render(); if (v !== 'learn' || inside()) scrollTo(0, 0); };
