@@ -14,9 +14,10 @@ await put('index.html', page, js);
 /* ---------- англійська сторінка: той самий код, інші написи й переклади ---------- */
 const lines = async f => (await read('en/' + f)).trim().split('\n');
 const words = new Map((await lines('words.txt')).map(l => { const [de, en, ex] = l.split('|'); return [de, [en, ex]]; }));
-const data = new Function(js[0] + '\n' + js[1] + '\nreturn { START, BASE, LEVELS, META, GROUPS, AIMS, HERE, PICK, TEST };')();
+const data = new Function(js[0] + '\n' + js[1] + '\nreturn { START, BASE, LEVELS, META, GROUPS, AIMS, HERE, PICK, TEST, RARE };')();
 // номери слів ті самі, що й в українській версії; неперекладені слова лишаються порожніми й не показуються
 data.START = data.START.map(([art, de, , ex, , emo], i) => { const t = data.META[i].l === 3 && words.get(de); return t ? [art, de, t[0], ex, t[1], ...(emo ? [emo] : [])] : [art, de, '', '', '']; });
+data.RARE = Object.fromEntries(Object.entries(data.RARE).filter(([i]) => data.META[i].l === 3).map(([i, w]) => [i, w.slice(0, 2)]));
 data.GROUPS = data.GROUPS.filter(g => topics[g[0]]).map(([t]) => [t, topics[t]]);
 data.AIMS = data.AIMS.map(([k, , l]) => [k, aims[k], l]);
 const gaps = data.START.filter((w, i) => data.META[i].l === 3 && !w[2]).map(w => w[1]);

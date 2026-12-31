@@ -43,11 +43,12 @@ function knewInfo(id) {
 }
 
 /* ---------- тест на рівень ---------- */
-// Сходинки по п’ять завдань: два вибрати, слово вписати в речення, слово написати, речення (до A2 – скласти, далі – написати). За неповну відповідь – частина бала.
+// Короткі сходинки по чотири завдання: переклад вибрати, слово вписати в речення, ще раз вибрати, слово написати. За неповну відповідь – частина бала.
+// Цілі речення тут не пишемо: на це є контрольні.
 // Від 60% – піднімаємося, менше – спускаємося. Коли межу знайдено, ще раз питаємо той рівень, де результат на грані.
 // Починаємо вчити з першого рівня, який не подолано.
 let quiz = null;
-const BLOCK = 5, LIMIT = 20, ENOUGH = .6, KINDS = ['pick', 'fill', 'pick', 'type', 'say'];
+const BLOCK = 4, LIMIT = 12, ENOUGH = .6, KINDS = ['pick', 'fill', 'pick', 'type'];
 const short = uk => uk.replace(/\s*\([^)]*\)/g, '').split(/[;,]\s*/).slice(0, 2).join(', ');
 const stems = uk => short(uk).toLowerCase().split(/[^а-яіїєґ’]+/).filter(x => x.length > 3).map(x => x.slice(0, 5));
 // частина мови за перекладом: іменник, дієслово, прикметник чи решта
@@ -64,8 +65,8 @@ function variants(i) {
   return shuffle(out);
 }
 function askNext() {
-  const { at, used, got } = quiz, kind = KINDS[got[at][1] % BLOCK], left = shuffle(TEST[at].filter(i => !used.includes(i))), can = { pick: () => true, fill: hole, type: typable, say: sentable }[kind];
-  const i = left.find(i => can(builtin(i))) ?? left[0], k = !can(builtin(i)) ? 'pick' : kind === 'say' ? at > 2 ? 'sent' : 'build' : kind;
+  const { at, used, got } = quiz, kind = KINDS[got[at][1] % BLOCK], left = shuffle(TEST[at].filter(i => !used.includes(i))), can = { pick: () => true, fill: hole, type: typable }[kind];
+  const i = left.find(i => can(builtin(i))) ?? left[0], k = can(builtin(i)) ? kind : 'pick';
   quiz.q = { k, i, ...(k === 'pick' && { opts: variants(i) }) };
 }
 function test() {
@@ -75,14 +76,11 @@ function test() {
   });
 }
 // скільки балів, від 0 до 1; порожнє – «Не знаю»
-function points({ k, i, put, bank }, v) {
+function points({ k, i }, v) {
   const w = builtin(i);
   if (k === 'pick') return +(v === String(i));
   if (k === 'type') return { ok: 1, art: .5, no: 0 }[judge(v, w)];
-  if (k === 'fill') return { ok: 1, form: .5, no: 0 }[judgeForm(v, w)];
-  if (k === 'sent') { const { r, share } = compare(v, w); return wellSaid(r) ? 1 : r === 'order' ? .8 : r === 'near' ? share : share / 2; }
-  const l = chunks(w), mine = (put || []).map(x => bank[x]);
-  return mine.join(' ') === l.join(' ') ? 1 : close(mine, l) ? .8 : inPlace(mine, l).good.size / l.length / 2;
+  return { ok: 1, form: .5, no: 0 }[judgeForm(v, w)];
 }
 function answer(v) {
   if (!quiz || quiz.done) return;
@@ -110,7 +108,7 @@ function take() {
   pickLevel(level);
   setOpt('first', miss.filter(seen).map(id));
   right.forEach(i => { const w = fresh(i); if (w) Object.assign(w, { a: 4, b: 4, n: 1, due: day(7) }); });
-  quiz = null; from = 'learn'; shownView = ''; if (!S.hi) return firstLesson();
+  quiz = null; from = 'learn'; shownView = ''; S.hi = true;
   save(); render();
 }
 function quizView() {
@@ -118,8 +116,6 @@ function quizView() {
   const { q: s, used } = quiz, w = builtin(s.i), n = used.length, base = { s, w, o: false, top: topRow(n / LIMIT * 100, '', 'quit', { mic: false }), label: `Завдання ${n + 1} – усього до ${LIMIT}`, skip: 'skip' };
   if (s.k === 'fill') return formStage(base);
   if (s.k === 'type') return typeStage(base);
-  if (s.k === 'sent') return sentStage({ ...base, hint: false });
-  if (s.k === 'build') return buildStage({ ...base, send: 'answer', extra: '<button class="btn quiet" data-act="skip">Не знаю</button>' });
   return stage({ ...base, cls: 'quiz', ask: 'Що означає це слово?', body: wordP(w.de, 'lang="de"', deHtml(w)),
     acts: `<div class="ops">${s.opts.map(j => optBtn('answer', String(j), esc(short(START[j][2])))).join('')}<button class="btn quiet" data-act="skip">Не знаю</button></div>` });
 }
@@ -128,24 +124,21 @@ function quizEnd() {
   const lead = top ? 'Ти знаєш майже все, що ми спитали. Лишаються рідкісні слова.' : below ? `Слова ${LEVELS[level - 1]} ти вже добре знаєш.` : level ? 'Саме тут починаються незнайомі слова.' : 'Візьмемо найпотрібніші слова й від них підемо далі.';
   return `<section class="end quizend"><h1 id="focus" tabindex="-1">Починаємо зі слів ${LEVELS[level]}</h1><p class="lead">${lead}</p>
 <div class="grp">${got.map(([ok, all], i) => all ? `<div class="li"><strong>${LEVELS[i]}</strong>${meter(ok / all * 100)}<span class="val">${Math.round(ok / all * 100)}%</span></div>` : '').join('')}</div>
-<p class="note">${[right.length && `Знайомі слова (${right.length}) не вчитимемо з нуля: вони прийдуть за тиждень на перевірку.`, miss.length && `Незнайомі (${miss.length}) підуть у перші уроки.`].filter(Boolean).join(' ')} Оцінка приблизна: тест перевіряє слова й короткі речення, а не розмову.</p>
+<p class="note">${[right.length && `Знайомі слова (${right.length}) не вчитимемо з нуля: вони прийдуть за тиждень на перевірку.`, miss.length && `Незнайомі (${miss.length}) підуть у перші уроки.`].filter(Boolean).join(' ')} Оцінка приблизна: тест перевіряє лише слова.</p>
 <div class="acts"><button class="btn" data-act="take">Почати з ${LEVELS[level]}</button><button class="btn quiet" data-act="quit">Обрати рівень самостійно</button></div></section>`;
 }
 
 /* ---------- перший запуск ---------- */
 // людина каже, який рівень уже має, а вчить слова наступного
 const ASK = [['З нуля', 'ще нічого не знаю'], ['A0', 'вітаюся, знаю цифри й кольори'], ['A1', 'знаю основи'], ['A2', 'розумію прості фрази'], ['B1', 'порозуміюся в щоденних справах'], ['B2 і вище', 'говорю вільно, але бракує слів']];
-// новій людині – вітання й одразу перші слова, а тим, хто вчився ще до поділу на рівні, – лише питання про рівень
+// новій людині – вітання, а тим, хто вчився ще до поділу на рівні, – лише питання про рівень. Далі відкривається шлях, урок людина починає сама
 const hello = () => {
   const old = S.hi || S.words.some(w => w.n);
-  return `<section class="page welcome">${old ? '' : langSeg()}<h1>${old ? 'Який у тебе рівень?' : READY[0] ? 'Який у тебе рівень німецької?' : 'Німецькі слова щодня'}</h1><p class="lead">${old ? 'Нові слова будуть саме для нього. Твій прогрес лишається.' : 'Обери рівень, і перші слова будуть уже за мить.'}</p>
-${READY[0] ? `<div class="grp">${ASK.map(([l, t], i) => line(l, { act: 'level', id: i, sub: t, val: `слова ${LEVELS[i]}` })).join('')}</div><button class="btn quiet" data-act="test">Не знаю – пройти тест на 5&nbsp;хвилин</button>` : `<button class="btn" data-act="level" data-id="${READY.indexOf(true)}">Почати з ${LEVELS[READY.indexOf(true)]}</button>`}</section>`;
+  return `<section class="page welcome">${old ? '' : langSeg()}<h1>${old ? 'Який у тебе рівень?' : READY[0] ? 'Який у тебе рівень німецької?' : 'Німецькі слова щодня'}</h1><p class="lead">${old ? 'Нові слова будуть саме для нього. Твій прогрес лишається.' : 'Обери рівень і подивися свій шлях. Урок почнеш, коли захочеш.'}</p>
+${READY[0] ? `<div class="grp">${ASK.map(([l, t], i) => line(l, { act: 'level', id: i, sub: t, val: `слова ${LEVELS[i]}` })).join('')}</div><button class="btn quiet" data-act="test">Не знаю – пройти тест на 2&nbsp;хвилини</button>` : `<button class="btn" data-act="level" data-id="${READY.indexOf(true)}">Почати з ${LEVELS[READY.indexOf(true)]}</button>`}</section>`;
 };
-function firstLesson() { S.hi = true; save(); lesson(path().now.key); }
 function chooseLevel(i) {
-  const newcomer = !S.hi && !S.words.some(w => w.n);
-  $('#info').close(); pickLevel(i); ses = null; les = null; quiz = null; conj = null; from = 'learn'; shownView = '';
-  if (newcomer) return firstLesson();
-  go('learn'); render();
+  $('#info').close(); pickLevel(i); S.hi = true; save(); ses = null; les = null; quiz = null; conj = null; from = 'learn'; shownView = '';
+  go('learn'); render(); scrollTo(0, 0);
 }
 const aimChips = () => `<div class="seg aims">${AIMS.map(([k, t]) => `<label><input type="checkbox" data-aim="${k}" id="aim-${k}" ${opt('aim').includes(k) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`;

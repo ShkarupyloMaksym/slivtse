@@ -14,7 +14,7 @@ export const fix = [
   ["`Ще ${words(more)} ${pl(more, 'чекає', 'чекають', 'чекають')} на повторення.`", "`${words(more)} still to review.`"],
   ["content=\"uk_UA\"", "content=\"en_GB\""], ["content=\"https://slivtse.pages.dev/\"", "content=\"https://slivtse.pages.dev/en.html\""],
 ];
-export const topics = { b1job: 'Finding a job', b1work: 'At work', b1docs: 'Papers and offices', b1rent: 'Renting a flat', b1doctor: 'At the doctor’s', b1money: 'Money and shopping', b1road: 'Travel and weather', b1tech: 'Tech and internet', b1food: 'Food and home', b1feel: 'Feelings and people', b1news: 'News and society', b1act: 'Decisions', b1cause: 'Causes and effects', b1link: 'Linking words', b1conj: 'Conjunctions', b1env: 'Environment', b1media: 'Film and media', b1hotel: 'Travel and hotels', b1char: 'What are you like?', b1cook: 'Cooking and eating out', b1verb: 'Useful verbs' };
+export const topics = { b1job: 'Finding a job', b1work: 'At work', b1docs: 'Papers and offices', b1rent: 'Renting a flat', b1doctor: 'At the doctor’s', b1money: 'Money and shopping', b1road: 'Travel and weather', b1tech: 'Tech and internet', b1food: 'Food and home', b1feel: 'Feelings and people', b1news: 'News and society', b1act: 'Decisions', b1cause: 'Causes and effects', b1link: 'Linking words', b1conj: 'Conjunctions', b1env: 'Environment', b1media: 'Film and media', b1hotel: 'Travel and hotels', b1char: 'What are you like?', b1cook: 'Cooking and eating out', b1verb: 'Useful verbs', b1link2: 'Words for talking 1', b1link3: 'Words for talking 2', b1noun: 'Key ideas 1', b1noun2: 'Key ideas 2', b1adj: 'What is he like?', b1adj2: 'What is it like?', b1house: 'Things at home', b1office: 'Office and pay', b1people: 'People around you', b1body: 'Body and hospital', b1town: 'In town', b1digital: 'Computer and phone', b1school: 'School and courses', b1food2: 'Kitchen and café', b1free: 'Games, parties, sport', b1nature: 'Nature and animals', b1society: 'State and people', b1do: 'Everyday verbs 1', b1do2: 'Everyday verbs 2', b1do3: 'Everyday verbs 3', b1do4: 'Everyday verbs 4', b1do5: 'Everyday verbs 5', b1do6: 'Everyday verbs 6' };
 export const aims = { work: 'Work', docs: 'Paperwork and daily life', exam: 'Studies and exams', life: 'Talking and free time' };
 export const runs = Object.fromEntries(`
 Речення німецькою|Sentence in German
@@ -33,8 +33,8 @@ export const runs = Object.fromEntries(`
 Писати цілі речення|Write whole sentences
 в уроках, коли слово вже знайоме|in lessons, once you know the word
 Завдання|Task
-Оцінка приблизна: тест перевіряє слова й короткі речення, а не розмову|The result is approximate: the test checks words and short sentences, not speaking
-Не знаю – пройти тест на 5&nbsp;хвилин|Not sure – take a 5&nbsp;minute test
+Оцінка приблизна: тест перевіряє лише слова|The result is approximate: the test only checks words
+Не знаю – пройти тест на 2&nbsp;хвилини|Not sure – take a 2&nbsp;minute test
 Торкайся слів або тягни їх сюди|Tap the words or drag them here
 не на місці|out of place
 Усі теми|All topics
@@ -77,7 +77,9 @@ export const runs = Object.fromEntries(`
 До мого уроку|To my lesson
 з усіх розділів. Від|from all sections. From
 іспит складено, і можна йти на наступний рівень|you pass and can move on to the next level
-за словами розділу: переклад, пропуски, письмо. Від|on the words of this section: translation, gaps, spelling. From
+за словами розділу|on the words of this section
+переклад, пропуски, а наприкінці цілі речення|translation, gaps and whole sentences at the end
+букви й звуки|letters and sounds
 розділ зараховано|the section counts as done
 наприкінці діалог|dialogue at the end
 Найкращий результат|Best result
@@ -139,7 +141,7 @@ export const runs = Object.fromEntries(`
 Який у тебе рівень німецької|What is your German level
 Німецькі слова щодня|German words every day
 Нові слова будуть саме для нього. Твій прогрес лишається|New words will match it. Your progress stays
-Обери рівень, і перші слова будуть уже за мить|Your first words are one tap away
+Обери рівень і подивися свій шлях. Урок почнеш, коли захочеш|Look at your path first and start a lesson when you are ready
 речення|sentence
 речень|sentences
 Повторювати поки нічого. Спершу пройди урок|Nothing to review yet. Do a lesson first

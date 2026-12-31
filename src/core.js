@@ -1,7 +1,7 @@
 /* ---------- основа ---------- */
 // мова перекладів і написів; для англійської сторінки (public/en.html) збірка підставляє 'en'. Прогрес у кожної мови свій
 const LANG = 'uk';
-const KEY = 'slivtse-v1' + (LANG === 'uk' ? '' : '-' + LANG), SET = LANG === 'uk' ? 'lv-2118' : 'en-2118';
+const KEY = 'slivtse-v1' + (LANG === 'uk' ? '' : '-' + LANG), SET = LANG === 'uk' ? 'lv-3356' : 'en-3356';
 // обрана мова спільна для обох сторінок: головна адреса сама переходить на англійську
 const langNow = v => { try { if (v) localStorage.setItem('slivtse-lang', v); return localStorage.getItem('slivtse-lang') || 'uk'; } catch { return LANG; } };
 const goLang = v => { const u = new URL(v === 'uk' ? './' : 'en.html', location.href); u.search = location.search; if (/tgWebApp/.test(location.hash)) u.hash = location.hash; location.replace(u); };
@@ -47,7 +47,7 @@ const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ..
 const meta0 = w => /^b\d+$/.test(w.id);
 const ZEROS = new Set(START.flatMap((x, i) => i < 1071 && META[i].l === 0 ? ['b' + i] : []));
 function upgrade(d, raw) {
-  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215, 'lv-851': 851, 'lv-a1': 1071, 'lv-a0': 1325, 'lv-own': 1424, 'lv-conj': 1438, 'lv-c1': 1638, 'en-conj': 280 }[d.set] ?? 0;
+  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215, 'lv-851': 851, 'lv-a1': 1071, 'lv-a0': 1325, 'lv-own': 1424, 'lv-conj': 1438, 'lv-c1': 1638, 'lv-2118': 2118, 'en-conj': 280, 'en-2118': 400 }[d.set] ?? 0;
   if (!d.set) {                     // перший набір (id s0…s29) замінюємо, його дані лишаємо в копії
     try { localStorage.setItem(KEY + '-a1', raw); } catch {}
     own = own.filter(w => !/^s\d+$/.test(w.id));
@@ -58,7 +58,10 @@ function upgrade(d, raw) {
   const moved = went ? own.filter(w => w.n && meta0(w) && went(w)).map(w => w.id) : [];
   if (moved.length) d = { ...d, opt: { ...d.opt, add: [...new Set([...d.opt.add || [], ...moved])] } };
   own = own.map(({ box, ...w }) => box === undefined ? w : { ...w, a: Math.min(MAX, box), b: 0 });
-  return { ...d, set: SET, words: [...own, ...fresh().words.slice(from).filter(w => !own.some(o => full(o) === full(w)))] };
+  // рідкісне слово, якого ще не починали, поступається місцем поширеному
+  const all = fresh().words, by = new Map(all.map(w => [w.id, w])), mine = new Set(own.map(full));
+  own = own.map(w => { const x = !w.n && RARE[w.id.slice(1)]?.[1] === w.de && by.get(w.id); return x && !mine.has(full(x)) ? x : w; });
+  return { ...d, set: SET, words: [...own, ...all.slice(from).filter(w => !mine.has(full(w)))] };
 }
 // раніше тем було більше: спільну тему ховаємо, лише якщо вимкнено всі її частини
 function tidy(d) {

@@ -315,7 +315,7 @@ Schriftsteller|writer|The writer has lived in Vienna for years.
 Roman|novel|The novel has over six hundred pages.
 Gedicht|poem|We had to learn the poem by heart.
 übertragen|to broadcast|The match is broadcast live on television.
-Schlagzeile|headline|In the morning I only read the headlines.
+Kanal|channel|Which channel is the film on?
 aktuell|current|The current figures are on the internet.
 unterhaltsam|entertaining|The evening was very entertaining.
 sich verabschieden|to say goodbye|Unfortunately we have to say goodbye now.
@@ -331,7 +331,7 @@ Abenteuer|adventure|It was an adventure for the children.
 sich verlaufen|to get lost|You can easily get lost in the old town.
 Fähre|ferry|The ferry only runs twice a day.
 Hafen|harbour|There are many ships in the harbour today.
-einheimisch|local|The local traders speak hardly any English.
+spontan|spontaneous|We went to the seaside quite spontaneously.
 Zoll|customs|Customs checked our luggage.
 Botschaft|embassy; message|The embassy is closed on Friday.
 abreisen|to depart|We want to leave early tomorrow.
@@ -398,3 +398,585 @@ vertrauen|to trust|You can really trust me.
 zwingen|to force|Nobody can force you to do anything.
 aufgeben|to give up|You must not give up now.
 Vorspeise|starter|I will have a soup as a starter.
+annehmen|to accept; to assume|I cannot accept your present.
+abmachen|to agree, to arrange|We should agree on a fixed day.
+absagen|to cancel|Unfortunately I have to cancel the meeting.
+abschließen|to lock; to complete|Can you lock the door, please?
+achten|to pay attention, to mind|Please mind the step.
+akzeptieren|to accept|I cannot accept that.
+angeben|to state, to give|You have to give your address here.
+auffallen|to be noticeable, to strike|You should notice a mistake like that.
+aufhalten|to hold up|I do not want to hold you up for long.
+aufwachen|to wake up|I want to wake up early tomorrow.
+ausfallen|to be cancelled|Class has to be cancelled today.
+ausreichen|to be enough|The money will not be enough.
+aussprechen|to pronounce|How do you pronounce this word?
+auswählen|to choose|You can choose three dishes.
+ausziehen|to take off; to move out|Please take off your shoes.
+beantworten|to answer|Can you answer my question?
+sich bedanken|to thank|I would like to thank everyone.
+bemerken|to notice|Nobody noticed the mistake.
+benötigen|to need, to require|You need a visa for the trip.
+berichten|to report|All the newspapers are reporting on the accident.
+sich beruhigen|to calm down|You need to calm down first.
+besitzen|to own|My parents own a small house.
+besorgen|to get, to buy|Can you get some more drinks?
+besprechen|to discuss|We need to discuss that calmly.
+betreuen|to look after|Who is looking after the children today?
+betrügen|to cheat|The salesman wanted to cheat us.
+sich bewegen|to move, to exercise|You should move more.
+beweisen|to prove|Can you prove that?
+bieten|to offer|The city offers many opportunities.
+brechen|to break|You can break your leg doing that.
+brennen|to burn|The light is still on in the kitchen.
+diskutieren|to discuss|We often discuss politics.
+sich eignen|to be suitable|The book is suitable for beginners.
+einfallen|to occur, to come to mind|I cannot think of the name.
+sich einigen|to agree|We were able to agree on a price.
+einnehmen|to take (medicine)|You have to take the tablets regularly.
+einpacken|to wrap, to pack|Shall I wrap it as a present?
+eintragen|to enter, to write in|You can enter your name here.
+einziehen|to move in|When can we move in?
+empfangen|to receive|The boss wants to receive us tomorrow.
+entfernen|to remove|You cannot remove this stain.
+enthalten|to contain|These juices contain a lot of sugar.
+sich entspannen|to relax|I want to relax at the weekend.
+enttäuschen|to disappoint|I do not want to disappoint you.
+erfinden|to invent|You cannot just invent an excuse!
+erfüllen|to fulfil|You meet all the conditions.
+erhöhen|to increase|The landlord wants to increase the rent.
+erkennen|to recognise|You can hardly be recognised in the photo.
+erleben|to experience|I have never experienced anything like it.
+erschrecken|to frighten|You gave me a fright!
+eröffnen|to open|They want to open a café.
+fangen|to catch|The cat caught a mouse.
+fliehen|to flee|Many people had to flee the country.
+folgen|to follow|Please follow me.
+funktionieren|to work, to function|The lift is not working.
+führen|to lead|This road leads to the harbour.
+gelten|to be valid|The rules apply to everyone.
+geschehen|to happen|How could that happen?
+gründen|to found|They want to found a company.
+grüßen|to greet, to give regards|Give my regards to your wife!
+gucken|to look (informal)|Let me have a look.
+handeln|to act; to trade|We have to act quickly now.
+hassen|to hate|I hate waiting.
+heben|to lift|I cannot lift the wardrobe on my own.
+heizen|to heat|We do not have to heat any more in May.
+kämpfen|to fight|We are fighting for better wages.
+kleben|to stick, to glue|You still have to stick a stamp on the envelope.
+klettern|to climb|The children are climbing the tree.
+klingeln|to ring|Did the bell just ring?
+klingen|to sound|That sounds like a good idea.
+klopfen|to knock|Please knock loudly on the door.
+kontrollieren|to check|Tickets are always checked.
+korrigieren|to correct|Can you correct my text?
+küssen|to kiss|He kissed her goodbye.
+lächeln|to smile|Everyone is smiling in the photo.
+leiden|to suffer|Many people suffer from stress.
+lösen|to solve|We have to solve this problem quickly.
+melden|to report|You have to report the accident immediately.
+nachdenken|to think about|I still have to think about that.
+nutzen|to use|You should use this chance.
+nähen|to sew|My grandma can sew very well.
+ordnen|to sort|I have to sort my papers.
+organisieren|to organise|Who is organising the summer party?
+pflegen|to care for|She cares for her sick father.
+regeln|to sort out, to settle|We can sort that out by phone.
+reichen|to be enough; to pass|Thanks, that is enough for me.
+rennen|to run|We had to run to the bus.
+schieben|to push|Can you push the bike for a moment?
+schimpfen|to scold, to grumble|The neighbour is always grumbling.
+schlagen|to hit|You must not hit children.
+schreien|to scream, to cry|Why do you have to shout so loudly?
+schweigen|to be silent|Everyone is silent and waiting.
+schwitzen|to sweat|I sweat a lot when I do sport.
+senden|to send|I can send you the documents.
+springen|to jump|The children are jumping into the water.
+spülen|to wash up; to rinse|I cook and you wash up.
+spüren|to feel|I cannot feel my fingers any more.
+stecken|to put, to stick|I put the money in my pocket.
+stehlen|to steal|Someone wanted to steal my bike.
+stimmen|to be correct|That cannot be right!
+stinken|to stink|The rubbish already stinks.
+streichen|to paint; to delete|We want to paint the room yellow.
+stürzen|to fall|She fell on the stairs.
+tauschen|to swap|Shall we swap seats?
+trainieren|to train|We train twice a week.
+treiben|to do (sport); to drive|You should do more sport.
+trocknen|to dry|The washing is drying on the balcony.
+überlegen|to think over|I have to think it over carefully.
+übernehmen|to take over|Who can take over this task?
+überraschen|to surprise|We want to surprise Anna.
+überzeugen|to convince|You have convinced me.
+umarmen|to hug|We hug when we say goodbye.
+sich unterhalten|to talk, to chat|We talked for a long time.
+unterrichten|to teach|She teaches German and music.
+unterscheiden|to tell apart|I cannot tell the twins apart.
+verbinden|to connect|I will connect you with Ms Klein.
+verbringen|to spend (time)|Where do you want to spend your holiday?
+verlangen|to demand|You cannot demand that of me.
+verletzen|to injure|Be careful, you can hurt yourself!
+vermuten|to suppose|I suppose he is ill.
+verraten|to betray; to give away|You must not tell anyone.
+verschwinden|to disappear|My keys keep disappearing.
+versprechen|to promise|I cannot promise you anything.
+verstecken|to hide|Where did you hide the presents?
+verteilen|to distribute|We will distribute the tasks tomorrow.
+verwechseln|to mix up|I always mix up the two names.
+verwenden|to use|We use butter for the dough.
+vorlesen|to read aloud|In the evening dad has to read a story aloud.
+sich vorstellen|to imagine; to introduce oneself|I can well imagine that.
+waschen|to wash|I still have to do the washing today.
+werfen|to throw|Please do not throw anything on the floor.
+wetten|to bet|We can bet an ice cream.
+wiegen|to weigh|The suitcase may weigh twenty kilos.
+wirken|to work, to take effect|The tablet takes effect after an hour.
+sich wundern|to be surprised|I am no longer surprised at anything.
+zählen|to count|Can you count to a hundred?
+zulassen|to allow|I will not allow that.
+zunehmen|to increase; to gain weight|I am sure to gain weight in winter.
+abnehmen|to lose weight; to decrease|He wants to lose ten kilos.
+zuschauen|to watch|May I watch the training?
+zustimmen|to agree|I can only agree with you there.
+begegnen|to run into, to meet|We often meet on the stairs.
+begleiten|to accompany|Shall I walk you home?
+begrüßen|to welcome|The director welcomes the guests.
+beißen|to bite|Do not worry, the dog does not bite.
+bestrafen|to punish|He should not be punished for that.
+darstellen|to depict|What is this picture supposed to depict?
+drehen|to turn|You have to turn the key to the left.
+duschen|to shower|I just want to have a quick shower.
+erstellen|to create, to draw up|Please draw up a list.
+garantieren|to guarantee|I can guarantee you that.
+installieren|to install|You have to install the program first.
+landen|to land|The plane landed on time.
+reinigen|to clean|The stairs are cleaned on Fridays.
+schauen|to look|Please look at the camera.
+andererseits|on the other hand|On the other hand, the flat is very cheap.
+bereits|already|We have already started.
+bisher|so far|So far we have had no problems.
+dabei|with, at the same time|Do you have your ID with you?
+dafür|for it|I have no time for that now.
+dagegen|against it|Do you have anything against it?
+daher|therefore|He is ill and is therefore not coming.
+danach|afterwards|Afterwards we will go for a meal.
+deswegen|that is why|That is why I am calling.
+diesmal|this time|This time I am paying.
+ebenso|just as, likewise|It is the same with me.
+eher|rather; sooner|I drink tea rather than coffee.
+eventuell|possibly|We may come a little later.
+falls|in case, if|Call me if you need help.
+gar|at all|That is not expensive at all.
+genauso|just as|She is just as old as I am.
+häufig|frequent, often|This mistake happens often.
+höchstens|at most|It takes ten minutes at most.
+insgesamt|altogether|That is forty euros altogether.
+irgendwann|sometime|I will have to learn it sometime.
+jederzeit|at any time|You can call me at any time.
+kaum|hardly|I hardly slept last night.
+längst|long ago|I have known that for ages.
+neulich|recently|I met Peter recently.
+normalerweise|normally|Normally I get up early.
+nun|now|What do we do now?
+rechtzeitig|in good time|Please let us know in good time.
+regelmäßig|regular|I go to the dentist regularly.
+schließlich|finally; after all|Finally we won after all.
+seitdem|since then|We have had no contact since then.
+selbstverständlich|of course, natural|That goes without saying.
+spätestens|at the latest|We have to leave at eight at the latest.
+statt|instead of|I will have fish instead of meat.
+ständig|constantly|He is constantly looking at his phone.
+tatsächlich|actually, really|He was actually right.
+trotz|despite|We are going out despite the cold.
+umsonst|for free; in vain|The whole journey was in vain.
+unbekannt|unknown|I do not know this number.
+ungefähr|approximately|That costs approximately a hundred euros.
+völlig|completely|I completely forgot about it.
+vorläufig|provisional|This is only a provisional solution.
+weshalb|why|Why did you not say anything?
+wieso|why|Why are you so late?
+ziemlich|quite|That was quite difficult.
+zumindest|at least|You could at least call.
+zunächst|first of all|First of all we need a plan.
+zusätzlich|additional|That costs an additional five euros.
+gleichfalls|likewise, same to you|Thank you, the same to you!
+gleichmäßig|even|The paint has to be spread evenly.
+miteinander|with each other|They no longer talk to each other.
+auseinander|apart|We live far apart.
+umgekehrt|the other way round|It was exactly the other way round.
+ähnlich|similar|The two words are very similar.
+allgemein|general|That is only general information.
+anwesend|present|All the pupils are present today.
+aufmerksam|attentive|Thank you, that is very thoughtful of you.
+bereit|ready|Are you ready for the exam?
+berufstätig|employed, working|Both parents work.
+bestimmt|certain, surely|You must be hungry.
+betrunken|drunk|The man was completely drunk.
+blass|pale|You look very pale today.
+blind|blind|Our old dog is almost blind.
+dankbar|grateful|I am very grateful to you.
+einsam|lonely|You feel lonely without friends.
+einzig|only|That was my only chance.
+endgültig|final|Is that your final answer?
+erfolgreich|successful|She is a successful lawyer.
+erschöpft|exhausted|I am totally exhausted after work.
+fair|fair|That is not fair!
+feucht|damp|The towel is still damp.
+fit|fit|At seventy he is still very fit.
+flexibel|flexible|My working hours are very flexible.
+frech|cheeky|The boy is sometimes quite cheeky.
+gewöhnlich|ordinary|It was a perfectly ordinary day.
+glatt|smooth; slippery|Careful, the road is slippery!
+heimlich|secret|He secretly smokes on the balcony.
+hübsch|pretty|What a pretty dress.
+ideal|ideal|The weather is ideal for hiking.
+illegal|illegal|That is illegal in Germany.
+komplett|complete|The list is not complete yet.
+korrekt|correct|Your details are not correct.
+kritisch|critical|You should read news critically.
+locker|relaxed; loose|The mood here is very relaxed.
+nötig|necessary|That is really not necessary.
+offiziell|official|There is no official answer yet.
+perfekt|perfect|Nobody is perfect.
+positiv|positive|The feedback was very positive.
+realistisch|realistic|Your plan is not realistic.
+riesig|huge|The new supermarket is huge.
+schief|crooked|The picture is hanging a bit crooked.
+schlank|slim|She is tall and slim.
+schuldig|guilty|The court found him guilty.
+seltsam|strange|Today is a strange day.
+sinnlos|pointless|This argument is completely pointless.
+sozial|social|She works in the social sector.
+steil|steep|The way up is steep.
+still|quiet|It was completely quiet in the house.
+taub|deaf|He is deaf in one ear.
+unglaublich|unbelievable|That is an unbelievable story.
+unterschiedlich|different|We have very different opinions.
+verantwortlich|responsible|Who is responsible for that?
+verrückt|crazy|That is a crazy idea.
+wertvoll|valuable|This watch is very valuable.
+üblich|usual|Tipping is usual here.
+Alltag|everyday life|I only speak German in everyday life.
+Art|kind; manner|I do not like this kind of humour.
+Augenblick|moment|One moment, please!
+Bedeutung|meaning|The word has two meanings.
+Bedingung|condition|That is only possible on one condition.
+Beginn|beginning|At the beginning everything was new.
+Bereich|area, field|I have experience in this field.
+Chance|chance|Give me another chance.
+Durchschnitt|average|On average I sleep seven hours.
+Entfernung|distance|The distance is greater than expected.
+Erfolg|success|I wish you every success!
+Erinnerung|memory|Those are lovely memories.
+Erklärung|explanation|Thank you for the good explanation.
+Erlebnis|experience|The trip was a great experience.
+Fall|case|In this case you are right.
+Freiheit|freedom|Freedom is very important to me.
+Freude|joy|Children bring a lot of joy.
+Freundschaft|friendship|Our friendship has lasted a long time.
+Gedanke|thought|That is a good thought.
+Gefühl|feeling|I do not have a good feeling about this.
+Gegenteil|opposite|Exactly the opposite is true.
+Geheimnis|secret|Can you keep a secret?
+Gelegenheit|opportunity|That is a good opportunity.
+Grund|reason|There is no reason to worry.
+Hälfte|half|Half of it is already gone.
+Höhe|height|I am afraid of heights.
+Kompromiss|compromise|We found a compromise.
+Kosten|costs|The costs are much too high.
+Langeweile|boredom|I tidied up out of boredom.
+Missverständnis|misunderstanding|It was just a misunderstanding.
+Mitglied|member|I am a member of a sports club.
+Mut|courage|I do not have the courage for it.
+Pech|bad luck|I have nothing but bad luck today.
+Pflicht|duty|That is my duty.
+Regel|rule|As a rule I have a hot lunch.
+Reihenfolge|order|The order is not important.
+Richtung|direction|We are driving in the wrong direction.
+Risiko|risk|This risk is too great for me.
+Schritt|step|That is the first step.
+Schuld|fault, guilt|It is not your fault.
+Schwierigkeit|difficulty|There were some difficulties.
+Sicherheit|safety|Safety always comes first.
+Sinn|sense|That makes no sense.
+Stimme|voice|She has a beautiful voice.
+Tatsache|fact|Unfortunately that is a fact.
+Unterstützung|support|Thank you very much for your support!
+Vergangenheit|past|He never talks about the past.
+Vergleich|comparison|It is warm compared to yesterday.
+Vorstellung|idea; performance|Do you have an idea of the price?
+Wahrheit|truth|Please tell me the truth.
+Zufall|coincidence|What a coincidence!
+Zukunft|future|What are your plans for the future?
+Zustand|condition|The car is in good condition.
+Zweifel|doubt|There is no doubt about that.
+Badewanne|bathtub|The children are in the bathtub.
+Batterie|battery|The battery is flat.
+Briefkasten|letterbox|There was only advertising in the letterbox.
+Briefumschlag|envelope|I need a large envelope.
+Dose|tin, can|Please open the tin.
+Feuerzeug|lighter|Does anyone have a lighter?
+Fleck|stain|There is a stain on the shirt.
+Hammer|hammer|Pass me the hammer.
+Hausmeister|caretaker|The caretaker is repairing the light.
+Kerze|candle|We need candles in a power cut.
+Kiste|box, crate|The crate is very heavy.
+Klingel|doorbell|The doorbell is broken.
+Leiter|ladder|You have to climb the ladder.
+Loch|hole|There is a hole in the sock.
+Mülleimer|bin|The bin is full again.
+Nagel|nail|I need one more nail.
+Ofen|oven|The cake is still in the oven.
+Pflaster|plaster|Do you have a plaster for me?
+Schachtel|box|The photos are in this box.
+Spülmaschine|dishwasher|Will you empty the dishwasher?
+Staub|dust|There is dust on the shelf.
+Taschentuch|tissue|Would you like a tissue?
+Treppenhaus|stairwell|It is dark in the stairwell.
+Waschmittel|detergent|We have run out of detergent.
+Wecker|alarm clock|The alarm clock did not go off.
+Zahnbürste|toothbrush|I forgot my toothbrush.
+Bekannte|acquaintance|An acquaintance helped me.
+Ehepaar|married couple|The married couple live on the third floor.
+Enkel|grandson|Our grandson turns five tomorrow.
+Cousin|cousin (male)|My cousin lives in Canada.
+Cousine|cousin (female)|My cousin is getting married in June.
+Neffe|nephew|My nephew already goes to school.
+Nichte|niece|I am looking after my niece.
+Einwohner|inhabitant|The city has a million inhabitants.
+Bürgermeister|mayor|The mayor is giving a speech.
+Dieb|thief|The thief came in through the window.
+Fachmann|expert|You should ask an expert.
+Friseur|hairdresser|I need to go to the hairdresser again.
+Kellner|waiter|The waiter is about to bring the menu.
+Koch|cook|A good cook works in this hotel.
+Metzger|butcher|I buy meat at the butcher’s.
+Politiker|politician|I do not believe many politicians.
+Polizist|police officer|The police officer stopped me.
+Rechtsanwalt|lawyer|I need a good lawyer.
+Sänger|singer|Unfortunately the singer is ill.
+Teilnehmer|participant|All participants receive a certificate.
+Typ|type, guy|What kind of guy is that?
+Wissenschaftler|scientist|Scientists have studied that.
+Opfer|victim|The victims will get help quickly.
+Täter|culprit|The culprit has not been found yet.
+Jugend|youth|There were no mobile phones in my youth.
+Blut|blood|I cannot stand the sight of blood.
+Haut|skin|My skin is very dry.
+Knochen|bone|Luckily no bone is broken.
+Lippe|lip|My lips are quite dry.
+Muskel|muscle|All my muscles hurt.
+Nerv|nerve|You are getting on my nerves!
+Schulter|shoulder|My right shoulder hurts.
+Stirn|forehead|He has a high forehead.
+Träne|tear|She had tears in her eyes.
+Wunde|wound|The wound has to stay clean.
+Erkältung|cold|You are staying at home with that cold.
+Besserung|recovery|I wish you a speedy recovery!
+Ernährung|diet, nutrition|A healthy diet is important.
+Diät|diet|I am going on a diet from tomorrow.
+Krankenhaus|hospital|He has been in hospital since Monday.
+Krankenwagen|ambulance|Call an ambulance quickly!
+Notaufnahme|A&E, emergency room|We waited in the emergency room.
+Operation|operation|The operation went well.
+Patient|patient|The patient can go home tomorrow.
+Untersuchung|examination|The examination only takes a moment.
+Virus|virus|There is a virus going round at the moment.
+Sucht|addiction|His phone is an addiction for him.
+Schlaf|sleep|I need eight hours of sleep.
+Bewegung|movement, exercise|Exercise in the fresh air helps.
+Geburt|birth|We are giving a blanket for the birth.
+Abteilung|department|Which department do you work in?
+Anwalt|lawyer|My lawyer is dealing with it.
+Arbeitnehmer|employee|Employees are entitled to holiday.
+Auftrag|order, assignment|The company got a big order.
+Auszubildende|trainee, apprentice|We are still looking for a trainee.
+Bargeld|cash|I do not have any cash on me.
+Bericht|report|The report has to be ready tomorrow.
+Bestätigung|confirmation|You will get a confirmation by email.
+Detail|detail|We will discuss the details later.
+Dokument|document|This document is very important.
+Geldautomat|cash machine|Where is the nearest cash machine?
+Gewerkschaft|trade union|The trade union is demanding higher wages.
+Kantine|canteen|We have lunch in the canteen.
+Karriere|career|A career is not everything in life.
+Kopie|copy|I need a copy of the ID card.
+Kreditkarte|credit card|Can I pay by credit card?
+Kündigung|dismissal; notice|The dismissal came as a complete surprise.
+Lohn|wage|The wages come at the end of the month.
+Ordner|folder|The bill is in the blue folder.
+Personal|staff|The staff are very friendly.
+Rente|pension, retirement|He is retiring next year.
+Summe|sum|That is a large sum.
+Tätigkeit|activity, job|Which activity do you enjoy?
+Urlaubstag|day of leave|I still have five days of leave.
+Vertretung|cover, stand-in|Who is standing in for Ms Kurz?
+Visitenkarte|business card|Here is my business card.
+Abitur|school-leaving exam|She is taking her school-leaving exams this year.
+Abschnitt|section|Please read the second section.
+Einleitung|introduction|The introduction is too long.
+Gymnasium|grammar school|My daughter goes to grammar school.
+Kapitel|chapter|I am already on the last chapter.
+Lehre|apprenticeship|He is doing an apprenticeship as a cook.
+Methode|method|This method really works.
+Muttersprache|native language|My native language is Ukrainian.
+Professor|professor|The professor explains everything very well.
+Referat|presentation, paper|I have to give a presentation tomorrow.
+Semester|semester|The semester starts in October.
+Tabelle|table|The figures are in the table.
+Vortrag|talk, lecture|The talk was very interesting.
+Übung|exercise|This exercise is quite easy.
+Übersetzung|translation|The translation is not quite right.
+Volkshochschule|adult education centre|I am doing a course at the adult education centre.
+Wiederholung|repetition|Repetition helps with learning.
+Wissenschaft|science|Science is making great progress.
+Wörterbuch|dictionary|Have a look in the dictionary.
+Überschrift|heading|The heading does not fit the text.
+Zertifikat|certificate|I need a certificate for the job.
+aufschreiben|to write down|I have to write that down.
+abschreiben|to copy|You must not copy in the exam.
+unterstreichen|to underline|Please underline the verbs.
+fehlerfrei|free of mistakes|The letter is almost free of mistakes.
+Ausfahrt|exit|Take the next exit.
+Bürgersteig|pavement|The car is on the pavement.
+Drogerie|chemist’s|You can get shampoo at the chemist’s.
+Einbahnstraße|one-way street|This is a one-way street.
+Feuerwehr|fire brigade|The fire brigade was there immediately.
+Bauernhof|farm|We were on a farm on holiday.
+Fundbüro|lost property office|Maybe the bag is at the lost property office.
+Hof|yard, courtyard|The children are playing in the yard.
+Hauptbahnhof|main station|The train also stops at the main station.
+Innenstadt|city centre|There is always a lot going on in the city centre.
+Jugendherberge|youth hostel|We are staying in a youth hostel.
+Kneipe|pub|We go to the pub after work.
+Kurve|bend|There is a traffic light after the bend.
+Motorrad|motorbike|He rides a motorbike in summer.
+Parkhaus|multi-storey car park|Unfortunately the car park is full.
+Schaufenster|shop window|The dress is hanging in the shop window.
+Spielplatz|playground|There is a playground behind the house.
+Stadion|stadium|The fans are waiting outside the stadium.
+Turm|tower|You can see the whole city from the tower.
+Handgepäck|hand luggage|That still fits in the hand luggage.
+Fahrzeug|vehicle|This vehicle is not allowed to park here.
+Kofferraum|boot (of a car)|The bags are in the boot.
+Spaziergang|walk|Shall we go for a walk?
+sich anschnallen|to fasten one’s seat belt|You have to fasten your seat belt in the car.
+überqueren|to cross|You must not cross the road here.
+Blitz|lightning|The lightning hit a tree.
+Donner|thunder|The dog is afraid of thunder.
+Feld|field|Maize is growing in the field.
+Fliege|fly|There is a fly in my soup!
+Gras|grass|We are lying in the grass.
+Haustier|pet|Pets are not allowed here.
+Hügel|hill|The village is on a hill.
+Insekt|insect|There are many insects in summer.
+Kälte|cold|I am staying in in this cold.
+Wärme|warmth|The cat loves the warmth.
+Mond|moon|The moon is very bright today.
+Mücke|mosquito|A mosquito bit me.
+Sand|sand|The sand is very hot.
+Stein|stone|I have a stone in my shoe.
+Stern|star|You can see many stars today.
+Tal|valley|A stream flows down in the valley.
+Ufer|bank, shore|Anglers are sitting on the bank.
+Wiese|meadow|There are cows in the meadow.
+Wettervorhersage|weather forecast|The weather forecast was wrong again.
+wild|wild|Wild animals live in the forest.
+giftig|poisonous|Careful, this plant is poisonous!
+mild|mild|The winter was mild this year.
+füttern|to feed|Please do not feed the animals!
+pflanzen|to plant|We will plant a tree in autumn.
+blühen|to bloom|The cherry trees bloom in May.
+Staat|state|The state helps poor families.
+Demokratie|democracy|Everyone can vote in a democracy.
+Bundesland|federal state|Bavaria is the largest federal state.
+Politik|politics|We often argue about politics.
+Diskussion|discussion|The discussion lasted two hours.
+Konflikt|conflict|The conflict has not been resolved yet.
+Krise|crisis|The crisis affects us all.
+Gewalt|violence|Violence is not a solution.
+Flucht|flight, escape|The escape took many weeks.
+Asyl|asylum|They applied for asylum in Germany.
+Religion|religion|Religion is a private matter.
+Tradition|tradition|That is an old tradition here.
+Strafe|punishment, fine|The punishment was far too harsh.
+Einbruch|burglary|The jewellery was missing after the burglary.
+Gefängnis|prison|He has been in prison for three years.
+Verbot|ban|I am against this ban.
+Versammlung|meeting, assembly|The meeting starts at seven.
+Vorschrift|regulation|Unfortunately that is the regulation.
+Streik|strike|No trains are running because of the strike.
+Rede|speech|His speech was short and good.
+Industrie|industry|Industry needs skilled workers.
+Landwirtschaft|agriculture|Many people here live from agriculture.
+Region|region|The region is known for its wine.
+Minderheit|minority|Smokers are a minority today.
+gleichberechtigt|equal, having equal rights|Men and women have equal rights.
+demokratisch|democratic|That was a democratic decision.
+Daten|data|All my data is gone.
+Kommentar|comment|There are many comments under the video.
+Rechner|computer; calculator|My computer is very slow.
+Lautsprecher|loudspeaker|The loudspeaker is too quiet.
+Kopfhörer|headphones|I cannot work without headphones.
+Rufnummer|phone number|My phone number has changed.
+Notruf|emergency call|Emergency calls are free in Europe.
+Video|video|Please send me the video.
+Technik|technology|I know nothing about technology.
+System|system|The system is not available right now.
+ausdrucken|to print out|Shall I print that out for you?
+einfügen|to insert|You have to insert a picture here.
+fotografieren|to take photos|You must not take photos in the museum.
+googeln|to google|You can quickly google that.
+hochladen|to upload|You have to upload your photo.
+klicken|to click|Please click on the link.
+kopieren|to copy|Can I copy your notes?
+starten|to start|The computer will not start.
+testen|to test|You can test the app for free.
+tippen|to type|I can type very fast.
+digital|digital|Many offices work digitally today.
+elektrisch|electric|Our new car is electric.
+automatisch|automatic|The door closes automatically.
+sichtbar|visible|The mistake is clearly visible.
+Büchse|tin, can|I will open a tin of maize.
+Dessert|dessert|I will have the cake for dessert.
+Hackfleisch|minced meat|We need minced meat for the sauce.
+Honig|honey|I use honey instead of sugar.
+Imbiss|snack bar, snack|There is a snack bar at the station.
+Kanne|pot, jug|I will make a pot of tea.
+Marmelade|jam|Grandma makes the best jam.
+Pfeffer|pepper|It needs a little more pepper.
+Quark|quark, curd cheese|I eat quark for breakfast.
+Sahne|cream|Coffee with cream, please.
+Schnitzel|schnitzel|I will have the schnitzel with chips.
+Scheibe|slice; pane|One slice of bread is enough for me.
+Kakao|cocoa|The children like drinking cocoa.
+Streichholz|match|I need a match for the candle.
+durstig|thirsty|I am very thirsty after sport.
+hungrig|hungry|Come on, I am hungry already.
+fett|fatty|The food there is very fatty.
+bedienen|to serve|Are you being served?
+anbrennen|to burn (food)|Make sure nothing burns!
+Abo|subscription|I want to cancel my subscription.
+Fantasie|imagination|You really have a lot of imagination.
+Feiertag|public holiday|Monday is a public holiday.
+Gegner|opponent|The opponent was simply better.
+Märchen|fairy tale|My daughter loves fairy tales.
+Humor|humour|He has no sense of humour.
+Oper|opera|I have never been to the opera.
+Puppe|doll|She never sleeps without her doll.
+Rekord|record|That is a new record.
+Runde|round, lap|We will run another lap.
+Sieg|victory|Everyone is celebrating the victory.
+Spieler|player|One player is injured.
+Spielzeug|toy|There are toys lying around everywhere.
+Talent|talent|You have a talent for drawing.
+Tanz|dance|May I have this dance?
+Überraschung|surprise|That was a nice surprise.
+Verabredung|date, appointment|I have a date today.
+Weltmeister|world champion|Who will be world champion this year?
+sich amüsieren|to enjoy oneself|Did you have a good time?
+schießen|to shoot, to score|He scores a goal in every match.
+tauchen|to dive|I want to learn to dive on holiday.
+zelten|to camp|We want to camp by the lake in summer.
+Serie|series|Which series are you watching at the moment?

@@ -75,7 +75,10 @@ function compose(step) {
 function examOf(step) {
   const n = asksIn(step), used = {}, neu = step.w.filter(w => !w.n);
   const l = step.k === 'exam' ? shuffle([...step.w]).slice(0, n) : shuffle([...neu, ...mix(step.w.filter(w => w.n), w => pct(w) / 60)].slice(0, n));
-  return { kind: 'test', key: step.key, q: l.map((w, i) => task(w, 'ab'[i % 2], used, !w.n, true)), n, neu: [], meets: 0 };
+  // наприкінці – цілі речення: з B1 їх пишемо, до того складаємо зі слів
+  const write = lvl() > 2 && opt('sent'), can = write ? sentable : chunks, last = mix(l.filter(can), w => w.n ? 0 : .5).slice(0, step.k === 'exam' ? 8 : Math.min(5, Math.max(3, Math.round(n / 4))));
+  const q = l.filter(w => !last.includes(w)).map((w, i) => task(w, 'ab'[i % 2], used, !w.n, true));
+  return { kind: 'test', key: step.key, q: [...q, ...last.map(w => ({ k: write ? 'sent' : 'build', id: w.id, d: 'b' }))], n, neu: [], meets: 0 };
 }
 // key – крок шляху, без нього – повторення
 function lesson(key) {
@@ -123,7 +126,7 @@ function close(a, b) {
 function mark(good) {
   const s = les.q[0], w = find(s.id), date = day(), l = today(), key = s.id + s.d, k = (les.tries[key] || 0) + 1, test = les.kind === 'test';
   s.was = structuredClone({ w: Object.fromEntries(FIELDS.map(f => [f, w[f]])), log: S.log[date] || null, les: { tries: les.tries, miss: les.miss, first: les.first, asked: les.asked } });   // для «Зарахувати»
-  s.good = good; if (k === 1) { les.asked++; if (good) les.first++; }
+  s.good = good; if (k === 1) { les.asked++; if (good || test && s.result === 'order') les.first++; }   // інший порядок слів контрольну не псує
   if (good === false && !les.miss.includes(s.id)) les.miss.push(s.id);
   // незнайоме слово в контрольній лишається новим, його навчить урок; знайоме прийде за тиждень на перевірку
   const skip = test && !w.n;
@@ -213,12 +216,12 @@ const lesStop = () => { keepLes(); if (les && !les.q.length && les.kind !== 'rev
 
 /* ---------- речення з плиток ---------- */
 // s.put – номери плиток у реченні по порядку. Дотик ставить слово в кінець або прибирає, а перетягнути його можна в будь-яке місце
-const building = () => { const s = les ? !les.open && les.q[0] : quiz && !quiz.done && quiz.q; return s && s.k === 'build' ? s : null; };   // в уроці або в тесті на рівень
+const building = () => { const s = les && !les.open && les.q[0]; return s && s.k === 'build' ? s : null; };
 const tileOf = i => $(`.slots .tl[data-id="${i}"]`) || $(`.bank .tl[data-id="${i}"]`);
 // новий порядок: кожна плитка сама переїжджає зі старого місця на нове; at – звідки летить та, яку відпустили
 function arrange(put, id, at) {
   const s = building(), was = s.bank.map((_, i) => i === id && at || tileOf(i).getBoundingClientRect());
-  s.put = put; if (les) keepLes(); render();
+  s.put = put; keepLes(); render();
   if (!still.matches) was.forEach((a, i) => {
     const e = tileOf(i), b = e.getBoundingClientRect(), dx = a.left - b.left + (a.width - b.width) / 2, dy = a.top - b.top + (a.height - b.height) / 2;
     if (Math.abs(dx) + Math.abs(dy) > 1) e.animate([{ transform: `translate(${dx}px,${dy}px) scale(${a.width / b.width})`, zIndex: 1 }, { transform: 'none', zIndex: 1 }], { duration: 300, easing: SPRING });
@@ -363,19 +366,19 @@ function lesView() {
     s.opts ||= options(w);
     return stage({ top, label, ask: 'Встав слово', body: `${gapLine(w, o)}<p class="soft">${esc(w.exUk)}</p>`, acts: `<div class="ops">${s.opts.map(([id, t]) => optBtn('lesDo', id, esc(t), 'lang="de"', done)).join('')}</div>`, fb });
   }
-  if (s.k === 'build') return buildStage({ s, w, o, top, label, send: 'lesDo', flag });
+  if (s.k === 'build') return buildStage({ s, w, o, top, label, flag });
   const send = { w, o, top, label, yes: 'lesNext', no: 'lesNext', fix: 'lesFix', skip: 'lesGive', flag };
   if (s.k === 'fill') return formStage({ s, ...send });
-  if (s.k === 'sent') return sentStage({ s, ...send });
+  if (s.k === 'sent') return sentStage({ s, ...send, hint: les.kind !== 'test' });
   return typeStage({ ...send, typed: s.typed, result: s.result });
 }
-function buildStage({ s, w, o, top, label, send, flag, extra = '' }) {
+function buildStage({ s, w, o, top, label, flag }) {
   s.bank ||= bank(w); s.put ||= [];
   // після відповіді зелені ті слова, що на місці, а в правильному реченні підкреслено решту
   const ok = o && inPlace(s.put.map(i => s.bank[i]), chunks(w)), right = o && w.ex.trim().split(' ').map((t, i) => ok.good.has(i) ? esc(t) : `<u>${esc(t)}</u>`).join(' ');
   const slots = `<div class="slots" role="group" aria-label="Твоє речення">${s.put.map((i, k) => `<button class="tl ${o ? ok.mine.has(k) ? 'fine' : 'bad' : ''}" lang="de" data-act="lesTile" data-id="${i}" ${o ? 'disabled' : ''}>${esc(s.bank[i])}${o && !ok.mine.has(k) ? `<span class="hid" lang="${LANG}">, не на місці</span>` : ''}</button>`).join('')}${s.put.length ? '' : '<p class="tip">Торкайся слів або тягни їх сюди</p>'}</div>`;
   return stage({ cls: 'build', top, label, ask: 'Склади речення німецькою', body: `<p class="line">${esc(w.exUk)}</p>${slots}`,
-    acts: o ? '' : `<div class="bank" lang="de">${s.bank.map((t, i) => `<button class="tl" data-act="lesTile" data-id="${i}" ${s.put.includes(i) ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div><div class="acts">${extra}<button class="btn ${extra ? '' : 'one'}" data-act="${send}" data-id="." id="go" ${s.put.length >= Math.min(chunks(w).length, 2) ? '' : 'disabled'}>Перевірити</button></div>`,
+    acts: o ? '' : `<div class="bank" lang="de">${s.bank.map((t, i) => `<button class="tl" data-act="lesTile" data-id="${i}" ${s.put.includes(i) ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div><div class="acts"><button class="btn one" data-act="lesDo" data-id="." id="go" ${s.put.length >= Math.min(chunks(w).length, 2) ? '' : 'disabled'}>Перевірити</button></div>`,
     fb: o ? feedback(s.result === 'ok', { ok: 'Правильно', order: 'Майже! Звичний порядок такий', no: 'Правильно так' }[s.result], `${s.result === 'ok' ? '' : `<p class="right" lang="de">${right}</p>`}<p>${deHtml(w)} – ${esc(w.uk)}</p>`, 'lesNext', '', flag) : '' });
 }
 function sceneView(s, top, label) {

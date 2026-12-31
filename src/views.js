@@ -59,7 +59,7 @@ ${secs.map(s => `<section class="sec" data-n="${esc(s.name)}"><header><h2>${s.na
 function openStep(key) {
   const s = stepOf(key);
   if (!s) return;
-  const far = !s.seen && s.k !== 'les' && s.w.some(w => !w.n), what = s.k === 'exam' ? `${questions(asksIn(s))} з усіх розділів. Від ${PASS}% іспит складено, і можна йти на наступний рівень.` : `${questions(asksIn(s))} за словами розділу: переклад, пропуски, письмо. Від ${PASS}% розділ зараховано.`;
+  const far = !s.seen && s.k !== 'les' && s.w.some(w => !w.n), what = s.k === 'exam' ? `${questions(asksIn(s))} з усіх розділів. Від ${PASS}% іспит складено, і можна йти на наступний рівень.` : `${questions(asksIn(s))} за словами розділу: ${s.w.some(chunks) ? 'переклад, пропуски, а наприкінці цілі речення' : 'букви й звуки'}. Від ${PASS}% розділ зараховано.`;
   sheet(`<h2 id="it">${stepName(s)}</h2><p class="lead">${secName(s)}${s.story ? ' · наприкінці діалог' : ''}</p>
 ${s.k === 'les' ? `<div class="rows">${s.w.map(w => rowBtn(w)).join('')}</div>` : `<p class="para">${s.res === undefined ? '' : `Найкращий результат – ${s.res}%. `}${what}${far ? ' Ще не вивчені слова теж будуть: знайомі зарахуємо, а незнайомі лишаться в уроках.' : ''}</p>`}
 <button class="btn" data-act="lesson" data-id="${s.key}">${kept()?.key === s.key ? 'Продовжити' : s.seen ? 'Пройти ще раз' : far ? 'Скласти наперед' : 'Почати'}</button>`, key);

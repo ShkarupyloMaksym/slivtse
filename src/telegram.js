@@ -33,7 +33,9 @@ function unpack(d) {
     const [i, ...v] = [].concat(x), f = {};
     if (!START[i]) throw Error('BAD_COPY');
     FIELDS.forEach((k, j) => { f[k] = v[j]; });
-    return { ...builtin(i), ...cleanFields(f) };
+    // у старій копії під цим номером було інше слово: якщо його вже вчили, лишаємо його
+    const was = LANG === 'uk' && d.set !== SET && num(f.n) && RARE[i], [art, de, uk, ex, exUk] = was || [];
+    return { ...builtin(i), ...(was && { art, de, uk, ex, exUk }), ...cleanFields(f) };
   });
   const log = Object.fromEntries(Object.entries(d.log).filter(([k]) => dayStr(k)).map(([k, v]) => [k, { r: num(v?.r), ...(v?.f && { f: num(v.f) }), ...(v?.l && { l: num(v.l, 99) }) }]));
   const o = Object.fromEntries(Object.entries(d.opt || {}).filter(([k, v]) => k in OPT && typeof v === typeof OPT[k]));
