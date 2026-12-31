@@ -1,7 +1,7 @@
 /* ---------- основа ---------- */
 // мова перекладів і написів; для англійської сторінки (public/en.html) збірка підставляє 'en'. Прогрес у кожної мови свій
 const LANG = 'uk';
-const KEY = 'slivtse-v1' + (LANG === 'uk' ? '' : '-' + LANG), SET = LANG === 'uk' ? 'lv-c1' : 'en-conj';
+const KEY = 'slivtse-v1' + (LANG === 'uk' ? '' : '-' + LANG), SET = LANG === 'uk' ? 'lv-2118' : 'en-2118';
 // обрана мова спільна для обох сторінок: головна адреса сама переходить на англійську
 const langNow = v => { try { if (v) localStorage.setItem('slivtse-lang', v); return localStorage.getItem('slivtse-lang') || 'uk'; } catch { return LANG; } };
 const goLang = v => { const u = new URL(v === 'uk' ? './' : 'en.html', location.href); u.search = location.search; if (/tgWebApp/.test(location.hash)) u.hash = location.hash; location.replace(u); };
@@ -47,7 +47,7 @@ const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ..
 const meta0 = w => /^b\d+$/.test(w.id);
 const ZEROS = new Set(START.flatMap((x, i) => i < 1071 && META[i].l === 0 ? ['b' + i] : []));
 function upgrade(d, raw) {
-  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215, 'lv-851': 851, 'lv-a1': 1071, 'lv-a0': 1325, 'lv-own': 1424, 'lv-conj': 1438 }[d.set] ?? 0;
+  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215, 'lv-851': 851, 'lv-a1': 1071, 'lv-a0': 1325, 'lv-own': 1424, 'lv-conj': 1438, 'lv-c1': 1638, 'en-conj': 280 }[d.set] ?? 0;
   if (!d.set) {                     // перший набір (id s0…s29) замінюємо, його дані лишаємо в копії
     try { localStorage.setItem(KEY + '-a1', raw); } catch {}
     own = own.filter(w => !/^s\d+$/.test(w.id));

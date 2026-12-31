@@ -278,3 +278,123 @@ während|while|While I’m cooking, he’s listening to music.
 bevor|before|Eat something before you go.
 nachdem|after|After we had eaten, we went for a walk.
 sondern|but (rather), after a negation|It’s not red but orange.
+schützen|to protect|We have to protect the forests better.
+retten|to rescue, to save|The fire brigade was able to rescue all the residents.
+Brand|fire|The fire destroyed the warehouse.
+zerstören|to destroy|The storm destroyed many houses.
+Sturm|storm|There was a storm in the night.
+Klima|climate|The climate is changing faster and faster.
+Luft|air|The air in the mountains is clean.
+Erde|earth, ground|The Earth goes round the sun.
+Energie|energy|New lamps need much less energy.
+Gift|poison|This poison is dangerous for pets.
+Fabrik|factory|The factory is right by the river.
+Holz|wood|The old table is made of wood.
+wachsen|to grow|Only a few plants grow in this soil.
+Boden|ground, floor|The ground is still quite wet.
+Temperatur|temperature|The temperature will drop below zero today.
+sinken|to fall, to sink|Petrol prices are falling again.
+steigen|to rise|Rents rise every year.
+Gefahr|danger|The children did not see the danger.
+Schutz|protection|This cream offers good protection.
+Benzin|petrol|Our car uses little petrol.
+Zeitschrift|magazine|This magazine comes out once a month.
+erscheinen|to appear, to come out|Her new book is to come out in May.
+Sendung|programme; parcel|The programme starts at eight.
+Werbung|advertising|There are always adverts in the middle of the film.
+Schauspieler|actor|The actor plays an old teacher.
+Rolle|role|She got the role straight away.
+Bühne|stage|The band is already on the stage.
+Publikum|audience|The audience loved the concert.
+begeistert|enthusiastic, thrilled|The critics are thrilled with the film.
+Künstler|artist|The artist is showing his new pictures.
+Titel|title|I have forgotten the title of the song.
+Inhalt|content|The content of the article is interesting.
+Artikel|article, item|The article is on the front page.
+Schriftsteller|writer|The writer has lived in Vienna for years.
+Roman|novel|The novel has over six hundred pages.
+Gedicht|poem|We had to learn the poem by heart.
+übertragen|to broadcast|The match is broadcast live on television.
+Schlagzeile|headline|In the morning I only read the headlines.
+aktuell|current|The current figures are on the internet.
+unterhaltsam|entertaining|The evening was very entertaining.
+sich verabschieden|to say goodbye|Unfortunately we have to say goodbye now.
+Aufenthalt|stay|We wish you a pleasant stay.
+angenehm|pleasant|It was a very pleasant trip.
+Halbpension|half board|The room costs ninety euros with half board.
+Küste|coast|Our hotel is right on the coast.
+Gebirge|mountains|It can quickly get cold in the mountains.
+Aussicht|view; prospect|You have a great view from here.
+Gegend|area|I do not know this area at all.
+Rückweg|way back|On the way back we will buy some bread.
+Abenteuer|adventure|It was an adventure for the children.
+sich verlaufen|to get lost|You can easily get lost in the old town.
+Fähre|ferry|The ferry only runs twice a day.
+Hafen|harbour|There are many ships in the harbour today.
+einheimisch|local|The local traders speak hardly any English.
+Zoll|customs|Customs checked our luggage.
+Botschaft|embassy; message|The embassy is closed on Friday.
+abreisen|to depart|We want to leave early tomorrow.
+Rundreise|tour|We are going on a tour of Poland.
+Ausland|foreign countries, abroad|She worked abroad for a long time.
+fremd|strange, unfamiliar|He felt alone in the unfamiliar city.
+zurückhaltend|reserved|At first she was rather reserved.
+geduldig|patient|Our teacher is very patient.
+egoistisch|selfish|I find his behaviour rather selfish.
+hilfsbereit|helpful|The new colleagues are all helpful.
+humorvoll|humorous|He is a humorous person.
+ordentlich|tidy|Your room looks really tidy today.
+kreativ|creative|We are looking for creative people for this job.
+vernünftig|sensible|That is a sensible decision.
+verantwortungsvoll|responsible|She has a responsible job.
+sensibel|sensitive|My brother is a very sensitive person.
+selbstbewusst|self-confident|She seemed very self-confident during the talk.
+ernst|serious|Unfortunately the situation is rather serious.
+treu|loyal, faithful|A dog is a loyal friend.
+gerecht|fair, just|The teacher was always fair.
+sympathisch|likeable|I find the new neighbour likeable.
+sparsam|thrifty|My grandma was always very thrifty.
+Charakter|character|She has a strong character.
+Vorbild|role model|My father was always my role model.
+optimistisch|optimistic|In spite of everything he remains optimistic.
+unpünktlich|unpunctual|He was often late because of the trains.
+schälen|to peel|Can you peel the potatoes, please?
+rühren|to stir|You have to stir the soup all the time.
+Mehl|flour|We still need flour for the dough.
+Teig|dough|The dough has to rest for an hour.
+aufwärmen|to warm up|You can warm up the soup.
+Portion|portion|The portions are very big here.
+gießen|to pour, to water|Can you water my flowers tomorrow?
+Bohne|bean|The beans have to boil for a long time.
+knusprig|crispy|The bread is fresh and crispy.
+Essig|vinegar|Oil and vinegar go with the salad.
+bitter|bitter|Without sugar the coffee is very bitter.
+reif|ripe|The bananas are not ripe yet.
+reservieren|to reserve|I would like to reserve a table for two.
+Gast|guest|Our guest is arriving from Japan today.
+Speise|dish, food|All dishes are freshly cooked here.
+Mahlzeit|meal|Breakfast is my most important meal.
+Lebensmittelgeschäft|grocery shop|The grocery shop closes at eight.
+servieren|to serve|The waiter can serve the dessert now.
+Nachtisch|dessert|There is ice cream for dessert.
+erfahren|to find out|I only found out yesterday.
+behandeln|to treat|You should treat all people equally.
+entdecken|to discover|They want to discover new countries.
+vorhaben|to plan, to intend|Tell me what we are planning for tomorrow.
+erwarten|to expect|I really had not expected that.
+genießen|to enjoy|We want to enjoy the days off.
+klagen|to complain|Many customers complain about the service.
+bitten|to ask for, to request|I would like to ask you for advice.
+Rat|advice|My doctor gave me good advice.
+sich gewöhnen|to get used to|You have to get used to the cold first.
+teilen|to share|We share the costs.
+verändern|to change|This trip changed my life.
+reagieren|to react|He did not react to my message.
+scheinen|to seem; to shine|The problem seems to be bigger.
+beobachten|to watch, to observe|You can watch birds from the window.
+trennen|to separate|In Germany you have to separate your waste.
+warnen|to warn|The police are warning about pickpockets.
+vertrauen|to trust|You can really trust me.
+zwingen|to force|Nobody can force you to do anything.
+aufgeben|to give up|You must not give up now.
+Vorspeise|starter|I will have a soup as a starter.

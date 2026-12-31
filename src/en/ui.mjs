@@ -14,7 +14,7 @@ export const fix = [
   ["`Ще ${words(more)} ${pl(more, 'чекає', 'чекають', 'чекають')} на повторення.`", "`${words(more)} still to review.`"],
   ["content=\"uk_UA\"", "content=\"en_GB\""], ["content=\"https://slivtse.pages.dev/\"", "content=\"https://slivtse.pages.dev/en.html\""],
 ];
-export const topics = { b1job: 'Finding a job', b1work: 'At work', b1docs: 'Papers and offices', b1rent: 'Renting a flat', b1doctor: 'At the doctor’s', b1money: 'Money and shopping', b1road: 'Travel and weather', b1tech: 'Tech and internet', b1food: 'Food and home', b1feel: 'Feelings and people', b1news: 'News and society', b1act: 'Decisions', b1cause: 'Causes and effects', b1link: 'Linking words', b1conj: 'Conjunctions' };
+export const topics = { b1job: 'Finding a job', b1work: 'At work', b1docs: 'Papers and offices', b1rent: 'Renting a flat', b1doctor: 'At the doctor’s', b1money: 'Money and shopping', b1road: 'Travel and weather', b1tech: 'Tech and internet', b1food: 'Food and home', b1feel: 'Feelings and people', b1news: 'News and society', b1act: 'Decisions', b1cause: 'Causes and effects', b1link: 'Linking words', b1conj: 'Conjunctions', b1env: 'Environment', b1media: 'Film and media', b1hotel: 'Travel and hotels', b1char: 'What are you like?', b1cook: 'Cooking and eating out', b1verb: 'Useful verbs' };
 export const aims = { work: 'Work', docs: 'Paperwork and daily life', exam: 'Studies and exams', life: 'Talking and free time' };
 export const runs = Object.fromEntries(`
 Речення німецькою|Sentence in German
