@@ -58,7 +58,7 @@ const whyHtml = s => {
     : `<div class="why" role="status"><p>${esc(y.why)}</p>${y.fixed ? `<p>Твоє речення без помилки: <b lang="de">${esc(y.fixed)}</b></p>` : ''}${y.kept ? '<p class="soft">Завтра це правило повернеться в уроці.</p>' : ''}</div>`;
 };
 // що написала людина, цілим реченням
-const mineOf = (s, w) => { if (s.k === 'build') return s.put.map(i => s.bank[i]).join(' '); if (s.k !== 'fill') return s.typed; const h = hole(w); return w.ex.slice(0, h.at) + s.typed + w.ex.slice(h.at + h.len); };
+const mineOf = (s, w) => { if (s.k === 'build') return s.put.map(i => s.bank[i]).join(' ') + w.ex.trim().match(/[.!?]*$/)[0]; if (s.k !== 'fill') return s.typed; const h = hole(w); return w.ex.slice(0, h.at) + s.typed + w.ex.slice(h.at + h.len); };
 function askWhy() {
   const now = () => les ? les.q[0] : ses?.q[0], s = now(), w = s && find(s.id);
   if (!w || !(les || ses).open || s.why?.wait) return;

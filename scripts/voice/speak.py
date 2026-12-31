@@ -20,6 +20,9 @@ SAY = {
     'Die Stadt will bis 2035 klimaneutral werden.': 'Die Stadt will bis zweitausendfünfunddreißig klimaneutral werden.',
 }
 
+# слова, які модель вимовляє хибно: як їх написати, щоб прозвучало правильно (текст – голос – підказка); знайдено перевіркою на слух
+HINTS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hints.json')))
+
 def speaker(v):                        # хто говорить у діалозі
     return MALE if v == 'S' else FEMALE if v == 'M' else 3 if v.startswith('👦') else 2 if v.startswith(WOMEN) else 6
 
@@ -29,7 +32,7 @@ def engine():
     return so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(supertonic=m, num_threads=THREADS, provider='cpu')))
 
 def sound(tts, text, sid):
-    text = SAY.get(text, text)
+    text = HINTS.get(text, {}).get(str(sid)) or SAY.get(text, text)
     for a, b in ((' … ', ', '), ('…', ','), ('’', "'"), ('–', ','), ('„', ''), ('“', '')): text = text.replace(a, b)
     g = so.GenerationConfig(); g.sid = sid; g.speed = PACE.get(sid, .8); g.num_steps = 8; g.extra = {'lang': 'de'}
     out = tts.generate(text, g)

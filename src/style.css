@@ -119,7 +119,7 @@ select.field{appearance:none;padding-right:34px;text-overflow:ellipsis;backgroun
 .fixes{margin:0;padding:0;list-style:none}.fixes li{padding:12px 0;border-top:1px solid var(--line)}.fixes li:first-child{border:0;padding-top:0}.fixes p{line-height:1.4}.fixes s{color:var(--soft);text-decoration-color:var(--bad)}.fixes .soft{font-size:15px}
 .ex{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);line-height:1.4;font-size:18px}.ex+.soft{margin-top:4px;font-size:15px}
 .verb{margin-top:6px;font-size:15px;color:var(--gold)}
-.tip{color:var(--faint);font-size:15px;text-align:center}.card .tip{position:absolute;bottom:20px;left:20px;right:20px}
+.tip{color:var(--faint);font-size:15px;text-align:center}.low{position:absolute;bottom:18px;left:20px;right:20px}.low .says{margin:0 0 2px}.shut:has(.says){padding-bottom:88px}
 .stamp{position:absolute;z-index:3;top:24px;padding:6px 14px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none}.stamp.know{right:20px;background:var(--tint);color:var(--acc)}.stamp.again{left:20px;background:var(--badt);color:var(--bad)}
 .pic{display:block;width:min(100%,180px);aspect-ratio:20/13;margin:0 auto 18px;border-radius:18px;background:var(--tile);object-fit:cover}
 .qst{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px 0;text-align:center}
@@ -187,7 +187,7 @@ dialog{inset:0;margin:auto;height:fit-content;border-radius:28px}.grab{height:22
 /* невисокий екран і відкрита клавіатура */
 @media(max-height:680px){.card{min-height:220px;padding:44px 18px 34px}.ex{margin-top:14px;padding-top:14px}.end{padding-top:calc(22px + var(--top))}.ring{width:132px;height:132px}.ring b{font-size:34px}.kitty{width:74px}.line{font-size:21px}.op{min-height:50px}.ops{gap:8px}.slots{min-height:60px}.bank{min-height:0}}
 @media(max-height:520px){.write .pic,.write .lab{display:none}.write .acts{position:static}.ear{width:64px;height:64px}.write .word{font-size:26px}.write .qst{gap:6px;padding:4px 0}}
-@media(max-width:350px){h1{font-size:29px}main{padding-inline:16px}.bar{margin-inline:-16px;padding-inline:16px}.mid{left:70px;right:70px}.acts{gap:8px}.step{gap:12px}.btn{padding-inline:10px}.facts small{font-size:13px}}
+@media(max-width:350px){h1{font-size:29px}main{padding-inline:16px}.bar{margin-inline:-16px;padding-inline:16px}.mid{left:70px;right:70px}.sub .mid{left:94px;right:18px}.acts{gap:8px}.step{gap:12px}.btn{padding-inline:10px}.facts small{font-size:13px}}
 
 @media(prefers-reduced-motion:no-preference){
 .qst,.study:not(.told) .ops,.bank{animation:inx .34s var(--ease)}.told .qst,.build .qst,.build .bank{animation:none}

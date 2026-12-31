@@ -126,7 +126,7 @@ const field = w => `<form id="typing" novalidate autocomplete="off"><input class
 function wordCard(w, d, open, { corner = '', more = 0, know = 'Знаю', again = 'Не знаю' } = {}) {
   const de = wordP(w.de, 'lang="de"', deHtml(w, true)), uk = `<p class="uk">${esc(w.uk)}</p>`, tell = d === 'a' ? '' : listenBtn();
   return `<div class="deck n${Math.min(2, more)}"><div class="card ${open ? '' : 'shut'}" ${open ? '' : 'data-act="reveal"'}><div class="corner">${corner}</div><span class="stamp know" aria-hidden="true">${know}</span><span class="stamp again" aria-hidden="true">${again}</span>
-<div id="focus" tabindex="-1">${d === 'b' || open ? photo(w) : ''}${d === 'a' ? de + listenBtn(!open) : wordP(w.uk)}</div>${open ? `<div class="ans" tabindex="-1">${d === 'a' ? uk : de + tell}${oddHtml(w)}${verb(w)}${exHtml(w)}</div>` : '<p class="tip">Торкнися, щоб побачити переклад</p>'}</div></div>`;
+<div id="focus" tabindex="-1">${d === 'b' || open ? photo(w) : ''}${d === 'a' ? de + (open ? listenBtn(false) : '') : wordP(w.uk)}</div>${open ? `<div class="ans" tabindex="-1">${d === 'a' ? uk : de + tell}${oddHtml(w)}${verb(w)}${exHtml(w)}</div>` : `<div class="low">${d === 'a' ? listenBtn() : ''}<p class="tip">Торкнися, щоб побачити переклад</p></div>`}</div></div>`;   // кнопки голосу внизу: дотик посередині має перегортати
 }
 const flagBtn = (id, t = 'Помилка в слові') => `<button class="ic flag" data-act="bug" data-id="${esc(id)}" aria-label="${t}" title="${t}">${FLAG}</button>`;
 
