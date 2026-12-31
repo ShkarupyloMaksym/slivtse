@@ -26,7 +26,7 @@ async function reserve(guess) {
   };
 }
 
-export const cut = (s, n) => String(s ?? '').trim().replace(/\s+/g, ' ').slice(0, n);
+export const cut = (s, n) => String(s ?? '').trim().replace(/\s+/g, ' ').replace(/—/g, '–').slice(0, n);
 // речення, яке застосунок може розкласти на слова: 3–9 слів, одне речення
 export const short = s => /^\S+( \S+){2,8}[.!?]$/.test(s) && !/[.?!…:;–„“"]/.test(s.slice(0, -1));
 

@@ -16,6 +16,6 @@ export const rules = (lang, hint) => `- Use the dictionary form: singular nouns,
 export const HINT = { uk: 'залежати (від: von + Dat.)', en: 'to depend (von + Dat.)' };
 export const STYLE = { uk: 'Write correct, natural Ukrainian without Russianisms.', en: 'Write correct, natural British English. Start verbs with "to".' };
 export const LANG = { uk: 'Ukrainian', en: 'English' };
-export const tidy = c => c.de.trim() && c.uk.trim() ? {
+export const tidy = c => c.de.trim() && c.uk.trim() && !/…|\.\.\./.test(c.de) ? {
   art: c.art, de: cut(c.de, 80).replace(/^(der|die|das) (?=\S+$)/i, ''), uk: cut(c.uk, 120), ex: cut(c.ex, 200), exUk: cut(c.exUk, 200), emo: cut(c.emoji, 16), fm: cut(c.forms, 40).replace(/^\(|\)$/g, ''),
 } : null;

@@ -7,7 +7,7 @@ const lane = async () => {
   while (left.length) {
     const name = left.shift(), url = `${site}/v/${name}`;
     for (let go = 1; ; go++) {
-      const res = await fetch(url, { method: 'PUT', headers: { 'x-code': process.env.ACCESS_CODE }, body: readFileSync(`${dir}/${name}`), signal: AbortSignal.timeout(60000) }).catch(e => ({ status: e.name }));
+      const res = await fetch(url, { method: 'PUT', headers: { 'x-code': process.env.ACCESS_CODE, 'content-type': 'application/octet-stream' }, body: readFileSync(`${dir}/${name}`), signal: AbortSignal.timeout(60000) }).catch(e => ({ status: e.name }));
       if (res.ok) { (await res.json()).added ? added++ : had++; break; }
       if (res.status === 401 || go === 4) { bad.push(`${name}: ${res.status}`); break; }
       await new Promise(r => setTimeout(r, 1000 * 2 ** go));
