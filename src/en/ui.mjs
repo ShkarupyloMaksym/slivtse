@@ -241,7 +241,7 @@ export const runs = Object.fromEntries(`
 Автоматичне озвучення|Automatic audio
 Озвучення вимкнено|Audio is off
 Озвучення ввімкнено|Audio is on
-Виправити останню відповідь|Undo the last answer
+Назад на один крок|Back one step
 Повільно|Slowly
 Послухати ще раз|Listen again
 Який артикль|Which article

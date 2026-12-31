@@ -146,12 +146,24 @@ function lesDone() {
   if (les.kind === 'test') { les.res = Math.round(les.first / Math.max(1, les.asked) * 100); S.ts = { ...S.ts, [les.key]: Math.max(S.ts?.[les.key] || 0, les.res) }; }
   save();
 }
+// Стрілка вгорі вертає на один крок, доки на нове завдання ще не відповіли: нове слово можна вирішити інакше,
+// а вправу – лише передивитися разом із поясненням, бо відповідь на неї вже зараховано
+const remember = () => { les.prev = structuredClone({ ...les, prev: null }); };
+const canBack = () => !!les?.prev && les.q.length > 0 && (!les.open || les.q[0].k === 'meet');
+function lesBack() {
+  if (!canBack()) return;
+  les = les.prev; if (TTS) speechSynthesis.cancel();
+  keepLes(); render(); ($('#go') || $('#focus'))?.focus({ preventScroll: true }); scrollTo(0, 0);
+  if (!still.matches) ($('.deck .card') || $('.qst'))?.animate([{ transform: 'translateX(-32px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: SPRING });
+}
 // наступний крок; помилку в уроці питаємо ще раз за три кроки, але не більш як тричі
 function lesNext(dx) {
   if (!les?.q.length) return;
   const s = les.q[0], { good } = s;
-  if (s.k === 'meet') { if (!les.open) return reveal(); fly(false, +dx || 0, 'Вчити'); les.met++; }
-  else if (s.k !== 'scene' && good === undefined) return;
+  if (s.k === 'meet' && !les.open) return reveal();
+  if (s.k !== 'meet' && s.k !== 'scene' && good === undefined) return;
+  remember();
+  if (s.k === 'meet') { fly(false, +dx || 0, 'Вчити'); les.met++; }
   les.q.shift();
   if (good === false && les.kind !== 'test' && les.tries[s.id + s.d] < 3) les.q.splice(Math.min(3, les.q.length - (les.q.at(-1)?.k === 'scene' ? 1 : 0)), 0, { k: s.k, id: s.id, d: s.d, again: true });
   else les.done++;
@@ -179,13 +191,13 @@ function lesFix() {
   const s = les?.q[0], w = s && find(s.id);
   if (!w || s.good !== false || !s.was) return;
   Object.assign(w, s.was.w); if (s.was.log) S.log[day()] = s.was.log; else delete S.log[day()];
-  Object.assign(les, s.was.les); mark(true); lesNext();
+  Object.assign(les, s.was.les); s.result = 'ok'; mark(true); lesNext();
 }
 // «Вже знаю» під час знайомства: лишаємо одну перевірку німецькою, і якщо відповідь правильна, слово вивчене
 function lesKnew(dx) {
   const s = les?.q[0], w = s?.k === 'meet' && find(s.id);
   if (!w) return;
-  fly(true, +dx || 0, 'Вже знаю'); buzz(true);
+  remember(); fly(true, +dx || 0, 'Вже знаю'); buzz(true);
   const n = les.q.length, keep = les.q.find(x => x.id === w.id && x.d === 'b');
   les.q = les.q.filter(x => x.id !== w.id || x === keep);
   if (keep) Object.assign(keep, { k: lvl() && typable(w) ? 'type' : 'word', chk: true });
@@ -323,7 +335,7 @@ const lesLabel = s => s.k === 'meet' ? `Нове слово ${les.met + 1} з ${
 function lesView() {
   les.q = les.q.filter(s => !s.id || find(s.id));   // слово могли видалити, наприклад, у другій вкладці
   if (!les.q.length) return lesEnd();
-  const s = les.q[0], o = les.open, top = topRow(les.done / les.all * 100, '', 'lesStop'), label = lesLabel(s);
+  const s = les.q[0], o = les.open, top = topRow(les.done / les.all * 100, '', 'lesStop', { back: canBack() }), label = lesLabel(s);
   if (s.k === 'scene') return sceneView(s, top, label);
   const w = find(s.id), good = s.good !== false, flag = meta(w) ? flagBtn(w.id) : '';
   if (s.k === 'meet') return `<section class="study cards">${top}<p class="lab">${label}</p>${wordCard(w, 'a', o, { corner: o ? flag : '', more: les.q.filter(x => x.k === 'meet').length - 1, know: 'Вже знаю', again: 'Вчити' })}

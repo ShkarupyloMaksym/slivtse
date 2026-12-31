@@ -2,7 +2,7 @@
 const act = {
   start: () => start(ses?.kind || 'cards'), write: () => start('write'), art: () => start('art'), gap: () => start('gap'), hear: () => start('hear'), pick: () => start('pick'),
   hardest() { S.topic = 'hard'; save(); start('cards'); },
-  reveal: () => reveal(), choose, back, easy: () => rate(true), hard: () => rate(false), giveup: () => check(''),
+  reveal: () => reveal(), choose, back: () => les ? lesBack() : back(), easy: () => rate(true), hard: () => rate(false), giveup: () => check(''),
   // з карток сполучників повертаємося до їхньої сторінки
   stop() { if (ses?.link) { conj = { hub: true }; ses = null; return conjHub(); } leave(() => { ses = null; }); },
   conjSay: () => say(whole1(CONJ[conj.q[0].i])),
