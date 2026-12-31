@@ -506,7 +506,7 @@ const packOf = w => /^b\d+$/.test(w?.id) ? 'w' + (w.id.slice(1) >> 3) : /^p\d+$/
 const canHear = w => !!packKey(packOf(w) || 'w-') || voices().length > 0;
 
 const player = new Audio();
-document.addEventListener('click', () => { player.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA=='; player.play().catch(() => {}); }, { once: true, capture: true });
+document.addEventListener('click', () => { player.src = 'data:audio/wav;base64,UklGRtwLAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YbgLAAAA' + 'A'.repeat(4000); player.play().catch(() => {}); }, { once: true, capture: true });
 const PACE = { .6: .7, .9: .85, 1.1: 1.05 };
 const voices = () => TTS ? speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang)) : [];
 let pressed = null, waitVoice = 0, turnNo = 0, clipUrl = '', after1 = null;
@@ -2571,10 +2571,11 @@ function siftStop() {
 }
 const siftMore = () => { sift.end = false; render(); focusWord(); rise(); };
 function siftView() {
+  sift.ids = sift.ids.filter((id, i) => i < sift.at || find(id)); sift.end ||= sift.at >= sift.ids.length;
   const { ids, at, yes, no, was, last, open, end } = sift, n = ids.length, old = last && find(last.id);
   if (end) {
     const now = lessonsLeft(), cut = was - now;
-    return endView({ p: Math.round(yes / (yes + no) * 100), cat: cut > 4, title: cut > 0 ? 'Your path got shorter' : 'Done', lead: cut > 0 ? `There were ${lessonsOf(was)}, now there are ${now}.` : yes ? 'The words you know are out of your lessons.' : 'These words are waiting for you in the lessons.',
+    return endView({ p: Math.round(yes / Math.max(1, yes + no) * 100), cat: cut > 4, title: cut > 0 ? 'Your path got shorter' : 'Done', lead: cut > 0 ? `There were ${lessonsOf(was)}, now there are ${now}.` : yes ? 'The words you know are out of your lessons.' : 'These words are waiting for you in the lessons.',
       nums: [[yes, pl(yes, 'known', 'known', 'known')], [no, pl(no, 'new', 'new', 'new')], [Math.max(0, cut), pl(cut, 'lesson', 'lessons', 'lessons') + ' fewer']], extra: yes ? '<p class="note">We will still check the words you know: a few a day, the first ones in two weeks. If you have forgotten one, it comes back into your lessons.</p>' : '',
       acts: `<button class="btn" data-act="siftStop">Done</button>${at < n ? '<button class="btn quiet" data-act="siftMore">Keep going</button>' : ''}` });
   }

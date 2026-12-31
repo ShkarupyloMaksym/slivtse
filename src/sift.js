@@ -40,10 +40,11 @@ function siftStop() {
 }
 const siftMore = () => { sift.end = false; render(); focusWord(); rise(); };
 function siftView() {
+  sift.ids = sift.ids.filter((id, i) => i < sift.at || find(id)); sift.end ||= sift.at >= sift.ids.length;   // слово могли видалити в другій вкладці
   const { ids, at, yes, no, was, last, open, end } = sift, n = ids.length, old = last && find(last.id);
   if (end) {
     const now = lessonsLeft(), cut = was - now;
-    return endView({ p: Math.round(yes / (yes + no) * 100), cat: cut > 4, title: cut > 0 ? 'Шлях став коротшим' : 'Готово', lead: cut > 0 ? `Було ${lessonsOf(was)}, а лишилося ${now}.` : yes ? 'Знайомі слова прибрано з уроків.' : 'Ці слова чекають на тебе в уроках.',
+    return endView({ p: Math.round(yes / Math.max(1, yes + no) * 100), cat: cut > 4, title: cut > 0 ? 'Шлях став коротшим' : 'Готово', lead: cut > 0 ? `Було ${lessonsOf(was)}, а лишилося ${now}.` : yes ? 'Знайомі слова прибрано з уроків.' : 'Ці слова чекають на тебе в уроках.',
       nums: [[yes, pl(yes, 'знайоме', 'знайомі', 'знайомих')], [no, pl(no, 'нове', 'нові', 'нових')], [Math.max(0, cut), pl(cut, 'урок', 'уроки', 'уроків') + ' менше']], extra: yes ? '<p class="note">Знайомі слова ми ще перевіримо: по кілька на день, перші – за два тижні. Якщо слово забулося, воно повернеться в навчання.</p>' : '',
       acts: `<button class="btn" data-act="siftStop">Готово</button>${at < n ? '<button class="btn quiet" data-act="siftMore">Дивитися далі</button>' : ''}` });
   }

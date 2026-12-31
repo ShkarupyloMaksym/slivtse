@@ -43,7 +43,7 @@ const canHear = w => !!packKey(packOf(w) || 'w-') || voices().length > 0;
 
 // iPhone дозволяє звук лише після дотику, зате далі той самий програвач звучить і сам: будимо його першим натисканням
 const player = new Audio();
-document.addEventListener('click', () => { player.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA=='; player.play().catch(() => {}); }, { once: true, capture: true });
+document.addEventListener('click', () => { player.src = 'data:audio/wav;base64,UklGRtwLAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YbgLAAAA' + 'A'.repeat(4000); player.play().catch(() => {}); }, { once: true, capture: true });
 const PACE = { .6: .7, .9: .85, 1.1: 1.05 };     // записано трохи швидше, ніж зручно вчитися, тож звичайний темп – 85%
 const voices = () => TTS ? speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang)) : [];
 let pressed = null, waitVoice = 0, turnNo = 0, clipUrl = '', after1 = null;   // pressed – кнопка, якою ввімкнули голос: поки він звучить, вона підсвічена

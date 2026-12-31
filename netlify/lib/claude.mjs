@@ -7,8 +7,8 @@ import { allowed, preflight, reply } from './common.mjs';
 
 const MODEL = 'claude-opus-5-6', IN = 4, OUT = 20;   // ціна за мільйон токенів, у доларах
 const CREDITS = 180;                             // стільки кредитів Netlify бере за долар
-// Кредитів 300 на місяць, а без них зупиняється весь сайт. 50 на тиждень – це щонайбільше 250, хоч би з якого дня рахували місяць
-const WEEK = 50;
+// Кредитів 300 на місяць, а без них зупиняється весь сайт. 40 на тиждень – це щонайбільше 200, хоч би з якого дня рахували місяць; решта лишається на викладання (15 за раз) і голос
+const WEEK = 40;
 
 const cost = u => Math.max(.1, Math.round((u.input_tokens * IN + u.output_tokens * OUT) * CREDITS / 1e5) / 10);
 const monday = () => { const d = new Date(); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
