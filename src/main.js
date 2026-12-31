@@ -5,13 +5,15 @@ const act = {
   reveal: () => reveal(), choose, back: () => les ? lesBack() : back(), easy: () => rate(true), hard: () => rate(false), giveup: () => check(''),
   // з карток сполучників повертаємося до їхньої сторінки
   stop() { if (ses?.link) { conj = { hub: true }; ses = null; return conjHub(); } leave(() => { ses = null; }); },
-  conjSay: () => say(whole1(CONJ[conj.q[0].i])),
-  say: (id, slow) => { const w = find(id || (ses || les)?.q[0]?.id); if (w) say(spoken(w), false, slow); }, slow: id => act.say(id, true),
-  lesson, lesDo, lesNext, lesStop, lesFix, lesKnew, lesTile, lesMore, gloss, lineSay, lesGive: () => lesDo(''),
+  conjSay: () => conjTell(conj.q[0].i),
+  say: (id, slow) => { const s = !id && (ses || les)?.q[0], w = find(id || s?.id); if (w) /^(echo|copy)$/.test(s?.k) ? sayEx(w, false, slow) : sayWord(w, false, slow); }, slow: id => act.say(id, true),
+  deaf: () => deaf(), lesson, lesDo, lesNext, lesStop, lesFix, lesKnew, lesTile, lesMore, gloss, lineSay, lesGive: () => lesDo(''),
+  why: askWhy, letter: openLetter, letterUk() { shownUk = true; render(); }, letterAgain, letterWords, textMore, textNew, textStart, code: () => askCode(),
+  siftStart, siftYes: () => siftDo(true), siftNo: () => siftDo(false), siftFlip, siftStop, siftMore,
   step: openStep, levels: openLevels, week: openWeek, topics: openTopics, toNow: () => toNow(),
   phrase: openPhrase, phraseSay, phraseShare, phraseLearn,
-  demo: () => say('Guten Tag! Schön, dass du da bist.'),
-  mute() { mute = !mute; device('-mute', mute ? '1' : '0'); if (mute && TTS) speechSynthesis.cancel(); const b = $('[data-act=mute]'); b.innerHTML = mute ? MUTED : SOUND; b.setAttribute('aria-pressed', !mute); if (!mute) les ? lesVoice() : voice(); },
+  demo: () => say('Guten Tag! Schön, dass du da bist.', false, false, 'w0'),
+  mute() { mute = !mute; device('-mute', mute ? '1' : '0'); if (mute) quiet(); const b = $('[data-act=mute]'); b.innerHTML = mute ? MUTED : SOUND; b.setAttribute('aria-pressed', !mute); if (!mute) les ? lesVoice() : voice(); },
   topic(id) { S.topic = id; save(); $('#info').close(); render(); },
   info: openInfo, 'close-info': () => $('#info').close(),
   add: () => openForm(), close: () => $('#dlg').close(), noimg() { img = ''; preview(); },
@@ -37,7 +39,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 document.addEventListener('click', e => {
   const a = e.target.closest('nav a'), v = a?.hash.slice(1);
   if (!a || e.ctrlKey || e.metaKey) return;
-  if (inside() && view() === 'learn') { e.preventDefault(); if (TTS) speechSynthesis.cancel(); ses = null; les = null; quiz = null; conj = null; shownView = ''; go(v); render(); if (v !== 'learn') scrollTo(0, 0); }
+  if (inside() && view() === 'learn') { e.preventDefault(); quiet(); ses = null; les = null; quiz = null; conj = null; sift = null; shownView = ''; go(v); render(); if (v !== 'learn') scrollTo(0, 0); }
   else if (v === view()) { e.preventDefault(); v === 'learn' ? toNow() : scrollTo({ top: 0, behavior: still.matches ? 'instant' : 'smooth' }); }
 });
 document.addEventListener('change', e => {
@@ -47,14 +49,13 @@ document.addEventListener('change', e => {
   else if (t.dataset.opt === 'lang') { save(); langNow(v); goLang(v); }
   else if ('low' in t.dataset) setOpt('low', on ? 'on' : 'off');
   else if (t.dataset.aim) { const a = opt('aim').filter(k => k !== t.dataset.aim); setOpt('aim', on ? [...a, t.dataset.aim] : a); }
-  else if (t.dataset.opt) { setOpt(t.dataset.opt, t.type === 'checkbox' ? on : isNaN(v) ? v : +v); if (/look|acc/.test(t.dataset.opt)) applyLook(); if (t.dataset.opt === 'conj') conjHub(); if (t.dataset.opt === 'pace') { render(); $('#' + t.id)?.focus({ preventScroll: true }); } }
+  else if (t.dataset.opt) { setOpt(t.dataset.opt, t.type === 'checkbox' ? on : isNaN(v) ? v : +v); if (/look|acc/.test(t.dataset.opt)) applyLook(); if (/^(voice|rate)$/.test(t.dataset.opt)) act.demo(); if (t.dataset.opt === 'conj') conjHub(); if (t.dataset.opt === 'pace') { render(); $('#' + t.id)?.focus({ preventScroll: true }); } }
   else if (t.dataset.topic) {
     const id = t.dataset.topic;
     if (!on && !S.words.some(w => topicOf(w) !== id && fits(w) && !hidden(topicOf(w)))) { t.checked = true; return toast('Залиш хоча б одну тему.'); }
     setOpt('hide', on ? opt('hide').filter(x => x !== id) : [...opt('hide'), id]); if (hidden(listTopic)) listTopic = 'all';
   }
   else if (t.id === 's-voice') { mute = !on; device('-mute', mute ? '1' : '0'); }
-  else if (t.id === 's-who') { device('-voice', v); act.demo(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; showRows(); } });
 document.addEventListener('submit', e => { if (e.target.id === 'typing') { e.preventDefault(); const v = $('#t-word').value; if (v.trim()) quiz ? answer(v) : les ? lesDo(v) : check(v); else $('#t-word').focus(); } });
@@ -63,11 +64,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey
 // підказки der/die/das та ä ö ü ß: не забираємо фокус, щоб клавіатура не ховалася
 document.addEventListener('pointerdown', e => { if (e.target.closest('[data-chip]')) e.preventDefault(); });
 document.addEventListener('click', e => {
-  const c = e.target.closest('[data-chip]')?.dataset.chip, i = $('#t-word');
+  const c = e.target.closest('[data-chip]')?.dataset.chip, i = $('#t-word') || $('#l-text');
   if (!c || !i) return;
   if (c.length > 1) i.value = c + ' ' + i.value.replace(/^(der|die|das)( |$)/i, '');
   else { const a = i.selectionStart ?? i.value.length, b = i.selectionEnd ?? a; i.setRangeText(c, a, b, 'end'); }
-  i.focus();
+  i.focus(); if (i.id === 'l-text') i.dispatchEvent(new Event('input', { bubbles: true }));
 });
 document.addEventListener('keydown', e => {
   if (view() !== 'learn' || !inside() || $('dialog[open]') || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -78,13 +79,13 @@ document.addEventListener('keydown', e => {
   const c = deckNow();
   if (!c) return;
   if (e.key === ' ' && !c.open && !e.target.closest('button,a')) { e.preventDefault(); reveal(); }
-  else if (e.key === 'ArrowLeft') c.open ? answerCard(true) : reveal();
-  else if (e.key === 'ArrowRight') c.open ? answerCard(false) : reveal();
+  else if (e.key === 'ArrowLeft') decides() ? answerCard(true) : reveal();
+  else if (e.key === 'ArrowRight') decides() ? answerCard(false) : reveal();
 });
 addEventListener('hashchange', () => {
   if (skipHash) { skipHash = false; return; }
   if (starting) return;
-  const v = view(), was = shownView, dir = SUB.has(v) && !SUB.has(was) ? 'push' : SUB.has(was) && v === 'me' ? 'pop' : '';
+  const v = view(), was = shownView, dir = UP[v] === was ? 'push' : UP[was] === v ? 'pop' : '';
   const draw = () => { render(); if (v !== 'learn' || inside()) scrollTo(0, 0); };
   dir ? shift(dir, draw) : draw();
 });
@@ -95,7 +96,7 @@ const again = async () => {
   if (!box || document.hidden && !dirty()) return;
   const was = S.base;
   await sync();
-  if (S.base !== was && !document.hidden && !ses && !les && !['words', 'topics', 'look', 'sound'].includes(view()) && !$('dialog[open]')) render();
+  if (S.base !== was && !document.hidden && !inside() && !['words', 'topics', 'look', 'sound', 'letter', 'text'].includes(view()) && !$('dialog[open]')) render();
 };
 document.addEventListener('visibilitychange', again); addEventListener('focus', again);
 // безкоштовний хостинг показує внизу свою плашку: піднімаємо меню й кнопки над нею, доки її не закрито

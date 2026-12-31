@@ -48,9 +48,10 @@ function judgeForm(typed, w) {
 /* ---------- екрани письма ---------- */
 const chipRow = l => `<div class="chips">${l.map(c => `<button type="button" class="${c}" data-chip="${c}" lang="de">${c}</button>`).join('')}</div>`;
 const writeActs = skip => `<div class="acts"><button class="btn quiet" data-act="${skip}">Не знаю</button><button class="btn" form="typing">Перевірити</button></div>`;
-const countBtn = fix => `<button class="btn quiet" data-act="${fix}">Зарахувати: теж правильно</button>`;
+const countBtn = fix => `<button class="btn quiet" data-act="${fix}">Зарахувати</button>`;
+const pairOf = (a, b) => a ? `<div class="pair">${a}${b}</div>` : b;
 // s – стан завдання: typed – написане, hint – підказку відкрито, draft – недописане
-function sentStage({ s, w, o, top, label, yes, no, fix, skip, flag, hint = true }) {
+function sentStage({ s, w, o, top, label, yes, no, fix, skip, flag, hint = true, ear }) {
   const c = o && compare(s.typed || '', w);
   if (c && s.fixed) { c.r = 'ok'; c.notes.clear(); }   // людина натиснула «Зарахувати»
   const good = o && wellSaid(c.r), words = w.ex.trim().split(' ');
@@ -61,14 +62,14 @@ ${!hint ? '' : s.hint ? `<p class="mix" lang="de">${s.mix.map(esc).join(' · ')}
   const said = o && s.typed ? `<p class="said" lang="de">${c.a.map((t, i) => c.mine.has(i) || good ? esc(t) : `<b>${esc(t)}</b>`).join(' ')}</p>` : '';
   const title = o && { ok: 'Правильно', also: 'Правильно', order: 'Майже! Звичний порядок такий', near: 'Є неточність', no: 'Правильно так' }[c.r];
   const html = o && (c.r === 'ok' ? c.notes.size ? `${right(j => c.notes.has(j))}<p class="soft">Дрібниця: зверни увагу на підкреслене.</p>` : '' : c.r === 'also' ? `<p class="soft">Можна й так:</p>${right(() => false)}` : right(j => !c.good.has(j)));
-  return stage({ cls: 'write sentence', top, label, ask: 'Напиши речення німецькою', body: `<p class="line">${esc(w.exUk)}</p>${o ? said : input}`, acts: o ? '' : writeActs(skip),
-    fb: o ? feedback(good, title, `${html}<p>${deHtml(w)} – ${esc(w.uk)}</p>`, good ? yes : no, good || !s.typed ? '' : countBtn(fix), flag) : '' });
+  return stage({ cls: 'write sentence', top, label, ask: ear ? 'Напиши речення, яке чуєш' : 'Напиши речення німецькою', body: `${ear && !o ? EARS : `<p class="line">${esc(w.exUk)}</p>`}${o ? said : input}`, acts: o ? '' : writeActs(skip) + (ear ? DEAF : ''),
+    fb: o ? feedback(good, title, `${html}${about(w)}${whyHtml(s)}`, good ? yes : no, good || !s.typed ? '' : pairOf(ear ? '' : whyBtn(s), countBtn(fix)), flag) : '' });
 }
 function formStage({ s, w, o, top, label, yes, no, fix, skip, flag }) {
   const h = hole(w), form = w.ex.slice(h.at, h.at + h.len), good = s.result === 'ok';
   const input = `<form id="typing" novalidate autocomplete="off"><input class="field" id="t-word" lang="de" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Пропущене слово" placeholder="слово в потрібній формі">${chipRow(['ä', 'ö', 'ü', 'ß'])}</form>`;
   return stage({ cls: 'write', top, label, ask: 'Впиши слово', body: `${gapLine(w, o)}<p class="soft">${esc(w.exUk)}</p>${o ? `<p class="typed ${good ? 'ok' : 'no'}" lang="de">${esc(s.typed || '…')}</p>` : input}`, acts: o ? '' : writeActs(skip),
-    fb: o ? feedback(good, good ? 'Правильно' : s.result === 'form' ? 'Слово те, а форма інша' : 'Запам’ятай', `<p class="right" lang="de">${esc(form)}</p><p>${deHtml(w)} – ${esc(w.uk)}</p>`, good ? yes : no, good || !s.typed ? '' : countBtn(fix), flag) : '' });
+    fb: o ? feedback(good, good ? 'Правильно' : s.result === 'form' ? 'Слово те, а форма інша' : 'Запам’ятай', `<p class="right" lang="de">${esc(form)}</p>${about(w)}${whyHtml(s)}`, good ? yes : no, good || !s.typed ? '' : pairOf(whyBtn(s), countBtn(fix)), flag) : '' });
 }
 // підказка показує слова речення впереміш; відповідь тоді важить як друга спроба
 function hint() {

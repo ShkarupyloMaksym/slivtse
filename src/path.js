@@ -4,11 +4,15 @@
 // Ключі: b2career.0 – урок, b2career – контрольна розділу, x4 – іспит рівня
 const PER = 5, PASS = 80, ASKED = 12, EXAM = 40;
 const parts = (l, n) => Array.from({ length: n }, (_, i) => l.slice(Math.round(i * l.length / n), Math.round((i + 1) * l.length / n)));
+const byFive = ids => ids.length ? parts(ids, Math.max(1, Math.round(ids.length / PER))) : [];
 const PATHS = LEVELS.map((_, l) => GROUPS.map(([t, name]) => {
   const ids = META.flatMap((m, i) => m.l === l && m.t === t && START[i][2] ? ['b' + i] : []);
-  return { t, name, parts: ids.length ? parts(ids, Math.max(1, Math.round(ids.length / PER))) : [] };
+  return { t, name, ids, parts: byFive(ids) };
 }).filter(s => s.parts.length));
-const lessonsIn = l => PATHS[l].reduce((n, s) => n + s.parts.length, 0);
+// слова, які людина знала ще до уроків, зі шляху прибрано, а решту поділено наново
+const sifted = () => new Set(S.words.filter(w => w.k === 1).map(w => w.id));
+const partsOf = (s, known) => { const l = known.size ? s.ids.filter(id => !known.has(id)) : s.ids; return l.length < s.ids.length ? byFive(l) : s.parts; };
+const lessonsIn = l => { const known = sifted(); return PATHS[l].reduce((n, s) => n + partsOf(s, known).length, 0); };
 const lessonsOf = n => `${n} ${pl(n, 'урок', 'уроки', 'уроків')}`;
 
 // Історія про кота йде наприкінці останнього уроку розділу: кожна – там, де вчимо найбільше її слів, решта – у вільних розділах після них
@@ -26,16 +30,16 @@ function storyOf(t, l) {
 
 // увесь шлях обраного рівня: secs – розділи з кроками, steps – кроки підряд, now – де людина зараз
 function path() {
-  const l = lvl(), by = new Map(S.words.map(w => [w.id, w])), aim = aims(), steps = [], ts = S.ts || {};
+  const l = lvl(), by = new Map(S.words.map(w => [w.id, w])), known = sifted(), aim = aims(), steps = [], ts = S.ts || {};
   let no = 0;
   const step = s => { steps.push(s); return s; };
   const exam = (k, key, t, w) => step({ k, key, t, w, res: ts[key], done: ts[key] >= PASS, seen: ts[key] !== undefined });
   const secs = PATHS[l].filter(s => !hidden(s.t)).sort((x, y) => aim.has(y.t) - aim.has(x.t)).map(s => {
-    const ls = s.parts.map((p, i) => ({ i, w: p.map(id => by.get(id)).filter(Boolean) })).filter(p => p.w.length);
+    const all = s.ids.map(id => by.get(id)).filter(Boolean), ls = partsOf(s, known).map((p, i) => ({ i, w: p.map(id => by.get(id)).filter(Boolean) })).filter(p => p.w.length);
     const own = ls.map(({ i, w }, j) => { const n = w.filter(x => x.n).length; return step({ k: 'les', key: `${s.t}.${i}`, t: s.t, no: ++no, w, part: n / w.length, done: n === w.length, seen: n === w.length, story: j === ls.length - 1 && !!storyOf(s.t, l) }); });
-    return { t: s.t, name: s.name, steps: ls.length ? [...own, exam('test', s.t, s.t, ls.flatMap(p => p.w))] : [] };
-  }).filter(s => s.steps.length);
-  if (steps.length) secs.push({ t: '', name: 'Фінал рівня', steps: [exam('exam', 'x' + l, '', steps.flatMap(s => s.k === 'les' ? s.w : []))] });
+    return { t: s.t, name: s.name, all, steps: ls.length ? [...own, exam('test', s.t, s.t, all)] : [] };
+  }).filter(s => s.all.length);
+  if (secs.length) secs.push({ t: '', name: 'Фінал рівня', steps: [exam('exam', 'x' + l, '', secs.flatMap(s => s.all))] });
   return { secs, steps, now: steps.find(s => !s.seen) };
 }
 const stepOf = key => path().steps.find(s => s.key === key);

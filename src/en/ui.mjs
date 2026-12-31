@@ -14,9 +14,100 @@ export const fix = [
   ["`Ще ${words(more)} ${pl(more, 'чекає', 'чекають', 'чекають')} на повторення.`", "`${words(more)} still to review.`"],
   ["content=\"uk_UA\"", "content=\"en_GB\""], ["content=\"https://slivtse.pages.dev/\"", "content=\"https://slivtse.pages.dev/en.html\""],
 ];
-export const topics = { b1job: 'Finding a job', b1work: 'At work', b1docs: 'Papers and offices', b1rent: 'Renting a flat', b1doctor: 'At the doctor’s', b1money: 'Money and shopping', b1road: 'Travel and weather', b1tech: 'Tech and internet', b1food: 'Food and home', b1feel: 'Feelings and people', b1news: 'News and society', b1act: 'Decisions', b1cause: 'Causes and effects', b1link: 'Linking words', b1conj: 'Conjunctions', b1env: 'Environment', b1media: 'Film and media', b1hotel: 'Travel and hotels', b1char: 'What are you like?', b1cook: 'Cooking and eating out', b1verb: 'Useful verbs', b1link2: 'Words for talking 1', b1link3: 'Words for talking 2', b1noun: 'Key ideas 1', b1noun2: 'Key ideas 2', b1adj: 'What is he like?', b1adj2: 'What is it like?', b1house: 'Things at home', b1office: 'Office and pay', b1people: 'People around you', b1body: 'Body and hospital', b1town: 'In town', b1digital: 'Computer and phone', b1school: 'School and courses', b1food2: 'Kitchen and café', b1free: 'Games, parties, sport', b1nature: 'Nature and animals', b1society: 'State and people', b1do: 'Everyday verbs 1', b1do2: 'Everyday verbs 2', b1do3: 'Everyday verbs 3', b1do4: 'Everyday verbs 4', b1do5: 'Everyday verbs 5', b1do6: 'Everyday verbs 6' };
+export const topics = { b1job: 'Finding a job', b1work: 'At work', b1docs: 'Papers and offices', b1rent: 'Renting a flat', b1doctor: 'At the doctor’s', b1money: 'Money and shopping', b1road: 'Travel and weather', b1tech: 'Tech and internet', b1food: 'Food and home', b1feel: 'Feelings and people', b1news: 'News and society', b1act: 'Decisions', b1cause: 'Causes and effects', b1link: 'Linking words', b1conj: 'Conjunctions', b1env: 'Environment', b1media: 'Film and media', b1hotel: 'Travel and hotels', b1char: 'What are you like?', b1cook: 'Cooking and eating out', b1verb: 'Useful verbs', b1core: 'Core words 1', b1core2: 'Core words 2', b1core3: 'Core words 3', b1link2: 'Words for talking 1', b1link3: 'Words for talking 2', b1noun: 'Key ideas 1', b1noun2: 'Key ideas 2', b1adj: 'What is he like?', b1adj2: 'What is it like?', b1house: 'Things at home', b1office: 'Office and pay', b1people: 'People around you', b1body: 'Body and hospital', b1town: 'In town', b1digital: 'Computer and phone', b1school: 'School and courses', b1food2: 'Kitchen and café', b1free: 'Games, parties, sport', b1nature: 'Nature and animals', b1society: 'State and people', b1do: 'Everyday verbs 1', b1do2: 'Everyday verbs 2', b1do3: 'Everyday verbs 3', b1do4: 'Everyday verbs 4', b1do5: 'Everyday verbs 5', b1do6: 'Everyday verbs 6' };
 export const aims = { work: 'Work', docs: 'Paperwork and daily life', exam: 'Studies and exams', life: 'Talking and free time' };
 export const runs = Object.fromEntries(`
+Зарахувати|Count it
+Листи|Letters
+завдання як на іспиті й перевірка|exam-style tasks, checked for you
+Свій текст|Your own text
+урок зі слів, які в ньому є|a lesson made of the words in it
+З учителем|With the teacher
+Код для вчителя|Code for the teacher
+є|set
+немає|not set
+Правило з твоєї помилки|A rule from your mistake
+Запас учителя на цей тиждень вичерпано. У понеділок буде новий|The teacher has used up this week’s allowance. There will be a new one on Monday
+Тут поки немає відповіді німецькою на це завдання|There is no answer in German to this task yet
+Учитель не відповів. Перевір інтернет і спробуй ще раз|The teacher did not answer. Check your internet connection and try again
+Учитель пояснює помилки, перевіряє листи й перекладає слова. Він працює на платному штучному інтелекті, тому потрібен код: його дає власник застосунку|The teacher explains mistakes, checks letters and translates words. It runs on paid AI, so you need a code: the owner of the app gives it out
+Чому|Why
+Дивлюся на твою відповідь|Looking at your answer
+Твоє речення без помилки|Your sentence without the mistake
+Завтра це правило повернеться в уроці|This rule comes back in tomorrow’s lesson
+Завдання виконано|Task completed
+Побудова тексту|Structure
+Граматика й правопис|Grammar and spelling
+Завдання такі, як на іспитах Goethe, telc і DTZ. Учитель поставить бали, пояснить помилки й порадить слова|Tasks like those in the Goethe, telc and DTZ exams. The teacher gives you marks, explains your mistakes and suggests words
+приблизно|about
+чернетка|draft
+Залік – від|Pass mark:
+Оцінка приблизна: штучний інтелект може помилятися|The mark is approximate: AI can make mistakes
+Переклад завдання|Translate the task
+Твій лист німецькою|Your letter in German
+Учитель читає. Це триває до хвилини|The teacher is reading. This takes up to a minute
+Перевіряю|Checking
+Лист прочитає штучний інтелект, тож не пиши справжніх адрес і номерів|An AI will read your letter, so do not write real addresses or numbers
+На іспиті це був би залік|This would pass the exam
+До заліку ще трохи|Not quite a pass yet
+Що додасть найбільше балів|What would bring the most points
+Твій лист|Your letter
+Виправлення|Corrections
+Два правила з цього листа повернуться|Two rules from this letter will come back
+Одне правило з цього листа повернеться|One rule from this letter will come back
+в найближчих уроках|in your next lessons
+Слова для цієї теми|Words for this topic
+Додати до моїх уроків|Add to my lessons
+Виправити й перевірити ще раз|Correct it and check again
+Напиши ще трохи: треба приблизно|Write a little more, you need about
+Лист перевірено. Відповідь чекає в «Листах|Your letter has been checked. The answer is waiting in “Letters
+додано. Вони прийдуть у найближчих уроках|added. They will come up in your next lessons
+Почати урок|Start the lesson
+Вибери хоча б одне слово|Choose at least one word
+Встав текст німецькою: лист, новину чи сторінку книжки. Знайдемо нові для тебе слова й зробимо з них урок|Paste a text in German: a letter, a news story or a page of a book. We will find the words that are new to you and make a lesson out of them
+Текст німецькою|Text in German
+Знайти слова|Find words
+Нових слів тут немає: увесь текст тобі під силу|There are no new words here: you can handle the whole text
+Знайомих слів|Words you know
+Є в наборі|In the word list
+Нові картки|New cards
+Учитель вибирає й перекладає решту слів|The teacher is choosing and translating the rest
+Перекласти решту слів|Translate the rest
+Інший текст|Another text
+Встав хоча б одне речення німецькою|Paste at least one sentence in German
+Запас перекладів на цей тиждень вичерпано. Слово можна додати вручну|This week’s translations are used up. You can add the word by hand
+менше|fewer
+знайоме|known
+знайомі|known
+знайомих|known
+Усі слова цього рівня вже переглянуто|You have already gone through all the words of this level
+Шлях став коротшим|Your path got shorter
+Було|There were
+а лишилося|now there are
+Знайомі слова прибрано з уроків|The words you know are out of your lessons
+Ці слова чекають на тебе в уроках|These words are waiting for you in the lessons
+Знайомі слова ми ще перевіримо: по кілька на день, перші – за два тижні. Якщо слово забулося, воно повернеться в навчання|We will still check the words you know: a few a day, the first ones in two weeks. If you have forgotten one, it comes back into your lessons
+Дивитися далі|Keep going
+Знаєш це слово|Do you know this word
+Ні, не знаю|No, I don’t know it
+Усе ж знаю|I do know it
+Відповідай швидко: переклад побачиш одразу після відповіді|Answer quickly: you will see the translation right after your answer
+Частину слів уже знаєш|Know some of these words already
+Прибери їх, і шлях стане коротшим|Clear them out and your path gets shorter
+усе знайоме|all known
+Прибрати знайомі слова|Clear out words you know
+Для цього запису ще немає, а голосу на пристрої теж|There is no recording for this yet and no voice on this device
+лише в однині|singular only
+лише в множині|plural only
+множина|plural
+Напиши речення, яке чуєш|Write the sentence you hear
+Зараз не можу слухати|I can’t listen right now
+жіночий|female
+чоловічий|male
+У діалогах кожен герой говорить своїм голосом|In dialogues every character has their own voice
+Голос зараз недоступний, тож замість слуху – звичайні вправи|The voice is not available right now, so here are regular exercises instead
+Послухай. Що це означає|Listen. What does it mean
+Склади речення, яке чуєш|Build the sentence you hear
 Речення німецькою|Sentence in German
 речення німецькою|a sentence in German
 Показати слова|Show the words

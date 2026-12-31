@@ -38,7 +38,7 @@ function knewInfo(id) {
   const w = find(id);
   if (!w) return;
   const old = Object.fromEntries(FIELDS.map(k => [k, w[k]]));
-  $('#info').close(); learned(w); save(); refresh();
+  $('#info').close(); w.n ? learned(w) : known1(w); save(); refresh();
   toast(`«${full(w)}» – уже знайоме.`, () => { Object.assign(w, old); save(); refresh(); });
 }
 
@@ -138,7 +138,7 @@ const hello = () => {
 ${READY[0] ? `<div class="grp">${ASK.map(([l, t], i) => line(l, { act: 'level', id: i, sub: t, val: `слова ${LEVELS[i]}` })).join('')}</div><button class="btn quiet" data-act="test">Не знаю – пройти тест на 2&nbsp;хвилини</button>` : `<button class="btn" data-act="level" data-id="${READY.indexOf(true)}">Почати з ${LEVELS[READY.indexOf(true)]}</button>`}</section>`;
 };
 function chooseLevel(i) {
-  $('#info').close(); pickLevel(i); S.hi = true; save(); ses = null; les = null; quiz = null; conj = null; from = 'learn'; shownView = '';
+  $('#info').close(); pickLevel(i); S.hi = true; save(); ses = null; les = null; quiz = null; conj = null; sift = null; from = 'learn'; shownView = '';
   go('learn'); render(); scrollTo(0, 0);
 }
 const aimChips = () => `<div class="seg aims">${AIMS.map(([k, t]) => `<label><input type="checkbox" data-aim="${k}" id="aim-${k}" ${opt('aim').includes(k) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`;

@@ -1,7 +1,8 @@
 /* ---------- урок, контрольна й повторення ---------- */
 // Урок: нові слова, вправи з ними й зі словами, які час повторити, а наприкінці розділу ще й діалог. Контрольна: кожне питання один раз, без повторів.
 // Крок: k – вид, id – слово, d – напрямок (a – з німецької, b – з української). Види: meet – знайомство, pick – вибери переклад, tile – вибери малюнок,
-// word – вибери німецьке слово, gap – встав у речення, fill – впиши в речення сам, build – склади речення, type – напиши слово, sent – напиши речення, scene – діалог. chk – перевірка слова, про яке сказали «вже знаю»
+// word – вибери німецьке слово, gap – встав у речення, fill – впиши в речення сам, build – склади речення, type – напиши слово, sent – напиши речення, scene – діалог. chk – перевірка слова, про яке сказали «вже знаю».
+// На слух: ear – вибери, що почув, dict – напиши почуте слово, echo – склади почуте речення, copy – напиши його
 let les = null;
 // незакінчене лишається на цьому пристрої до кінця дня
 const keepLes = () => device('-les', les?.q.length ? JSON.stringify(les) : '');
@@ -13,6 +14,7 @@ function choice(step) {
   const size = opt('round'), pool = visible();
   // спершу ті, що чекають найдовше: на моделі 60 днів так пам’ятаєш на 14% більше слів, ніж у випадковому порядку
   const wait = shuffle(pool.filter(isDue)).sort((x, y) => x.due < y.due ? -1 : x.due > y.due ? 1 : 0);
+  if (step?.key === TEXT) return { neu: step.w, old: wait.slice(0, 5) };
   if (!step) return { neu: [], old: (wait.length ? wait : mix(pool.filter(w => w.n), w => pct(w) / 25)).slice(0, size) };
   const neu = step.w.filter(w => !w.n), mine = step.w.filter(w => w.n);
   if (neu.length) {
@@ -34,15 +36,21 @@ function chunks(w) {
 }
 // слово, яке зручно написати з пам’яті
 const typable = w => !letter(w) && !w.de.includes(' … ') && tidyDe(w).length < 17;
+const BY_EAR = k => /^(ear|dict|echo|copy)$/.test(k);
 // вид, якого в цьому уроці було найменше; fresh – слово щойно показали, exam – завдання контрольної.
 // Що краще людина знає слово, то менше вибору й більше письма; на C1 речення пишемо одразу
 function task(w, d, used, fresh, exam) {
-  const l = lvl(), firm = l > 3 ? 1.7 : 2.7; let can = [];
+  const l = lvl(), firm = l > 3 ? 1.7 : 2.7, ears = LOUD && !mute && !letter(w) && canHear(w); let can = [];
   if (d === 'a') {
     if (l < 2 && PICK.has(w.id)) can.push('tile');
     if (!can.length || !fresh) can.push('pick');
     if (!fresh && hole(w)) can.push('gap');
     if (l > 1 && !fresh && hole(w) && w.a >= firm) can = w.a >= 3.5 ? ['fill'] : ['gap', 'fill'];
+    if (ears && !(fresh && !l)) {
+      can.push('ear');
+      if (l && !fresh && typable(w)) can.push('dict');
+      if (!fresh && !exam && chunks(w)) can.push(l > 2 && w.a >= 3 && opt('sent') && sentable(w) ? 'copy' : 'echo');
+    }
   } else {
     if (chunks(w) && !exam) can.push('build');
     if (l && typable(w) && (l > 1 || w.b >= 1)) can.push('type');
@@ -67,6 +75,8 @@ function compose(step) {
   rest.forEach(w => ask(w, side(w)));
   // те саме слово не йде двічі поспіль
   for (let i = 1; i < q.length - 1; i++) if (q[i].id === q[i - 1].id && q[i + 1].k !== 'meet') [q[i], q[i + 1]] = [q[i + 1], q[i]];
+  // правила з недавніх помилок – по одному реченню, після перших вправ
+  dueRules().forEach((r, i) => q.splice(Math.min(q.length, Math.ceil(q.length * (i + 1) / 3)), 0, { k: lvl() > 2 && opt('sent') ? 'sent' : 'build', id: r.id, d: 'b' }));
   const n = q.filter(s => s.k !== 'meet').length;
   if (step?.story) q.push({ k: 'scene', t: step.t, shown: 1 });
   return { kind: step ? 'les' : 'rev', key: step?.key || '', q, n, neu: neu.map(w => w.id), meets: neu.length };
@@ -84,10 +94,15 @@ function examOf(step) {
 function lesson(key) {
   const step = key && stepOf(key), old = key && kept();
   const l = old?.key === key ? old : step && step.k !== 'les' ? examOf(step) : compose(step);
-  if (!l) return toast('Повторювати поки нічого. Спершу пройди урок.');
+  l ? openLes(l) : toast('Повторювати поки нічого. Спершу пройди урок.');
+}
+// урок зі слів, які людина вибрала у своєму тексті
+const TEXT = 'text', lessonOf = l => openLes(compose({ k: 'les', key: TEXT, t: 'mine', w: l }));
+function openLes(l) {
   enter(() => {
     ses = null; conj = null; quiz = null;
     les = l.v ? l : { v: 2, day: day(), lv: lvl(), ...l, all: l.q.length, done: 0, met: 0, tries: {}, miss: [], first: 0, asked: 0, open: false };
+    warm(les.q.map(s => s.k === 'scene' ? scenePack(tale(s)) : packOf(find(s.id))));
     lastP = les.done / les.all * 100; show();
   });
 }
@@ -131,7 +146,8 @@ function mark(good) {
   // незнайоме слово в контрольній лишається новим, його навчить урок; знайоме прийде за тиждень на перевірку
   const skip = test && !w.n;
   S.log[date] = { ...l, r: l.r + 1, ...(!w.n && !(skip && !good) && { f: (l.f || 0) + 1 }) };
-  if (skip) { if (good) Object.assign(w, { a: 4, b: 4, n: 1, due: day(7) }); }
+  if (w.rule) { ruled(w.id, good, les.miss.includes(s.id)); if (good === false) les.tries[key] = k; }
+  else if (skip) { if (good) Object.assign(w, { a: 4, b: 4, n: 1, due: day(7) }); }
   else if (s.chk && good && k === 1) learned(w);
   else {
     w.n++;
@@ -158,7 +174,7 @@ const remember = () => { les.prev = structuredClone({ ...les, prev: null }); };
 const canBack = () => !!les?.prev && les.q.length > 0 && (!les.open || les.q[0].k === 'meet');
 function lesBack() {
   if (!canBack()) return;
-  les = les.prev; if (TTS) speechSynthesis.cancel();
+  les = les.prev; quiet();
   keepLes(); render(); ($('#go') || $('#focus'))?.focus({ preventScroll: true }); scrollTo(0, 0);
   if (!still.matches) ($('.deck .card') || $('.qst'))?.animate([{ transform: 'translateX(-32px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: SPRING });
 }
@@ -183,10 +199,10 @@ function lesDo(v) {
   if (!s || les.open || s.k === 'meet') return;
   const w = s.id && find(s.id);
   if (s.k === 'scene') { s.pick = +v; buzz(!+v); }
-  else if (s.k === 'type') { s.typed = v.trim().slice(0, 80); s.result = judge(s.typed, w); mark(s.result === 'ok'); }
+  else if (s.k === 'type' || s.k === 'dict') { s.typed = v.trim().slice(0, 80); s.result = judge(s.typed, w); mark(s.result === 'ok'); }
   else if (s.k === 'fill') { s.typed = v.trim().slice(0, 80); s.result = judgeForm(s.typed, w); mark({ ok: true, form: null, no: false }[s.result]); }
-  else if (s.k === 'sent') { s.typed = v.trim().slice(0, 200); s.result = compare(s.typed, w).r; mark(wellSaid(s.result) ? true : s.result === 'no' ? false : null); }
-  else if (s.k === 'build') {
+  else if (s.k === 'sent' || s.k === 'copy') { s.typed = v.trim().slice(0, 200); s.result = compare(s.typed, w).r; mark(wellSaid(s.result) ? true : s.result === 'no' ? false : null); }
+  else if (s.k === 'build' || s.k === 'echo') {
     const l = chunks(w), mine = s.put.map(i => s.bank[i]);
     s.result = mine.join(' ') === l.join(' ') ? 'ok' : close(mine, l) ? 'order' : 'no';
     mark(s.result === 'ok' ? true : s.result === 'order' ? null : false);
@@ -194,13 +210,15 @@ function lesDo(v) {
   les.open = true; keepLes(); reseat(render); if (s.k !== 'scene') lesVoice();
   $('#go')?.focus({ preventScroll: true });
 }
-// «Зарахувати»: людина написала інше, але теж правильне слово
-function lesFix() {
+// людина написала інше, але теж правильне: так вирішила вона сама («Зарахувати») або вчитель («Чому?»)
+function recount() {
   const s = les?.q[0], w = s && find(s.id);
-  if (!w || s.good === true || !s.was) return;
+  if (!w || s.good === true || !s.was) return false;
   Object.assign(w, s.was.w); if (s.was.log) S.log[day()] = s.was.log; else delete S.log[day()];
-  Object.assign(les, s.was.les); s.result = 'ok'; s.fixed = true; mark(true); lesNext();
+  Object.assign(les, s.was.les); s.result = 'ok'; s.fixed = true; mark(true);
+  return true;
 }
+const lesFix = () => { if (recount()) lesNext(); };
 // «Вже знаю» під час знайомства: лишаємо одну перевірку німецькою, і якщо відповідь правильна, слово вивчене
 function lesKnew(dx) {
   const s = les?.q[0], w = s?.k === 'meet' && find(s.id);
@@ -216,7 +234,7 @@ const lesStop = () => { keepLes(); if (les && !les.q.length && les.kind !== 'rev
 
 /* ---------- речення з плиток ---------- */
 // s.put – номери плиток у реченні по порядку. Дотик ставить слово в кінець або прибирає, а перетягнути його можна в будь-яке місце
-const building = () => { const s = les && !les.open && les.q[0]; return s && s.k === 'build' ? s : null; };
+const building = () => { const s = les && !les.open && les.q[0]; return s && (s.k === 'build' || s.k === 'echo') ? s : null; };
 const tileOf = i => $(`.slots .tl[data-id="${i}"]`) || $(`.bank .tl[data-id="${i}"]`);
 // новий порядок: кожна плитка сама переїжджає зі старого місця на нове; at – звідки летить та, яку відпустили
 function arrange(put, id, at) {
@@ -324,22 +342,32 @@ function gloss(id) {
   document.querySelectorAll('.gt').forEach(e => e.remove()); document.querySelectorAll('.gl.on').forEach(e => e.classList.remove('on'));
   if (on) return;                                  // друге торкання ховає переклад
   b.classList.add('on'); b.closest('p').insertAdjacentHTML('afterend', `<span class="gt" role="status"><b lang="de">${esc(t[1])}</b> – ${esc(t[2])}</span>`);
-  if (TTS && !mute) say(t[1], true);
 }
-const lineSay = i => say(clean(tale(les.q[0]).lines[i].de));
+// діалоги пронумеровано за рівнями, по десять на рівень
+const scenePack = c => { const l = SCENES.filter(s => s.lv === c.lv); return 's' + (LEVELS.indexOf(c.lv) * 10 + l.indexOf(c)); };
+const lineSay = (i, auto) => { const c = tale(les.q[0]); return say(clean(c.lines[i].de), auto, false, scenePack(c)); };
+// «Зараз не можу слухати»: решта вправ на слух у цьому уроці стає звичайними
+function deaf(gone) {
+  if (!les?.q.length) return;
+  quiet();
+  les.q = les.q.map((s, i) => !BY_EAR(s.k) || !i && les.open ? s : { k: s.k !== 'ear' && hole(find(s.id)) ? 'gap' : 'pick', id: s.id, d: s.d, ...(s.again && { again: true }) });
+  if (gone) toast('Голос зараз недоступний, тож замість слуху – звичайні вправи.');
+  show();
+}
 function lesVoice() {
   const s = les?.q[0];
-  if (!s || !TTS || mute) return;
+  if (!s || !LOUD || mute && (les.open || !BY_EAR(s.k))) return;
   const w = s.id && find(s.id);
   if (s.id && !w) return;
-  if (s.k === 'scene') { if (!les.open) say(clean(tale(s).lines[s.shown - 1].de), true); }
-  else if (les.open && ['gap', 'build', 'fill', 'sent'].includes(s.k)) say(w.ex, true);
-  else if (les.open ? s.k !== 'meet' : ['meet', 'pick', 'tile'].includes(s.k)) say(spoken(w), true);
+  if (s.k === 'scene') { if (!les.open) lineSay(s.shown - 1, true); }
+  else if (!les.open && BY_EAR(s.k)) (/^(echo|copy)$/.test(s.k) ? sayEx(w, true) : sayWord(w, true)).then(ok => { if (ok === false && les?.q[0] === s && !les.open) deaf(true); });
+  else if (les.open && ['gap', 'build', 'fill', 'sent', 'echo', 'copy'].includes(s.k)) sayEx(w, true);
+  else if (les.open ? s.k !== 'meet' : ['meet', 'pick', 'tile'].includes(s.k)) sayWord(w, true);
 }
 
 /* ---------- екрани уроку ---------- */
 // що зараз: знайомство, вправа, питання контрольної чи діалог – кожне зі своїм лічильником
-const lesLabel = s => s.k === 'meet' ? `Нове слово ${les.met + 1} з ${les.meets}` : s.k === 'scene' ? 'Діалог' : s.again ? 'Ще раз те, що не вийшло' : `${les.kind === 'test' ? 'Питання' : 'Вправа'} ${les.asked + (les.open ? 0 : 1)} з ${les.n}`;
+const lesLabel = s => find(s.id)?.rule ? `Правило з твоєї помилки: ${esc(find(s.id).de)}` : s.k === 'meet' ? `Нове слово ${les.met + 1} з ${les.meets}` : s.k === 'scene' ? 'Діалог' : s.again ? 'Ще раз те, що не вийшло' : `${les.kind === 'test' ? 'Питання' : 'Вправа'} ${les.asked + (les.open ? 0 : 1)} з ${les.n}`;
 function lesView() {
   les.q = les.q.filter(s => !s.id || find(s.id));   // слово могли видалити, наприклад, у другій вкладці
   if (!les.q.length) return lesEnd();
@@ -348,11 +376,17 @@ function lesView() {
   const w = find(s.id), good = s.good !== false, flag = meta(w) ? flagBtn(w.id) : '';
   if (s.k === 'meet') return `<section class="study cards">${top}<p class="lab">${label}</p>${wordCard(w, 'a', o, { corner: o ? flag : '', more: les.q.filter(x => x.k === 'meet').length - 1, know: 'Вже знаю', again: 'Вчити' })}
 <div class="acts">${o ? '<button class="btn quiet" data-act="lesKnew">Вже знаю</button><button class="btn" data-act="lesNext" id="go">Вчити</button>' : '<button class="btn quiet one" data-act="reveal">Показати переклад</button>'}</div></section>`;
-  const done = o && { pick: s.typedId, right: s.id }, known = `<p>${deHtml(w)} – ${esc(w.uk)}</p>`, title = good ? 'Правильно' : 'Запам’ятай', fb = o ? feedback(good, title, known + (s.k === 'gap' || good ? '' : exHtml(w)), 'lesNext', '', flag) : '';
-  const de = wordP(w.de, 'lang="de"', deHtml(w)) + listenBtn(false);
+  const done = o && { pick: s.typedId, right: s.id }, known = about(w), title = good ? 'Правильно' : 'Запам’ятай', fb = o ? feedback(good, title, known + (s.k === 'gap' || good ? '' : exHtml(w)), 'lesNext', '', flag) : '';
+  const de = wordP(w.de, 'lang="de"', deHtml(w, true)) + listenBtn(false);
   if (s.k === 'pick') {
     s.opts ||= picks(w);
     return stage({ top, label, ask: letter(w) ? 'Як це читається?' : 'Що це означає?', body: de, acts: `<div class="ops">${s.opts.map(id => optBtn('lesDo', id, esc(short(find(id).uk) || find(id).uk), '', done)).join('')}</div>`, fb });
+  }
+  if (s.k === 'ear') {
+    // на A0 і A1 слово з малюнком вибираємо за картинкою
+    const pics = lvl() < 2 && PICK.has(w.id); s.opts ||= pics ? pictures(w) : picks(w);
+    return stage({ cls: 'hark', top, label, ask: o ? '' : pics ? 'Послухай і вибери картинку' : 'Послухай. Що це означає?', body: o ? de : EARS,
+      acts: `<div class="ops ${pics ? 'two' : ''}">${s.opts.map(id => pics ? tileBtn('lesDo', find(id), done) : optBtn('lesDo', id, esc(short(find(id).uk) || find(id).uk), '', done)).join('')}</div>${o ? '' : DEAF}`, fb });
   }
   if (s.k === 'tile') {
     s.opts ||= pictures(w);
@@ -366,27 +400,27 @@ function lesView() {
     s.opts ||= options(w);
     return stage({ top, label, ask: 'Встав слово', body: `${gapLine(w, o)}<p class="soft">${esc(w.exUk)}</p>`, acts: `<div class="ops">${s.opts.map(([id, t]) => optBtn('lesDo', id, esc(t), 'lang="de"', done)).join('')}</div>`, fb });
   }
-  if (s.k === 'build') return buildStage({ s, w, o, top, label, flag });
+  if (s.k === 'build' || s.k === 'echo') return buildStage({ s, w, o, top, label, flag, ear: s.k === 'echo' });
   const send = { w, o, top, label, yes: 'lesNext', no: 'lesNext', fix: 'lesFix', skip: 'lesGive', flag };
   if (s.k === 'fill') return formStage({ s, ...send });
-  if (s.k === 'sent') return sentStage({ s, ...send, hint: les.kind !== 'test' });
-  return typeStage({ ...send, typed: s.typed, result: s.result });
+  if (s.k === 'sent' || s.k === 'copy') return sentStage({ s, ...send, hint: les.kind !== 'test' && s.k === 'sent', ear: s.k === 'copy' });
+  return typeStage({ ...send, typed: s.typed, result: s.result, hear: s.k === 'dict', deaf: s.k === 'dict' });
 }
-function buildStage({ s, w, o, top, label, flag }) {
+function buildStage({ s, w, o, top, label, flag, ear }) {
   s.bank ||= bank(w); s.put ||= [];
   // після відповіді зелені ті слова, що на місці, а в правильному реченні підкреслено решту
-  const ok = o && inPlace(s.put.map(i => s.bank[i]), chunks(w)), right = o && w.ex.trim().split(' ').map((t, i) => ok.good.has(i) ? esc(t) : `<u>${esc(t)}</u>`).join(' ');
+  const ok = o && (s.fixed ? { mine: new Set(s.put.keys()), good: new Set(chunks(w).keys()) } : inPlace(s.put.map(i => s.bank[i]), chunks(w))), right = o && w.ex.trim().split(' ').map((t, i) => ok.good.has(i) ? esc(t) : `<u>${esc(t)}</u>`).join(' ');
   const slots = `<div class="slots" role="group" aria-label="Твоє речення">${s.put.map((i, k) => `<button class="tl ${o ? ok.mine.has(k) ? 'fine' : 'bad' : ''}" lang="de" data-act="lesTile" data-id="${i}" ${o ? 'disabled' : ''}>${esc(s.bank[i])}${o && !ok.mine.has(k) ? `<span class="hid" lang="${LANG}">, не на місці</span>` : ''}</button>`).join('')}${s.put.length ? '' : '<p class="tip">Торкайся слів або тягни їх сюди</p>'}</div>`;
-  return stage({ cls: 'build', top, label, ask: 'Склади речення німецькою', body: `<p class="line">${esc(w.exUk)}</p>${slots}`,
-    acts: o ? '' : `<div class="bank" lang="de">${s.bank.map((t, i) => `<button class="tl" data-act="lesTile" data-id="${i}" ${s.put.includes(i) ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div><div class="acts"><button class="btn one" data-act="lesDo" data-id="." id="go" ${s.put.length >= Math.min(chunks(w).length, 2) ? '' : 'disabled'}>Перевірити</button></div>`,
-    fb: o ? feedback(s.result === 'ok', { ok: 'Правильно', order: 'Майже! Звичний порядок такий', no: 'Правильно так' }[s.result], `${s.result === 'ok' ? '' : `<p class="right" lang="de">${right}</p>`}<p>${deHtml(w)} – ${esc(w.uk)}</p>`, 'lesNext', '', flag) : '' });
+  return stage({ cls: 'build', top, label, ask: ear ? 'Склади речення, яке чуєш' : 'Склади речення німецькою', body: `${ear && !o ? EARS : `<p class="line">${esc(w.exUk)}</p>`}${slots}`,
+    acts: o ? '' : `<div class="bank" lang="de">${s.bank.map((t, i) => `<button class="tl" data-act="lesTile" data-id="${i}" ${s.put.includes(i) ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div><div class="acts"><button class="btn one" data-act="lesDo" data-id="." id="go" ${s.put.length >= Math.min(chunks(w).length, 2) ? '' : 'disabled'}>Перевірити</button></div>${ear ? DEAF : ''}`,
+    fb: o ? feedback(s.result === 'ok', { ok: 'Правильно', order: 'Майже! Звичний порядок такий', no: 'Правильно так' }[s.result], `${s.result === 'ok' ? '' : `<p class="right" lang="de">${right}</p>`}${about(w)}${whyHtml(s)}`, 'lesNext', s.result === 'no' ? whyBtn(s) : '', flag) : '' });
 }
 function sceneView(s, top, label) {
   const c = tale(s), all = s.shown >= c.lines.length, o = les.open;
   s.opts ||= shuffle([0, 1, 2]);
   const line = (l, i) => {
     const name = { S: 'Slivko', M: 'Mila' }[l.who] || l.name; let k = 0;
-    return `<li class="${l.who === 'S' ? 'me' : ''} ${i === s.shown - 1 && !o ? 'now' : ''}"><div><small lang="de">${esc(name)}</small><p lang="de">${l.de.split(/(\[[^\]]+\][^\s[]*)/).map(t => t[0] === '[' ? `<span class="nb"><button class="gl" data-act="gloss" data-id="${i}.${k++}">${esc(t.slice(1, t.indexOf('|')))}</button>${esc(t.slice(t.indexOf(']') + 1))}</span>` : esc(t)).join('')}</p></div>${TTS ? `<button class="ic" data-act="lineSay" data-id="${i}" aria-label="Послухати репліку" title="Послухати">${SOUND}</button>` : ''}</li>`;
+    return `<li class="${l.who === 'S' ? 'me' : ''} ${i === s.shown - 1 && !o ? 'now' : ''}"><div><small lang="de">${esc(name)}</small><p lang="de">${l.de.split(/(\[[^\]]+\][^\s[]*)/).map(t => t[0] === '[' ? `<span class="nb"><button class="gl" data-act="gloss" data-id="${i}.${k++}">${esc(t.slice(1, t.indexOf('|')))}</button>${esc(t.slice(t.indexOf(']') + 1))}</span>` : esc(t)).join('')}</p></div>${LOUD ? `<button class="ic" data-act="lineSay" data-id="${i}" aria-label="Послухати репліку" title="Послухати">${SOUND}</button>` : ''}</li>`;
   };
   return `<section class="study scn">${top}<p class="lab">${label}</p>
 <div class="chat"><h1 id="focus" tabindex="-1">${esc(c.title)}</h1><ul class="talk">${c.lines.slice(0, s.shown).map(line).join('')}</ul>${s.shown === 1 ? '<p class="tip">Торкнися підкресленого слова, щоб побачити переклад</p>' : ''}</div>
@@ -394,7 +428,7 @@ ${!all ? '<div class="acts"><button class="btn one" data-act="lesMore" id="go">�
     : `<div class="ops"><p class="ask">${esc(c.q)}</p>${s.opts.map(i => optBtn('lesDo', String(i), esc(c.opts[i]), '', o && { pick: String(s.pick), right: '0' })).join('')}</div>${o ? '<div class="acts"><button class="btn one" data-act="lesNext" id="go">Завершити урок</button></div>' : ''}`}</section>`;
 }
 function lesEnd() {
-  const { kind, key, neu, first, asked, n, miss, res } = les, bad = miss.map(find).filter(Boolean), step = key && stepOf(key), ok = `${first} з ${asked}`;
+  const { kind, key, neu, first, asked, n, miss, res } = les, bad = miss.map(find).filter(w => w && !w.rule), step = key && stepOf(key), ok = `${first} з ${asked}`;
   if (kind === 'test') {
     const pass = res >= PASS, exam = step?.k === 'exam', l = LEVELS[les.lv];
     return endView({ p: res, cat: pass, title: pass ? exam ? `Рівень ${l} складено!` : 'Розділ зараховано' : 'Ще трохи', lead: pass ? exam ? 'Вивчене приходитиме на повторення й далі.' : `«${secName(step)}» позаду.` : `Для заліку треба ${PASS}%. Помилки прийдуть у найближчих уроках, а контрольну можна перескласти будь-коли.`,

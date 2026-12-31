@@ -243,10 +243,11 @@ function conjPick(word) {
   S.log[date] = { ...l, r: l.r + 1 };
   if (good) conj.ok++; else if (!conj.bad.includes(i)) conj.bad.push(i);
   if (!again || !good) S.cj = { ...S.cj, [i]: good ? Math.min(3, strength(i) + 1) : 0 };
-  save(); buzz(good); reseat(render); if (TTS && !mute) say(whole1(CONJ[i]), true);
+  save(); buzz(good); reseat(render); if (LOUD && !mute) conjTell(i, true);
   $('#go')?.focus({ preventScroll: true });
 }
 // речення повністю, для голосу й переказу про помилку
+const conjTell = (i, auto) => say(whole1(CONJ[i]), auto, false, 'c' + Math.floor(i / 12));
 const whole1 = c => { const p = c.word.split(' … '); let k = 0; return c.de.replace(/___/g, () => low1(p[k] ?? '', k++ ? '' : c.de)); };
 function conjNext() {
   if (!conj?.open) return;
@@ -264,7 +265,7 @@ function conjView() {
   const line = c.de.split('___').map(esc).join('\0').replace(/\0/g, () => holeHtml(o && low1(parts[k], k++ ? '' : c.de)));
   return stage({ cls: 'conj', top: topRow(conj.ok / n * 100, `${conj.ok} з ${n}`, 'conjStop', { mic: false }), label: `Сполучники · ${c.l}`, ask: 'Встав сполучник', body: `<p class="line" lang="de">${line}</p>${o ? `<p class="soft">${esc(c.uk)}</p>` : ''}`,
     acts: `<div class="ops">${conj.q[0].opts.map(w => optBtn('conjPick', w, low1(w, w.includes('…') ? '' : c.de), 'lang="de"', o && { pick: conj.typed, right: c.word })).join('')}</div>`,
-    fb: o ? feedback(good, good ? 'Правильно' : 'Запам’ятай', `${rule(c.word)}${good ? '' : rule(conj.typed, true)}`, 'conjNext', TTS ? `<button class="say" data-act="conjSay">${SOUND}Послухати</button>` : '', flagBtn('c' + i, 'Помилка в реченні')) : '' });
+    fb: o ? feedback(good, good ? 'Правильно' : 'Запам’ятай', `${rule(c.word)}${good ? '' : rule(conj.typed, true)}`, 'conjNext', LOUD ? `<button class="say" data-act="conjSay">${SOUND}Послухати</button>` : '', flagBtn('c' + i, 'Помилка в реченні')) : '' });
 }
 function conjEnd() {
   const n = conj.ids.length, first = n - conj.bad.length, words = [...new Set(conj.bad.map(i => CONJ[i].word))], pool = conjAll(), firm = pool.filter(i => strength(i) > 1).length;

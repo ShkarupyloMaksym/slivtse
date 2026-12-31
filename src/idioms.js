@@ -183,12 +183,13 @@ function openPhrase(n) {
   const now = phraseNo(); n = Math.min(now, Math.max(0, +n || 0));
   const x = IDIOMS[idiomNo(n)], turnTo = (k, t) => k >= 0 && k <= now ? `<button class="say" data-act="phrase" data-id="${k}">${t}</button>` : '';
   sheet(`${idiomPic(idiomNo(n))}<p class="where">Фраза дня · ${date(n - now).toLocaleDateString('uk', { day: 'numeric', month: 'long' })}</p><h2 id="it" lang="de">${esc(x.de)}</h2>
-<p class="lit"><b>Дослівно:</b> ${esc(x.lit)}</p><p class="lit"><b>Насправді:</b> ${esc(x.uk)}</p>${TTS ? `<div class="says"><button class="say" data-act="phraseSay">${SOUND}Послухати</button></div>` : ''}
+<p class="lit"><b>Дослівно:</b> ${esc(x.lit)}</p><p class="lit"><b>Насправді:</b> ${esc(x.uk)}</p>${LOUD ? `<div class="says"><button class="say" data-act="phraseSay">${SOUND}Послухати</button></div>` : ''}
 <p class="ex" lang="de">${esc(x.ex)}</p><p class="soft">${esc(x.exUk)}</p>
 ${phraseWord(n) ? `<p class="note">${phraseWord(n).n ? 'Ця фраза вже є серед твоїх слів.' : 'Фраза серед твоїх слів і прийде в найближчому уроці.'}</p>` : '<button class="btn" data-act="phraseLearn">Додати до моїх слів</button>'}<button class="btn quiet" data-act="phraseShare">Поділитися</button>
 ${now ? `<div class="mini">${turnTo(n - 1, 'Попередня')}${turnTo(n + 1, 'Наступна')}</div>` : ''}`, n);
 }
-const phraseSay = n => { const x = IDIOMS[idiomNo(n)]; say(`${x.de}. ${x.ex}`); };
+// спершу фраза, потім приклад
+const phraseSay = n => { const i = idiomNo(n), x = IDIOMS[i], pack = 'i' + Math.floor(i / 10); say(x.de, false, false, pack, Object.assign(() => say(x.ex, true, false, pack), { text: x.ex })); };
 async function phraseShare(n) {
   const x = IDIOMS[idiomNo(n)], text = `«${x.de}» – дослівно «${x.lit}», а насправді: ${x.uk}.`, url = new URL(LANG === 'uk' ? './' : 'en.html', location.origin + location.pathname).href;
   if (can('6.1')) try { return TGA.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`); } catch {}

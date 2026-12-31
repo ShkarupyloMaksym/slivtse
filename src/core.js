@@ -1,7 +1,7 @@
 /* ---------- основа ---------- */
 // мова перекладів і написів; для англійської сторінки (public/en.html) збірка підставляє 'en'. Прогрес у кожної мови свій
 const LANG = 'uk';
-const KEY = 'slivtse-v1' + (LANG === 'uk' ? '' : '-' + LANG), SET = LANG === 'uk' ? 'lv-3356' : 'en-3356';
+const KEY = 'slivtse-v1' + (LANG === 'uk' ? '' : '-' + LANG), SET = LANG === 'uk' ? 'lv-3592' : 'en-3592';
 // обрана мова спільна для обох сторінок: головна адреса сама переходить на англійську
 const langNow = v => { try { if (v) localStorage.setItem('slivtse-lang', v); return localStorage.getItem('slivtse-lang') || 'uk'; } catch { return LANG; } };
 const goLang = v => { const u = new URL(v === 'uk' ? './' : 'en.html', location.href); u.search = location.search; if (/tgWebApp/.test(location.hash)) u.hash = location.hash; location.replace(u); };
@@ -38,8 +38,9 @@ const TICK = ico('<path d="M5 12.5l5 5 9-11"/>');
 /* ---------- дані ---------- */
 const full = w => (w.art ? w.art + ' ' : '') + w.de;
 // слово: a – рівень «з німецької», b – «з української» (0..5, крок 0.1), n – скільки відповідей, due – день повторення, bad – скільки було помилок,
-// ua/ub – останній день, коли рівень змінювався, sa/sb – яким він був на початку того дня, s – скільки разів повторено вже вивченим, g – артикль (0..3)
-const blank = () => ({ a: 0, b: 0, n: 0, due: '', bad: 0, ua: '', ub: '', s: 0, g: 0, sa: 0, sb: 0 });
+// ua/ub – останній день, коли рівень змінювався, sa/sb – яким він був на початку того дня, s – скільки разів повторено вже вивченим, g – артикль (0..3),
+// k – що людина сказала про ще не почате слово: 1 – знаю (в уроках його немає), 2 – не знаю. Нові поля додаємо лише в кінець: на порядку тримається копія в хмарі
+const blank = () => ({ a: 0, b: 0, n: 0, due: '', bad: 0, ua: '', ub: '', s: 0, g: 0, sa: 0, sb: 0, k: 0 });
 const FIELDS = Object.keys(blank());
 const builtin = i => { const [art, de, uk, ex, exUk, emo] = START[i]; return { id: 'b' + i, art, de, uk, ex, exUk, ...(emo && { emo }) }; };
 const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ...blank() })).filter(w => w.uk), log: {} });   // англійською перекладено ще не всі слова
@@ -47,7 +48,7 @@ const fresh = () => ({ set: SET, words: START.map((_, i) => ({ ...builtin(i), ..
 const meta0 = w => /^b\d+$/.test(w.id);
 const ZEROS = new Set(START.flatMap((x, i) => i < 1071 && META[i].l === 0 ? ['b' + i] : []));
 function upgrade(d, raw) {
-  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215, 'lv-851': 851, 'lv-a1': 1071, 'lv-a0': 1325, 'lv-own': 1424, 'lv-conj': 1438, 'lv-c1': 1638, 'lv-2118': 2118, 'en-conj': 280, 'en-2118': 400 }[d.set] ?? 0;
+  let own = d.words, from = { b2: 30, 'b2-50': BASE, 'b2-170': 170, 'b2-c1-215': 215, 'lv-851': 851, 'lv-a1': 1071, 'lv-a0': 1325, 'lv-own': 1424, 'lv-conj': 1438, 'lv-c1': 1638, 'lv-2118': 2118, 'lv-3356': 3356, 'en-conj': 280, 'en-2118': 400, 'en-3356': 982 }[d.set] ?? 0;
   if (!d.set) {                     // перший набір (id s0…s29) замінюємо, його дані лишаємо в копії
     try { localStorage.setItem(KEY + '-a1', raw); } catch {}
     own = own.filter(w => !/^s\d+$/.test(w.id));
@@ -91,7 +92,7 @@ let S = load();
 // at – час останньої зміни, за ним Telegram обирає новішу копію
 function save() { S.at = Date.now(); if (box) later(); return store(); }
 function store() { try { localStorage.setItem(KEY, JSON.stringify(S)); $('#warn').hidden = true; return true; } catch { $('#warn').hidden = false; return false; } }
-const find = id => S.words.find(w => w.id === id);
+const find = id => id?.[0] === 'r' ? ruleWord(id) : S.words.find(w => w.id === id);   // r… – правило з помилки, його теж питаємо як картку
 const pct = w => Math.round((w.a + w.b) * 100 / (2 * MAX));
 const level = w => !w.n ? 0 : firm(w) ? 2 : 1;       // 0 – нове, 1 – вчу, 2 – міцно
 const average = l => l.length ? Math.round(l.reduce((s, w) => s + pct(w), 0) / l.length) : 0;
@@ -119,10 +120,10 @@ const firm = w => w.n > 0 && stab(Math.min(w.a, w.b)) >= 7;   // міцно: і 
 
 /* ---------- налаштування ---------- */
 // round – слів у раунді вправ і повторень в уроці, pace – скільки кроків шляху на день, sent – чи просити писати цілі речення,
-// rate – швидкість голосу, look – світла, темна чи як у системі, acc – колір, hide – приховані теми,
+// rate – швидкість голосу, voice – чий голос: f – жіночий, m – чоловічий, look – світла, темна чи як у системі, acc – колір, hide – приховані теми,
 // lvl – слова якого рівня вчимо ('' – ще не питали), aim – навіщо людині німецька, first – незнайомі слова з тесту, вони йдуть першими,
 // conj – сполучники якого рівня питати на B2 і C1: 'B1', 'B2', 'C1' чи 'all' ('' – свого рівня), add – слова з набору, які людина додала сама, low – чи повторювати вивчене з попереднього рівня: 'on', 'off' або '' (типово: так, починаючи з рівня B2)
-const OPT = { round: 10, pace: 1, sent: true, rate: .9, buzz: true, look: 'auto', acc: 'green', hide: [], lvl: LANG === 'uk' ? '' : 'B1', aim: [], first: [], add: [], low: '', conj: '' };
+const OPT = { round: 10, pace: 1, sent: true, rate: .9, voice: 'f', buzz: true, look: 'auto', acc: 'green', hide: [], lvl: LANG === 'uk' ? '' : 'B1', aim: [], first: [], add: [], low: '', conj: '' };
 const opt = k => S.opt?.[k] ?? OPT[k];
 // optAt – коли налаштування міняли востаннє: з двох пристроїв діють новіші
 const setOpt = (k, v) => { S.opt = { ...S.opt, [k]: v }; S.optAt = Date.now(); save(); };

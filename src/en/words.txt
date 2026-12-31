@@ -980,3 +980,72 @@ schießen|to shoot, to score|He scores a goal in every match.
 tauchen|to dive|I want to learn to dive on holiday.
 zelten|to camp|We want to camp by the lake in summer.
 Serie|series|Which series are you watching at the moment?
+ob|whether, if|Do you know if he is coming today?
+dazu|to that, with it|What do you say to that?
+davon|about it, of it|I knew nothing about it.
+darauf|on it, for it|I waited a long time for that.
+daran|of it, on it|I did not think of that.
+darüber|about it, over it|We will talk about it tomorrow.
+darin|in that, in it|We agree on that.
+darum|that is why|I was ill, that is why I did not come.
+solcher|such|Everyone makes such mistakes.
+derselbe|the same|We live in the same street.
+selber|yourself, myself|You can do that yourself.
+einzeln|single, one by one|Please come in one at a time.
+folgend|following|Please answer the following questions.
+besondere|special|Today is a special day.
+gesamt|whole, entire|The whole family was there.
+übrig|left over|Is there any soup left?
+entfernt|away, distant|The village is ten kilometres away.
+innerhalb|within|Please reply within a week.
+anschließend|afterwards|Afterwards there will be coffee and cake.
+beispielsweise|for example|You can take the bike, for example.
+niemals|never|I will never forget that.
+hin|there, to that place|Where do you want to go?
+her|here, this way|Come here, please!
+rein|in, inside; pure|Do come in, please!
+raus|out, outside|I need to go out for a moment.
+kriegen|to get (informal)|Where can you get coffee here?
+ziehen|to pull|You have to pull the door.
+treten|to step|Please do not step on the grass!
+greifen|to grab, to reach|The baby wants to grab everything.
+binden|to tie|He can already tie his shoes himself.
+dienen|to serve|The sofa can also serve as a bed.
+bilden|to form|Please form two groups.
+bestimmen|to decide, to determine|Who gets to decide here?
+aufnehmen|to record; to admit|May I record the conversation?
+sich befinden|to be located|The toilets are in the basement.
+anzeigen|to display|The display should show the time.
+töten|to kill|Smoking can kill.
+persönlich|personal, in person|I would like to speak to him in person.
+politisch|political|She is very active politically.
+europäisch|European|It is a European project.
+technisch|technical|We have a technical problem.
+historisch|historic|The historic old town is worth seeing.
+absolut|absolute|That is absolutely right.
+alternativ|alternative|Is there an alternative solution?
+Ergebnis|result|The result will come next week.
+Recht|right; law|Everyone has the right to education.
+Wert|value|The picture has a high value.
+Lage|location; situation|The flat is in a good location.
+Form|shape, form|The cake is in the shape of a heart.
+Kreis|circle|We are all sitting in a circle.
+Gebiet|area; field|Wolves live in this area.
+Kraft|strength|I do not have the strength today.
+Kritik|criticism|He cannot handle criticism.
+Kampf|fight|The fight against cancer goes on.
+Position|position|She has an important position.
+Aktion|special offer, campaign|The offer only runs until Saturday.
+Funktion|function|I never use this function.
+Organisation|organisation|The organisation helps poor children.
+Modell|model|This model is already sold out.
+Marke|brand|What brand is that?
+Saison|season|The season starts in April.
+Prozent|per cent|There is a twenty per cent discount today.
+Autor|author|The author is reading from his book.
+Partei|party (political)|Which party won?
+Präsident|president|The president is giving a speech today.
+Volk|people, nation|The people have decided.
+König|king|There is a king in Spain.
+Gott|God|Many people believe in God.
+Tod|death|He is afraid of death.

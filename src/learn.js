@@ -22,7 +22,7 @@ function start(kind = 'cards') {
   const done = w => w['u' + SIDE[kind]] === day();   // сьогодні в цьому напрямку вже було
   // картки: повторення й нові разом (хоча б третина нових); вправи: спершу вже знайомі слова
   const few = Math.min(neu.length, Math.max(Math.ceil(size * .3), size - due.length));
-  let pick = (kind === 'art' ? mix(pool, w => (w.g || 0) * .8 + (w.n ? 0 : 1 + Math.max(0, turn(w)))) : kind === 'cards' ? [...due.slice(0, size - few), ...neu.slice(0, few), ...rest]
+  let pick = (kind === 'art' ? mix(pool, w => (w.g || 0) * .8 + (w.n ? 0 : 1 + Math.max(0, turn(w))) - (odd(w) ? .5 : 0)) : kind === 'cards' ? [...due.slice(0, size - few), ...neu.slice(0, few), ...rest]
     : (l => [...l.filter(w => !done(w)), ...neu, ...l.filter(done)])([...due, ...rest])).slice(0, size);
   if (!pick.length) pick = neu.slice(0, size);
   begin(kind, pick);
@@ -33,7 +33,7 @@ function begin(kind, pick, link) {
     conj = null; les = null; quiz = null;
     ses = { kind, ...(link && { link }), q: shuffle(pick).map(w => ({ id: w.id, d: SIDE[kind] })), ids: pick.map(w => w.id), was: Object.fromEntries(pick.map(w => [w.id, pct(w)])),
       ok: [], miss: [], tries: {}, seen: [], steps: 0, t: 0, open: false, mood: '' };
-    render(); focusWord(); rise(); voice();
+    warm(pick.map(packOf)); render(); focusWord(); rise(); voice();
   });
 }
 // Картка в черзі: d – напрямок. Відкладена має min (раніше не показувати) і at (коли показати); again – промах; x – підмішане пройдене слово.
@@ -99,14 +99,16 @@ function back() {
 }
 // торкнулися картки чи посунули її в будь-який бік: показуємо переклад, оцінка буде потім
 // картки є в раунді й у знайомстві з новими словами
-const deckNow = () => ses?.kind === 'cards' && ses.q.length ? ses : les?.q[0]?.k === 'meet' ? les : null;
+const deckNow = () => sift ? sift.end ? null : sift : ses?.kind === 'cards' && ses.q.length ? ses : les?.q[0]?.k === 'meet' ? les : null;
+// рух картки вже означає відповідь: переклад видно або людина швидко гортає знайомі слова
+const decides = () => !!sift || !!deckNow()?.open;
 function reveal(dx, dy) {
   const s = deckNow();
   if (!s || s.open) return;
   s.open = true; if (s === les) keepLes();
   render(); turn(dx, dy); if (s === ses && ses.q[0].d === 'b') voice(); $('.ans')?.focus({ preventScroll: true }); whole();
 }
-const answerCard = (know, dx) => ses ? rate(know, dx) : know ? lesKnew(dx) : lesNext(dx);
+const answerCard = (know, dx) => sift ? siftDo(know, dx) : ses ? rate(know, dx) : know ? lesKnew(dx) : lesNext(dx);
 // довгий приклад на малому екрані: підсуваємо сторінку, щоб переклад було видно повністю
 const whole = () => { const o = $('.ans').getBoundingClientRect().bottom - $('.acts').getBoundingClientRect().top + 10; if (o > 0) scrollBy(0, o); };
 const focusWord = () => { ($('#t-word') || $('#focus'))?.focus({ preventScroll: true }); scrollTo(0, 0); };
@@ -162,7 +164,7 @@ function hole(w) {
 }
 const tidyDe = w => bare(w).replace(/[?!.]+$/, '');
 const phrase = w => / /.test(bare(w)) && !/ … /.test(w.de);
-const doing = w => / (\p{Ll}*(en|[rl]n)|sein)$/u.test(w.de) && w.de !== 'von wegen';
+const doing = w => / (\p{Ll}*(en|[rl]n)|sein)$/u.test(w.de) && !/^(von wegen|wir haben|ein bisschen|gern geschehen)$/.test(w.de);
 const keyOf = w => { const l = tidyDe(w).split(' '); return l.find(x => /^\p{Lu}/u.test(x)) || l.reduce((a, b) => b.length > a.length ? b : a); };
 // тема «Дієслова з прийменниками»: пропуск – сам прийменник, зокрема всередині «vom» чи «darauf»
 const PREPS = ['auf', 'an', 'mit', 'von', 'zu', 'nach', 'für', 'gegen', 'über', 'aus'], MELT = { von: 'vom', zu: 'zum', an: 'am', bei: 'beim', in: 'im' };
@@ -173,7 +175,7 @@ const prepForm = (t, p) => { t = t.toLowerCase(); return t === p ? x => x : t ==
 const TRAPS = { 'infrage stellen': 'beiseite bereit sicher', halt: 'denn etwa immerhin', eben: 'denn etwa überhaupt', doch: 'denn etwa mal', mal: 'denn wohl etwa', schon: 'denn etwa mal', wohl: 'denn mal bloß', denn: 'halt etwa immerhin', 'bloß': 'denn etwa wohl', etwa: 'halt bloß eben', sowieso: 'etwa denn immerhin', eh: 'etwa denn kaum', immerhin: 'etwa denn bloß' };
 const TWINS = ['obwohl wenngleich', 'bevor ehe', 'folglich infolgedessen', 'dennoch trotzdem nichtsdestotrotz', 'sofern vorausgesetzt', 'während hingegen wohingegen', 'deshalb insofern'].map(s => s.split(' '));
 // у цих темах варіанти беремо лише зі своєї теми: вітання проти вітань, сполучник проти сполучників
-const CLOSED = /^(a0hi|a0say|b1conj|b2conj|c1conj|c1part)$/;
+const CLOSED = /^(a0hi|a0say|a0me|a0ask|a1base|a1prep|b1core|b2core|b1conj|b2conj|c1conj|c1part)$/;
 // три схожі слова (іменник до іменника, дієслово до дієслова), щоб не вгадувати за формою
 const sort3 = w => w.art ? 'n' : /[a-zäöüß](en|ern|eln)$/.test(w.de) && !PLAINEN.test(w.de) ? 'v' : 'x';
 function options(w) {
@@ -204,7 +206,7 @@ function options(w) {
 }
 const bare = w => w.de.replace(/^sich /, '');
 // прикметники й прислівники, схожі на дієслова
-const PLAINEN = /^(verschieden|angemessen|trocken|offen|selten|bescheiden|geschlossen|gestern|morgen|sieben|gelassen|zufrieden|nüchtern|verdorben|geschwollen|abgelegen|verlegen|inzwischen|modern|schüchtern|unbeholfen|vorhanden|umstritten|hingegen|aufgeschlossen|sondern|sofern|zugunsten|wohingegen|infolgedessen|insofern|eben|angewiesen|sozusagen)$/;
+const PLAINEN = /^(verschieden|angemessen|trocken|offen|selten|bescheiden|geschlossen|gestern|morgen|sieben|gelassen|zufrieden|nüchtern|verdorben|geschwollen|abgelegen|verlegen|inzwischen|modern|schüchtern|unbeholfen|vorhanden|umstritten|hingegen|aufgeschlossen|sondern|sofern|zugunsten|wohingegen|infolgedessen|insofern|eben|angewiesen|sozusagen|durchtrieben|geboren|zusammen|oben|unten|hinten|draußen|daneben|zwischen|verboten|drinnen|übermorgen|vorgestern|einverstanden|deswegen|betrunken|ausgeschlossen|krankgeschrieben|gern|neben|wegen|gegen|dagegen|eigen|einzeln)$/;
 const FIXED = /^(be|emp|ent|er|ge|ver|wider|zer|miss|über|unter)/;                       // невідокремлювані префікси: дієприкметник без ge-
 const SPLIT = /^(ab|an|auf|aus|bei|dar|schief|durch|ein|fern|fest|her|hin|kennen|los|mit|nach|statt|teil|um|vor|weg|weh|weiter|zu|zurück|zusammen)/;
 // у «er»-формі змінюють корінь, тож звичайне правило для них хибне
@@ -250,7 +252,7 @@ function pictures(w) {
 const RULES = [['die', /(ung|heit|keit|schaft|tion|sion|tät)$/], ['das', /(chen|lein)$/], ['der', /(ismus|ling)$/]];
 function why(w) {
   const m = RULES.map(([a, x]) => a === w.art && w.de.match(x)).find(Boolean);
-  return m ? `Підказка: слова на <b lang="de">-${m[1]}</b> майже завжди <b lang="de">${w.art}</b>.` : 'Правила тут немає, тож запам’ятовуй разом із кольором.';
+  return `<p>${m ? `Підказка: слова на <b lang="de">-${m[1]}</b> майже завжди <b lang="de">${w.art}</b>.` : 'Правила тут немає, тож запам’ятовуй разом із кольором.'}</p>${oddHtml(w)}`;
 }
 function choose(id) {
   if (!ses || ses.open) return;
@@ -258,10 +260,10 @@ function choose(id) {
   ses.typed = art ? id : (ses.kind === 'gap' && ses.q[0].opts?.find(([i]) => i === id)?.[1]) || find(id)?.de || ''; ses.typedId = id; ses.result = ok ? 'ok' : 'no'; ses.open = true;
   if (ok && ses.kind !== 'gap') {                  // правильний артикль чи картинка: мить зеленого – і далі
     const c = ses.q[0];
-    if (art && TTS && !mute) say(full(w), true);
+    if (art && LOUD && !mute) sayWord(w, true);
     render(); return setTimeout(() => { if (ses?.open && ses.q[0] === c) rate(true); }, 420);
   }
-  reseat(render); if (TTS && !mute) say(art || ses.kind === 'pick' ? full(w) : w.ex, true);
+  reseat(render); if (LOUD && !mute) art || ses.kind === 'pick' ? sayWord(w, true) : sayEx(w, true);
   $('#go')?.focus({ preventScroll: true });
 }
 
@@ -299,7 +301,7 @@ document.addEventListener('pointerdown', e => {
 });
 document.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return;
-  const { c, min } = drag, free = document.body.classList.contains('fit'), dx = e.clientX - drag.x, dy = !deckNow()?.open && free ? e.clientY - drag.y : 0;
+  const { c, min } = drag, free = document.body.classList.contains('fit'), dx = e.clientX - drag.x, dy = !decides() && free ? e.clientY - drag.y : 0;
   if (!drag.on) {
     if (!free && Math.abs(e.clientY - drag.y) > Math.max(12, Math.abs(dx))) { drag = null; return; }
     if (Math.hypot(dx, dy) < min) return;
@@ -307,7 +309,7 @@ document.addEventListener('pointermove', e => {
   }
   drag.dx = dx; drag.dy = dy;
   c.style.transform = `translate(${dx}px,${dy}px) rotate(${dx / 22}deg)`;
-  if (!deckNow()?.open) return;
+  if (!decides()) return;
   const k = Math.min(1, Math.abs(dx) / SURE);
   c.querySelector('.know').style.opacity = dx < 0 ? k : 0; c.querySelector('.again').style.opacity = dx > 0 ? k : 0;
 });
@@ -317,7 +319,7 @@ const drop = e => {
   if (!on) return;
   eatClick = true;
   // закрита картка від будь-якого руху показує переклад; відкрита: вліво – знаю, вправо – не знаю
-  if (up && !deckNow()?.open) return reveal(dx, dy);
+  if (up && !decides()) return reveal(dx, dy);
   if (up && (Math.abs(dx) >= SURE || Math.abs(dx) > 24 && Math.abs(dx) / (e.timeStamp - t) > .35)) return answerCard(dx < 0, dx);
   c.style.transform = ''; c.querySelectorAll('.stamp').forEach(s => s.style.opacity = 0);
   if (!still.matches) c.animate([{ transform: `translate(${dx}px,${dy}px) rotate(${dx / 22}deg)` }, { transform: 'none' }], { duration: 380, easing: SPRING });
@@ -325,35 +327,15 @@ const drop = e => {
 document.addEventListener('pointerup', drop); document.addEventListener('pointercancel', drop);
 document.addEventListener('click', e => { if (eatClick) { eatClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
 
-/* ---------- озвучення ---------- */
-const TTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-let utter; if (TTS) speechSynthesis.getVoices();
-const device = (k, v) => { try { if (v === undefined) return localStorage.getItem(KEY + k) || ''; localStorage.setItem(KEY + k, v); } catch {} return ''; };   // те, що стосується лише цього пристрою
-let mute = device('-mute') === '1';
-const voices = () => TTS ? speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang)) : [];
-let pressed = null, waitVoice = 0;                // кнопка, якою ввімкнули голос: поки він звучить, вона підсвічена
-const voiceBtn = on => { document.querySelectorAll('.talking').forEach(b => b.classList.remove('talking')); if (on) pressed?.classList.add('talking'); };
-function say(text, auto, slow, again) {
-  const all = speechSynthesis.getVoices(), de = voices(), v = de.find(x => x.name === device('-voice')) || de.find(x => /^de[-_]DE/i.test(x.lang)) || de[0];
-  if (all.length && !v) return auto || toast('На цьому пристрої немає німецького голосу. Його можна додати в налаштуваннях системи.');
-  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
-  if (auto) pressed = null;
-  const u = utter = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = slow ? .5 : opt('rate'); if (v) u.voice = v;
-  clearTimeout(waitVoice);
-  u.onstart = () => { clearTimeout(waitVoice); voiceBtn(true); };
-  u.onend = () => { if (utter === u) voiceBtn(false); };
-  u.onerror = e => { clearTimeout(waitVoice); if (utter === u) voiceBtn(false); if (!auto && !/cancel|interrupt/.test(e.error)) toast('Не вдалося озвучити слово.'); };
-  speechSynthesis.speak(u);
-  // буває, що браузер мовчки пропускає перше слово: пробуємо ще раз, а потім кажемо про це
-  if (!auto) waitVoice = setTimeout(() => { if (utter !== u || speechSynthesis.speaking) return; speechSynthesis.cancel(); again ? toast('Голос не відповідає. Перевір звук на пристрої або спробуй інший браузер.') : say(text, false, slow, true); }, 1500);
-}
+/* ---------- що й коли звучить ---------- */
 // автоматично звучить лише те, що вже видно: німецький бік одразу, український – після відповіді; диктант звучить завжди
 function voice() {
-  const c = TTS && ses?.q[0];
+  const c = LOUD && ses?.q[0];
   if (!c) return;
-  if (ses.kind === 'hear') { if (!ses.open) say(full(find(c.id)), true); return; }
-  if (ses.kind === 'sent') { if (ses.open && !mute) say(find(c.id).ex, true); return; }
-  if (ses.kind === 'pick') { if (!ses.open && (c.ear || !mute)) say(full(find(c.id)), true); return; }
-  if (!mute && ['cards', 'write'].includes(ses.kind) && (c.d === 'a' || ses.open)) say(spoken(find(c.id)), true);
+  if (ses.kind === 'hear') { if (!ses.open) sayWord(find(c.id), true); return; }
+  if (ses.kind === 'sent') { if (ses.open && !mute) sayEx(find(c.id), true); return; }
+  if (ses.kind === 'pick') { if (!ses.open && (c.ear || !mute)) sayWord(find(c.id), true); return; }
+  if (!mute && ['cards', 'write'].includes(ses.kind) && (c.d === 'a' || ses.open)) sayWord(find(c.id), true);
 }
-const deHtml = w => `<span lang="de">${w.art ? `<span class="art ${w.art}">${w.art}</span> ` : ''}${esc(w.de)}</span>`;
+// forms – чи дописати в дужках множину або дієприкметник
+const deHtml = (w, forms) => `<span lang="de">${w.art ? `<span class="art ${w.art}">${w.art}</span> ` : ''}${esc(w.de)}</span>${forms ? formsHtml(w) : ''}`;

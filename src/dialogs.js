@@ -51,7 +51,7 @@ const twinOf = d => S.words.find(w => full(w).toLowerCase() === full(d).toLowerC
 const exists = (w, say) => visible().includes(w) ? say(`«${full(w)}» вже є у списку.`) : bring(w);
 const saveCode = c => { code = c; device('-code', c); };
 const say2 = (t, bad) => { $('#q-msg').textContent = t; $('#q-msg').classList.toggle('bad', !!bad); };
-const WHY = { unknown: 'Не впізнаю такого слова. Перевір написання.', limit: 'Ліміт перекладів на цей місяць вичерпано. Слово можна додати вручну.', busy: 'Зараз забагато запитів. Спробуй за хвилину.', word: 'Напиши одне слово або коротку фразу.' };
+const WHY = { unknown: 'Не впізнаю такого слова. Перевір написання.', limit: 'Запас перекладів на цей тиждень вичерпано. Слово можна додати вручну.', busy: 'Зараз забагато запитів. Спробуй за хвилину.', word: 'Напиши одне слово або коротку фразу.' };
 let asking = 0;
 $('#quick').addEventListener('submit', async e => {
   e.preventDefault();
@@ -73,10 +73,10 @@ $('#quick').addEventListener('submit', async e => {
   if (res && res.status !== 401 && typed && d) { saveCode(typed); if (box) call('setItem', 'code', typed).catch(() => {}); }
   if (res?.status === 401) { saveCode(''); $('#q-key').hidden = false; $('#q-code').value = ''; $('#q-code').focus(); return say2('Код не підходить. Перевір його.', true); }
   if (!res?.ok || !d?.card) return say2(WHY[d?.error] || (res?.status === 429 ? WHY.busy : 'Не вдалося перекласти. Перевір інтернет і спробуй ще раз.'), true);
-  const { art, de, uk, ex, exUk, emo } = d.card;
+  const { art, de, uk, ex, exUk, emo, fm } = d.card;
   const twin = twinOf({ art, de });
   if (twin) return exists(twin, t => say2(t, true));
-  const w = { id: newId(), art, de, uk, ex, exUk, emo, img: '', ...blank() };
+  const w = { id: newId(), art, de, uk, ex, exUk, emo, ...(fm && { fm }), img: '', ...blank() };
   added(w); save();
   $('#dlg').close(); render();
   toast(`Додано: ${full(w)} – ${w.uk}`, () => openForm(find(w.id)), 'Змінити');
@@ -106,7 +106,7 @@ $('#form').addEventListener('submit', e => {
   const twin = S.words.find(w => w.id !== editing && full(w) === full(d));
   if (twin) return editing ? fail('Таке слово вже є у списку.', '#f-de') : exists(twin, t => fail(t, '#f-de'));
   const old = editing && find(editing), back = JSON.stringify(S.words);
-  if (old) Object.assign(old, d);
+  if (old) { if (old.de !== d.de || old.art !== d.art) delete old.fm; Object.assign(old, d); }
   else added({ id: newId(), ...d, ...blank() });
   if (!save() && img) {
     S.words = JSON.parse(back); save();
@@ -156,7 +156,7 @@ function openCode(text = '') {
 function swap(next, text, photos = true) {
   const old = S, img = Object.fromEntries(S.words.filter(w => w.img).map(w => [w.id, w.img]));
   if (photos) next.words.forEach(w => { if (img[w.id] && !w.img) w.img = img[w.id]; });
-  S = { ...next, base: old.base }; ses = null; conj = null; les = null; quiz = null; device('-les', ''); save(); applyLook(); render();
+  S = { ...next, base: old.base }; ses = null; conj = null; les = null; quiz = null; sift = null; device('-les', ''); save(); applyLook(); render();
   toast(text, () => { S = { ...old, base: S.base }; save(); applyLook(); render(); });
 }
 $('#xform').addEventListener('submit', e => {
@@ -167,7 +167,7 @@ $('#xform').addEventListener('submit', e => {
     $('#xfer').close(); swap({ ...d, hi: true }, 'Прогрес замінено.');
   } catch { $('#x-err').textContent = 'Це не схоже на код прогресу. Скопіюй його повністю.'; }
 });
-const wipe = () => swap({ ...S, log: {}, cj: {}, ts: {}, words: S.words.map(w => ({ ...w, ...blank() })) }, 'Прогрес скинуто.');
+const wipe = () => swap({ ...S, log: {}, cj: {}, ts: {}, lt: {}, rules: [], words: S.words.map(w => ({ ...w, ...blank() })) }, 'Прогрес скинуто.');
 // зовсім з початку: набір як у нової людини, знову вітання кота й питання про рівень
 function restart() {
   query = ''; sort = ''; listTopic = 'all'; go('learn'); shownView = '';

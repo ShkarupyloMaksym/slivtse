@@ -11,24 +11,24 @@ const dirty = () => (S.at || 0) > (S.base || 0);   // base – час копії
 const same = (w, i) => START[i] && [w.art, w.de, w.uk, w.ex, w.exUk].every((x, k) => x === START[i][k]);
 function pack() {
   const t = day();
-  return JSON.stringify({ v: 2, ...(LANG !== 'uk' && { lang: LANG }), set: S.set, log: S.log, topic: S.topic, opt: S.opt, optAt: S.optAt, hi: S.hi, ...(S.cj && { cj: S.cj }), ...(S.ts && { ts: S.ts }), words: S.words.map(({ img, ...w }) => {
+  return JSON.stringify({ v: 2, ...(LANG !== 'uk' && { lang: LANG }), set: S.set, log: S.log, topic: S.topic, opt: S.opt, optAt: S.optAt, hi: S.hi, ...(S.cj && { cj: S.cj }), ...(S.ts && { ts: S.ts }), ...(S.lt && { lt: S.lt }), ...(S.rules && { rules: S.rules }), words: S.words.map(({ img, ...w }) => {
     const i = /^b\d+$/.test(w.id) ? +w.id.slice(1) : -1, a = w.ua === t, b = w.ub === t;
     if (!same(w, i)) return w;
-    if (!w.n && !w.g) return i;
-    const x = [i, w.a, w.b, w.n, w.due, w.bad, a ? t : '', b ? t : '', w.s, w.g, a ? w.sa : 0, b ? w.sb : 0];
+    if (!w.n && !w.g && !w.k) return i;
+    const x = [i, w.a, w.b, w.n, w.due, w.bad, a ? t : '', b ? t : '', w.s, w.g, a ? w.sa : 0, b ? w.sb : 0, w.k];
     while (!x.at(-1)) x.pop();
     return x.length > 1 ? x : i;
   }) });
 }
 // Копія приходить із хмари або з вставленого коду, тому беремо лише поля, які знаємо, і потрібного типу.
 const num = (x, max = 1e6) => Math.min(max, Math.max(0, +x || 0)), str = (x, n) => String(x ?? '').slice(0, n), dayStr = x => /^\d{4}-\d\d-\d\d$/.test(x) ? x : '';
-const cleanFields = w => ({ a: num(w.a, MAX), b: num(w.b, MAX), n: num(w.n), due: dayStr(w.due), bad: num(w.bad), ua: dayStr(w.ua), ub: dayStr(w.ub), s: num(w.s, 99), g: num(w.g, 3), sa: num(w.sa, MAX), sb: num(w.sb, MAX) });
+const cleanFields = w => ({ a: num(w.a, MAX), b: num(w.b, MAX), n: num(w.n), due: dayStr(w.due), bad: num(w.bad), ua: dayStr(w.ua), ub: dayStr(w.ub), s: num(w.s, 99), g: num(w.g, 3), sa: num(w.sa, MAX), sb: num(w.sb, MAX), k: num(w.k, 2) });
 function unpack(d) {
   if ((d.lang || 'uk') !== LANG || !Array.isArray(d.words) || !d.log || typeof d.log !== 'object') throw Error('BAD_COPY');
   const list = d.words.map(x => {
     if (typeof x === 'object' && !Array.isArray(x)) {
       if (!x.id || !x.de) throw Error('BAD_COPY');
-      return { id: str(x.id, 40), art: /^(der|die|das)$/.test(x.art) ? x.art : '', de: str(x.de, 120), uk: str(x.uk, 200), ex: str(x.ex, 300), exUk: str(x.exUk, 300), ...(x.emo && { emo: str(x.emo, 16) }), ...('box' in x && { box: num(x.box, MAX) }), ...cleanFields(x) };
+      return { id: str(x.id, 40), art: /^(der|die|das)$/.test(x.art) ? x.art : '', de: str(x.de, 120), uk: str(x.uk, 200), ex: str(x.ex, 300), exUk: str(x.exUk, 300), ...(x.emo && { emo: str(x.emo, 16) }), ...(x.fm && { fm: str(x.fm, 40) }), ...('box' in x && { box: num(x.box, MAX) }), ...cleanFields(x) };
     }
     const [i, ...v] = [].concat(x), f = {};
     if (!START[i]) throw Error('BAD_COPY');
@@ -43,7 +43,9 @@ function unpack(d) {
   if (!o.hide && Array.isArray(d.opt?.off)) o.hide = tidy({ opt: { off: d.opt.off } }).opt.hide;
   const cj = Object.fromEntries(Object.entries(d.cj && typeof d.cj === 'object' ? d.cj : {}).filter(([k]) => CONJ[k]).map(([k, v]) => [k, num(v, 3)]));
   const ts = Object.fromEntries(Object.entries(d.ts && typeof d.ts === 'object' ? d.ts : {}).filter(([k]) => /^x[0-5]$/.test(k) || GROUPS.some(g => g[0] === k)).map(([k, v]) => [k, num(v, 100)]));
-  const y = { ...(Object.keys(cj).length && { cj }), ...(Object.keys(ts).length && { ts }), set: d.set, log, topic: str(d.topic, 12), hi: !!d.hi, opt: o, optAt: num(d.optAt, 1e15), words: list };
+  const lt = Object.fromEntries(Object.entries(d.lt && typeof d.lt === 'object' ? d.lt : {}).filter(([k]) => LETTERS.some(t => t.id === k)).map(([k, v]) => [k, num(v, 100)]));
+  const rules = (Array.isArray(d.rules) ? d.rules : []).filter(r => r?.id && r.ex && r.exUk).slice(-20).map(r => ({ id: 'r' + str(r.id, 20).slice(1), t: str(r.t, 60), x: str(r.x, 300), ex: str(r.ex, 120), exUk: str(r.exUk, 160), s: num(r.s, 3), due: dayStr(r.due) }));
+  const y = { ...(Object.keys(cj).length && { cj }), ...(Object.keys(ts).length && { ts }), ...(Object.keys(lt).length && { lt }), ...(rules.length && { rules }), set: d.set, log, topic: str(d.topic, 12), hi: !!d.hi, opt: o, optAt: num(d.optAt, 1e15), words: list };
   return d.set === SET ? y : upgrade(y, '');
 }
 // ділимо за байтами: кирилиця займає по два
@@ -60,7 +62,9 @@ function merge(d) {
   const o = (d.optAt || 0) > (S.optAt || 0) ? { opt: d.opt, optAt: d.optAt } : {};
   const cj = { ...S.cj }; Object.entries(d.cj || {}).forEach(([k, v]) => { cj[k] = Math.max(cj[k] || 0, v); });
   const ts = { ...S.ts }; Object.entries(d.ts || {}).forEach(([k, v]) => { ts[k] = Math.max(ts[k] || 0, v); });
-  S = { ...S, ...o, ...(Object.keys(cj).length && { cj }), ...(Object.keys(ts).length && { ts }), hi: S.hi || d.hi, words: [...mine.values()], log, at: Date.now() };
+  const lt = { ...S.lt }; Object.entries(d.lt || {}).forEach(([k, v]) => { lt[k] = Math.max(lt[k] || 0, v); });
+  const rules = [...new Map([...(d.rules || []), ...(S.rules || [])].map(r => [r.id, r])).values()].slice(-20);
+  S = { ...S, ...o, ...(Object.keys(cj).length && { cj }), ...(Object.keys(ts).length && { ts }), ...(Object.keys(lt).length && { lt }), ...(rules.length && { rules }), hi: S.hi || d.hi, words: [...mine.values()], log, at: Date.now() };
 }
 async function pull() {
   const m = await call('getItem', CELL + 'meta');
@@ -131,7 +135,7 @@ async function telegram() {
     await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://telegram.org/js/telegram-web-app.js'; s.onload = ok; s.onerror = no; setTimeout(no, 8000); document.head.append(s); });
     const T = TGA = window.Telegram.WebApp;
     T.ready(); T.expand(); applyLook();
-    if (can('6.1')) try { T.BackButton.onClick(() => { const d = $('dialog[open]'); if (d) d.close(); else if (quiz && view() === 'learn') act.quit(); else if (conj && view() === 'learn') act.conjStop(); else if (les && view() === 'learn') lesStop(); else if (ses && view() === 'learn') act.stop(); else location.hash = '#me'; }); T.onEvent('themeChanged', applyLook); } catch {}
+    if (can('6.1')) try { T.BackButton.onClick(() => { const d = $('dialog[open]'); if (d) d.close(); else if (sift && view() === 'learn') siftStop(); else if (quiz && view() === 'learn') act.quit(); else if (conj && view() === 'learn') act.conjStop(); else if (les && view() === 'learn') lesStop(); else if (ses && view() === 'learn') act.stop(); else location.hash = '#' + (UP[view()] || 'me'); }); T.onEvent('themeChanged', applyLook); } catch {}
     if (can('7.0')) try { T.SettingsButton.onClick(() => { location.hash = '#me'; }); T.SettingsButton.show(); } catch {}
     if (can('7.7')) T.disableVerticalSwipes();
     if (can('8.0')) try { T.checkHomeScreenStatus(s => { icon = s === 'missed' || s === 'unknown'; }); } catch {}

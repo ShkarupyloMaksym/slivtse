@@ -3,8 +3,9 @@ const meter = p => `<span class="meter"><b style="width:${p}%"></b></span>`;
 // наскільки слово вивчене; у нового смужки немає
 const bar = w => w.n ? `<span class="lvl" role="img" aria-label="Вивчено на ${pct(w)}%">${meter(pct(w))}</span>` : '';
 // рядок зі словом, який відкриває все про нього
-const rowBtn = (w, right = bar(w)) => `<button class="li open" data-act="info" data-id="${esc(w.id)}"><span class="txt"><strong>${deHtml(w)}</strong><span>${esc(w.uk)}</span></span>${right}</button>`;
+const rowBtn = (w, right = bar(w)) => `<button class="li open" data-act="info" data-id="${esc(w.id)}"><span class="txt"><strong>${deHtml(w, true)}</strong><span>${esc(w.uk)}</span></span>${right}</button>`;
 const CHEV = '<svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>', DOWN = '<svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';
+const SIEVE = ico('<path d="M4 5h16l-6.500 7.500V19l-3 1.500v-8z"/>');
 const FIRE = '<svg class="fire" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6.500 6 6.500 12a6.500 6.500 0 0 1-13 0c0-3 1.600-4.500 2.800-6.300.4 1.600 1.100 2.300 1.900 2.500C9.700 7 10.400 4.200 12 2z"/></svg>';
 const PENNANT = ico('<path d="M7 21V4M7 5h11l-2.500 4 2.500 4H7"/>');
 // рядок списку: назва, підпис і праворуч значення
@@ -20,7 +21,9 @@ const flip = (attr, on, title, sub = '') => `<label class="li sw"><span class="t
 const topBar = (left = '', right = '', mid = '') => `<div class="bar"><div>${left}</div><span class="mid" id="mid" aria-hidden="true">${mid}</span><div>${right}</div></div>`;
 const backBar = (name, href, to) => `<div class="bar sub on"><a class="back" href="${href}">${CHEV}${to}</a><span class="mid" aria-hidden="true">${name}</span><div></div></div>`;
 const tab = (name, lead, body, right = '') => `${topBar('', right, name)}<section class="page"><h1>${name}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}${body}</section>`;
-const sub = (name, body) => `${backBar(name, '#me', 'Я')}<section class="page in"><h1 class="hid">${name}</h1>${body}</section>`;
+// сторінки, що відкриваються з вкладки чи іншої сторінки, і куди з них вертатися
+const UP = { progress: 'me', topics: 'me', look: 'me', sound: 'me', language: 'me', data: 'me', letters: 'practice', letter: 'letters', text: 'practice' };
+const sub = (name, body, to = 'me') => `${backBar(name, '#' + to, { me: 'Я', practice: 'Вправи', letters: 'Листи' }[to])}<section class="page in"><h1 class="hid">${name}</h1>${body}</section>`;
 // вікно, що виїжджає знизу
 function sheet(html, id = '') {
   const d = $('#info');
@@ -46,13 +49,13 @@ const next1 = () => READY[lvl() + 1] ? `<button class="btn" data-act="level" dat
 function home() {
   if (!opt('lvl') || !S.hi && !S.words.some(w => w.n)) return hello();
   const { secs, steps, now } = path(), l = LEVELS[lvl()], st = streak(), on = kept(), cur = on && steps.find(s => s.key === on.key) || now;
-  const left = steps.filter(s => !s.seen), a = left.filter(s => s.k === 'les').length, b = left.length - a, tests = `${b} ${pl(b, 'контрольна', 'контрольні', 'контрольних')}`, exam = steps.at(-1);
+  const left = steps.filter(s => !s.seen), a = left.filter(s => s.k === 'les').length, b = left.length - a, tests = `${b} ${pl(b, 'контрольна', 'контрольні', 'контрольних')}`, exam = steps.at(-1), fresh0 = siftable(steps).length;
   const lead = !steps.length ? 'Усі теми вимкнено. Увімкни хоча б одну, і тут з’являться уроки.' : !left.length ? 'Увесь шлях пройдено. Слова далі повертатимуться на повторення.'
     : `Попереду ${[a && lessonsOf(a), b && tests].filter(Boolean).join(' і ')}. ${opt('pace') === 1 ? 'По одному' : `По ${opt('pace')}`} на день – і закінчиш ${finishDay(left.length)}.`;
   const top = steps.length && (exam.done || !now) ? `<div class="cur"><h3>${exam.done ? `Іспит ${l} складено` : `Рівень ${l} пройдено`}</h3><p>${READY[lvl() + 1] ? 'Можна йти далі. Вивчене приходитиме на повторення.' : 'Повторюй, щоб слова не забулися.'}</p>${next1()}</div>` : '';
   return `${topBar(`<button class="lv" data-act="levels" aria-label="Рівень ${l}. Змінити">${l}${DOWN}</button>`, `<button class="str ${S.log[day()] ? 'lit' : ''}" data-act="week" aria-label="Днів поспіль: ${st}">${FIRE}${st}</button>`)}
-<section class="page home"><h1>Німецька ${l}</h1><p class="lead">${lead}</p>${steps.length ? meter(steps.filter(s => s.seen).length / steps.length * 100) : '<a class="btn" href="#topics">Вибрати теми</a>'}${top}
-${secs.map(s => `<section class="sec" data-n="${esc(s.name)}"><header><h2>${s.name}</h2><span>${s.steps.filter(x => x.done).length} з ${s.steps.length}</span></header>${s.steps.map(x => stepRow(x, cur) + (x === cur ? stepCard(x) : '')).join('')}</section>`).join('')}</section>
+<section class="page home"><h1>Німецька ${l}</h1><p class="lead">${lead}</p>${steps.length ? meter(steps.filter(s => s.seen).length / steps.length * 100) : '<a class="btn" href="#topics">Вибрати теми</a>'}${top}${lvl() && fresh0 > 14 ? group(line('Частину слів уже знаєш?', { act: 'siftStart', icon: SIEVE, sub: 'Прибери їх, і шлях стане коротшим' })) : ''}
+${secs.map(s => `<section class="sec" data-n="${esc(s.name)}"><header><h2>${s.name}</h2><span>${s.steps.length ? `${s.steps.filter(x => x.done).length} з ${s.steps.length}` : 'усе знайоме'}</span></header>${s.steps.map(x => stepRow(x, cur) + (x === cur ? stepCard(x) : '')).join('')}</section>`).join('')}</section>
 <button class="to" data-act="toNow" tabindex="-1">До мого уроку</button>`;
 }
 // торкнулися кроку на шляху
@@ -84,11 +87,13 @@ const MODES = [
   ['gap', 'Речення', 'встав слово', '<path d="M3 8h7M3 16h18M14 8h7"/><path d="M11 11h2"/>'],
   ['hear', 'Диктант', 'почуй і напиши', '<path d="M4 17v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/>'],
   ['conj', 'Сполучники', '', '<rect x="3" y="9" width="11" height="6" rx="3"/><rect x="10" y="9" width="11" height="6" rx="3"/>']];
+const MAIL = ico('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.500l8 6 8-6"/>'), PAGE = ico('<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>');
 const LOOP = ico('<path d="M5 12a7 7 0 0 1 12-5l2 2M19 12a7 7 0 0 1-12 5l-2-2M19 5v4h-4M5 19v-4h4"/>');
 const waiting = () => visible().filter(isDue).length;
 function practice() {
-  const n = waiting(), begun = visible().some(w => w.n), modes = MODES.filter(([k]) => k === 'pick' ? lvl() < 2 : k === 'sent' ? lvl() > 0 : k === 'conj' ? conjOn() : k !== 'hear' || TTS);
+  const n = waiting(), begun = visible().some(w => w.n), modes = MODES.filter(([k]) => k === 'pick' ? lvl() < 2 : k === 'sent' ? lvl() > 0 : k === 'conj' ? conjOn() : k !== 'hear' || LOUD);
   return tab('Вправи', 'Коли урок уже пройдено, а хочеться ще.', `${begun ? group(line('Повторити', { act: 'lesson', icon: LOOP, sub: n ? `${words(n)} ${pl(n, 'чекає', 'чекають', 'чекають')}` : 'Зараз нічого не чекає' })) : ''}
+${lvl() ? group(line('Листи', { href: '#letters', icon: MAIL, sub: 'завдання як на іспиті й перевірка' }) + line('Свій текст', { href: '#text', icon: PAGE, sub: 'урок зі слів, які в ньому є' }), 'З учителем') : ''}
 ${group(line(topicName(topic()), { act: 'topics', val: `${words4(topic()).length}` }) , 'Тема')}
 ${group(modes.map(([k, t, s, d]) => line(t, { act: k, icon: ico(d), sub: s || `<span lang="de">${['obwohl, deshalb, trotzdem', 'dennoch, sofern, je … desto', 'zumal, wenngleich, es sei denn'][lvl() - 3]}</span>` })).join(''), 'Вправа')}
 ${phraseCard()}`);
@@ -98,13 +103,15 @@ const openTopics = () => sheet(`<h2 id="it">Тема для вправ</h2><div 
 /* ---------- завдання: спільний екран ---------- */
 let lastP = 0;                                   // де смужка зупинилася: звідти вона й росте
 // p – скільки пройдено (0..100), text – лічильник, stop – дія хрестика
-const topRow = (p, text, stop, { mic = true, back } = {}) => `<div class="top"><button class="ic" data-act="${stop}" aria-label="Вийти" title="Вийти">${CROSS}</button><div class="track" role="progressbar" aria-label="Пройдено" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i style="width:${lastP}%" data-w="${p}"></i></div>${text ? `<span>${text}</span>` : ''}${back ? `<button class="ic" data-act="back" aria-label="Назад на один крок" title="Назад на один крок">${BACK}</button>` : ''}${mic && TTS ? `<button class="ic" data-act="mute" aria-pressed="${!mute}" aria-label="Автоматичне озвучення" title="${mute ? 'Озвучення вимкнено' : 'Озвучення ввімкнено'}">${mute ? MUTED : SOUND}</button>` : ''}</div>`;
+const topRow = (p, text, stop, { mic = true, back } = {}) => `<div class="top"><button class="ic" data-act="${stop}" aria-label="Вийти" title="Вийти">${CROSS}</button><div class="track" role="progressbar" aria-label="Пройдено" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i style="width:${lastP}%" data-w="${p}"></i></div>${text ? `<span>${text}</span>` : ''}${back ? `<button class="ic" data-act="back" aria-label="Назад на один крок" title="Назад на один крок">${BACK}</button>` : ''}${mic && LOUD ? `<button class="ic" data-act="mute" aria-pressed="${!mute}" aria-label="Автоматичне озвучення" title="${mute ? 'Озвучення вимкнено' : 'Озвучення ввімкнено'}">${mute ? MUTED : SOUND}</button>` : ''}</div>`;
 const wordP = (t, x = '', html) => `<p class="word ${t.length > 17 ? 'long xl' : t.length > 11 ? 'long' : ''}" ${x}>${html || esc(t)}</p>`;
-const listenBtn = (slow = true) => TTS ? `<div class="says"><button class="say" data-act="say">${SOUND}Послухати</button>${slow ? '<button class="say" data-act="slow">Повільно</button>' : ''}</div>` : '';
+const listenBtn = (slow = true) => LOUD ? `<div class="says"><button class="say" data-act="say">${SOUND}Послухати</button>${slow ? '<button class="say" data-act="slow">Повільно</button>' : ''}</div>` : '';
 // у сполучників одразу кажемо, де стоїть дієслово
 const verb = w => meta(w) && Object.hasOwn(LINKS, w.de) ? `<p class="verb">${LINKS[w.de][1]}</p>` : '';
 const exHtml = w => (w.ex ? `<p class="ex" lang="de">${esc(w.ex)}</p>` : '') + (w.exUk ? `<p class="soft">${esc(w.exUk)}</p>` : '');
+// на слух: велика кнопка, повільний повтор і вихід для тих, хто зараз у метро
 const EAR = `<button class="ear" data-act="say" aria-label="Послухати ще раз">${SOUND}</button>`;
+const EARS = `<div class="ears">${EAR}<button class="say" data-act="slow">Повільно</button></div>`, DEAF = '<button class="say deaf" data-act="deaf">Зараз не можу слухати</button>';
 // пропуск у реченні: скринрідер каже «пропуск»
 const holeHtml = (t, wide) => t ? `<span class="hole on">${esc(t)}</span>` : `<span class="hole ${wide ? 'w' : ''}" role="img" aria-label="пропуск"></span>`;
 const gapLine = (w, open) => { const h = hole(w); return `<p class="line" lang="de">${esc(w.ex.slice(0, h.at))}${holeHtml(open && w.ex.slice(h.at, h.at + h.len))}${esc(w.ex.slice(h.at + h.len))}</p>`; };
@@ -117,9 +124,9 @@ const stage = ({ cls = '', top, label, ask, body, acts = '', fb = '' }) => `<sec
 const field = w => `<form id="typing" novalidate autocomplete="off"><input class="field" id="t-word" lang="de" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Німецьке слово" placeholder="${w.art ? 'слово з артиклем' : 'німецьке слово'}">${chipRow([...(w.art ? ['der', 'die', 'das'] : []), 'ä', 'ö', 'ü', 'ß'])}</form>`;
 // картка слова: спершу один бік, після дотику – обидва. d – з якого боку починаємо, more – скільки карток ще в стосі
 function wordCard(w, d, open, { corner = '', more = 0, know = 'Знаю', again = 'Не знаю' } = {}) {
-  const de = wordP(w.de, 'lang="de"', deHtml(w)), uk = `<p class="uk">${esc(w.uk)}</p>`, tell = d === 'a' ? '' : listenBtn();
+  const de = wordP(w.de, 'lang="de"', deHtml(w, true)), uk = `<p class="uk">${esc(w.uk)}</p>`, tell = d === 'a' ? '' : listenBtn();
   return `<div class="deck n${Math.min(2, more)}"><div class="card ${open ? '' : 'shut'}" ${open ? '' : 'data-act="reveal"'}><div class="corner">${corner}</div><span class="stamp know" aria-hidden="true">${know}</span><span class="stamp again" aria-hidden="true">${again}</span>
-<div id="focus" tabindex="-1">${d === 'b' || open ? photo(w) : ''}${d === 'a' ? de + listenBtn(!open) : wordP(w.uk)}</div>${open ? `<div class="ans" tabindex="-1">${d === 'a' ? uk : de + tell}${verb(w)}${exHtml(w)}</div>` : '<p class="tip">Торкнися, щоб побачити переклад</p>'}</div></div>`;
+<div id="focus" tabindex="-1">${d === 'b' || open ? photo(w) : ''}${d === 'a' ? de + listenBtn(!open) : wordP(w.uk)}</div>${open ? `<div class="ans" tabindex="-1">${d === 'a' ? uk : de + tell}${oddHtml(w)}${verb(w)}${exHtml(w)}</div>` : '<p class="tip">Торкнися, щоб побачити переклад</p>'}</div></div>`;
 }
 const flagBtn = (id, t = 'Помилка в слові') => `<button class="ic flag" data-act="bug" data-id="${esc(id)}" aria-label="${t}" title="${t}">${FLAG}</button>`;
 
@@ -130,13 +137,13 @@ function study() {
   if (!ses.q.length) return finish();
   const { kind } = ses, c = ses.q[0], { id, d } = c, w = find(id), o = ses.open, all = ses.ids.length * (kind === 'cards' ? 2 : 1), good = ses.result === 'ok';
   const top = topRow(Math.min(100, ses.steps / all * 100), `${ses.steps} з ${all}`, 'stop', { mic: kind !== 'hear', back: ses.prev }), label = `${MODES.find(([k]) => k === (kind === 'cards' ? 'start' : kind))[1]} · ${ses.link ? 'Сполучники' : topicName(topic())}`;
-  const known = (html = '') => `${html}<p>${deHtml(w)} – ${esc(w.uk)}</p>`, auto = o && good;
+  const known = (html = '') => `${html}<p>${deHtml(w, true)} – ${esc(w.uk)}</p>`, auto = o && good;
   if (kind === 'cards') return `<section class="study cards">${top}<p class="lab">${label}</p>${wordCard(w, d, o, { more: ses.q.length - 1, corner: `${!w.n ? `<button class="knew" data-act="knew">Вже знаю</button>` : ''}${o && meta(w) ? flagBtn(id) : ''}` })}
 <div class="acts">${o ? '<button class="btn quiet" data-act="easy">Знаю</button><button class="btn quiet" data-act="hard">Не знаю</button>' : '<button class="btn quiet one" data-act="reveal">Показати переклад</button>'}</div><p class="keys">${o ? 'Клавіші: ← знаю, → не знаю' : 'Клавіша: пробіл – переклад'}</p></section>`;
   if (kind === 'art') return stage({ top, label, ask: 'Який артикль?', body: `${photo(w)}${wordP(w.de, 'lang="de"')}<p class="uk">${esc(w.uk)}</p>`,
-    acts: `<div class="ops three" lang="de">${['der', 'die', 'das'].map(a => optBtn('choose', a, a, `data-art="${a}"`, o && { pick: ses.typed, right: w.art })).join('')}</div>`, fb: o && !good ? feedback(false, `Правильно – ${w.art} ${esc(w.de)}`, `<p>${why(w)}</p>`, 'hard') : '' });
+    acts: `<div class="ops three" lang="de">${['der', 'die', 'das'].map(a => optBtn('choose', a, a, `data-art="${a}"`, o && { pick: ses.typed, right: w.art })).join('')}</div>`, fb: o && !good ? feedback(false, `Правильно – ${w.art} ${esc(w.de)}`, why(w), 'hard') : '' });
   if (kind === 'pick') {
-    c.opts ||= pictures(w); c.ear ??= TTS && voices().length > 0 && rnd(2) === 1;   // половина карток – на слух
+    c.opts ||= pictures(w); c.ear ??= LOUD && canHear(w) && rnd(2) === 1;   // половина карток – на слух
     return stage({ top, label, ask: c.ear && !o ? 'Послухай і вибери картинку' : 'Вибери картинку', body: c.ear && !o ? EAR : wordP(w.de, 'lang="de"', deHtml(w)) + listenBtn(false),
       acts: `<div class="ops two">${c.opts.map(find).filter(Boolean).map(x => tileBtn('choose', x, o && { pick: ses.typedId, right: w.id })).join('')}</div>`, fb: o && !auto ? feedback(false, 'Запам’ятай', known(), 'hard') : '' });
   }
@@ -149,10 +156,10 @@ function study() {
   return typeStage({ w, o, top, label, hear: kind === 'hear', typed: ses.typed, result: ses.result, no: 'hard', yes: 'easy', fix: 'easy', skip: 'giveup' });
 }
 // «Напиши» й диктант – у вправах і в уроці
-function typeStage({ w, o, top, label, hear, typed, result, yes, no, fix, skip, flag }) {
-  const good = result === 'ok', right = `<p class="right">${w.art ? `<span class="art ${w.art}" lang="de">${w.art}</span> ` : ''}<span lang="de">${!good && typed && marks(typed, w) || esc(w.de)}</span></p>`;
-  return stage({ cls: 'write', top, label, ask: hear ? 'Напиши, що чуєш' : 'Напиши німецькою', body: `${hear && !o ? EAR + '<button class="say" data-act="slow">Повільно</button>' : photo(w) + wordP(w.uk)}${o ? `<p class="typed ${good ? 'ok' : 'no'}" lang="de">${esc(typed || '…')}</p>` : field(w)}`,
-    acts: o ? '' : writeActs(skip),
+function typeStage({ w, o, top, label, hear, deaf, typed, result, yes, no, fix, skip, flag }) {
+  const good = result === 'ok', right = `<p class="right">${w.art ? `<span class="art ${w.art}" lang="de">${w.art}</span> ` : ''}<span lang="de">${!good && typed && marks(typed, w) || esc(w.de)}</span>${formsHtml(w)}</p>`;
+  return stage({ cls: 'write', top, label, ask: hear ? 'Напиши, що чуєш' : 'Напиши німецькою', body: `${hear && !o ? EARS : photo(w) + wordP(w.uk)}${o ? `<p class="typed ${good ? 'ok' : 'no'}" lang="de">${esc(typed || '…')}</p>` : field(w)}`,
+    acts: o ? '' : writeActs(skip) + (deaf ? DEAF : ''),
     fb: o ? feedback(good, good ? 'Правильно' : result === 'art' ? `Слово правильне, а артикль – ${w.art}` : 'Запам’ятай', `${right}${exHtml(w)}`, good ? yes : no, good || !typed ? '' : countBtn(fix), flag) : '' });
 }
 
@@ -198,7 +205,7 @@ const nextTime = w => {
   const n = -ago(w.due);
   return n === 1 ? 'Повторення завтра' : `Повторення через ${days(n)}`;
 };
-const infoHtml = w => `${photo(w)}<p class="where">${meta(w) ? `${LEVELS[rankOf(w)]} · ${topicName(topicOf(w))}` : 'Моє слово'}</p><h2 id="it">${deHtml(w)}</h2><p class="uk">${esc(w.uk)}</p>${listenBtn()}${verb(w)}${exHtml(w)}
+const infoHtml = w => `${photo(w)}<p class="where">${meta(w) ? `${LEVELS[rankOf(w)]} · ${topicName(topicOf(w))}` : 'Моє слово'}</p><h2 id="it">${deHtml(w, true)}</h2><p class="uk">${esc(w.uk)}</p>${oddHtml(w)}${listenBtn()}${formsLine(w) ? `<p class="soft">${formsLine(w)}</p>` : ''}${verb(w)}${exHtml(w)}
 <dl><dt>З німецької</dt><dd>${meter(w.a * 20)}${Math.round(w.a * 20)}%</dd><dt>З української</dt><dd>${meter(w.b * 20)}${Math.round(w.b * 20)}%</dd></dl>
 <p class="note">${nextTime(w)}.${w.n ? ` Відповідей: ${w.n}, помилок: ${w.bad}.` : ''}</p>
 ${pct(w) < 100 ? `<button class="btn quiet" data-act="knewInfo" data-id="${esc(w.id)}">Вже знаю це слово</button>` : ''}<div class="mini"><button class="say" data-act="edit" data-id="${esc(w.id)}">${EDIT}Змінити</button>${meta(w) ? `<button class="say" data-act="bug" data-id="${esc(w.id)}">${FLAG}Помилка</button>` : ''}<button class="say red" data-act="del" data-id="${esc(w.id)}">${BIN}Видалити</button></div>`;
@@ -215,7 +222,7 @@ function me() {
   const left = path().steps.filter(s => !s.seen).length, on = TOPICS.filter(([t]) => here(t));
   return tab('Я', '', `<a class="cur mind" href="#progress">${mind()}</a>
 ${group(seg('pace', opt('pace'), [1, 2, 3].map(n => [n, n])), 'Скільки уроків на день', left ? `Так ти закінчиш ${LEVELS[lvl()]} ${finishDay(left)}.` : '')}
-${group(line('Прогрес', { href: '#progress', val: `${days(streak())} поспіль` }) + line('Рівень', { act: 'levels', val: LEVELS[lvl()] }) + line('Теми', { href: '#topics', val: `${on.filter(([t]) => !hidden(t)).length} з ${on.length}` }), 'Навчання')}
+${group(line('Прогрес', { href: '#progress', val: `${days(streak())} поспіль` }) + line('Рівень', { act: 'levels', val: LEVELS[lvl()] }) + (siftable(path().steps).length ? line('Прибрати знайомі слова', { act: 'siftStart' }) : '') + line('Теми', { href: '#topics', val: `${on.filter(([t]) => !hidden(t)).length} з ${on.length}` }) + line('Код для вчителя', { act: 'code', val: code ? 'є' : 'немає' }), 'Навчання')}
 ${group(line('Вигляд', { href: '#look', val: LOOKS.find(([k]) => k === opt('look'))[1] }) + line('Голос і вправи', { href: '#sound', val: mute ? 'без звуку' : '' }) + line('Мова', { href: '#language', val: LANG === 'uk' ? 'Українська' : 'English' }) + line('Перенести прогрес', { href: '#data' }), 'Застосунок')}`);
 }
 function progress() {
@@ -234,10 +241,9 @@ ${READY[lvl() - 1] ? group(flip('data-low id="s-low"', low(), `Повторюв�
 const lookPage = () => sub('Вигляд', `${group(seg('look', opt('look'), LOOKS), 'Тло')}
 <h2 class="cap">Колір</h2><div class="tints" role="radiogroup">${TINTS.map(([k, t]) => `<label><input type="radio" name="o-acc" id="o-acc-${k}" data-opt="acc" value="${k}" ${k === opt('acc') ? 'checked' : ''}><span data-acc="${k}"><i></i>${t}</span></label>`).join('')}</div>`);
 function sound() {
-  const v = voices();
-  return sub('Голос і вправи', `${TTS ? `${group(flip('id="s-voice"', !mute, 'Озвучувати слова', 'німецьке слово звучить само'))}
+  return sub('Голос і вправи', `${LOUD ? `${group(flip('id="s-voice"', !mute, 'Озвучувати слова', 'німецьке слово звучить само'))}
 ${group(seg('rate', opt('rate'), [[.6, 'повільно'], [.9, 'звичайно'], [1.1, 'швидко']]), 'Швидкість голосу')}
-${v.length > 1 ? `<h2 class="cap"><label for="s-who">Голос</label></h2><select class="field" id="s-who">${v.map(x => `<option ${x.name === (device('-voice') || v[0].name) ? 'selected' : ''} value="${esc(x.name)}">${esc(x.name)}</option>`).join('')}</select>` : ''}
+${VOICE.f && VOICE.m ? group(seg('voice', opt('voice'), [['f', 'жіночий'], ['m', 'чоловічий']]), 'Голос', 'У діалогах кожен герой говорить своїм голосом.') : ''}
 <button class="btn quiet" data-act="demo">${SOUND}Послухати приклад</button>` : '<p class="note">Цей браузер не вміє озвучувати слова.</p>'}
 ${group(seg('round', opt('round'), [[5, '5'], [10, '10'], [15, '15'], [20, '20']]), 'Слів у раунді вправ і повторень в уроці')}
 ${lvl() > 2 ? group(flip('data-opt="sent" id="s-sent"', opt('sent'), 'Писати цілі речення', 'в уроках, коли слово вже знайоме')) : ''}
@@ -249,22 +255,22 @@ ${group(line('Скопіювати код', { act: 'copy', chev: false }) + line
 ${group(`<button class="li red" data-act="reset"><span class="txt"><strong>Скинути прогрес</strong><span>слова й налаштування лишаться</span></span></button><button class="li red" data-act="restart"><span class="txt"><strong>Почати спочатку</strong><span>зітре прогрес, налаштування й власні слова</span></span></button>`, 'Почати заново')}`);
 
 /* ---------- показ ---------- */
-const PAGES = { practice, words: list, me, progress, topics: topicsPage, look: lookPage, sound, language, data: dataPage };
-const SUB = new Set(['progress', 'topics', 'look', 'sound', 'language', 'data']);   // сторінки, що відкриваються з «Я»
+const PAGES = { practice, words: list, me, progress, topics: topicsPage, look: lookPage, sound, language, data: dataPage, letters, letter: letterPage, text: textPage };
+const rootOf = v => UP[v] ? rootOf(UP[v]) : v;  // вкладка, до якої належить сторінка
 const view = () => { const h = location.hash.slice(1); return h === 'settings' ? 'me' : Object.hasOwn(PAGES, h) ? h : 'learn'; };
-const busyNow = () => quiz ? !quiz.done : conj ? conj.q?.length > 0 : les ? les.q.length > 0 : !!ses?.q.length;   // іде завдання
-const inside = () => !!(ses || quiz || conj || les);
+const busyNow = () => sift ? !sift.end : quiz ? !quiz.done : conj ? conj.q?.length > 0 : les ? les.q.length > 0 : !!ses?.q.length;   // іде завдання
+const inside = () => !!(ses || quiz || conj || les || sift);
 let shownView = '';
 function render() {
   const v = view(), learn = v === 'learn', b = document.body.classList, at = learn && inside() ? '' : v, same = at === shownView && at === 'learn', y = scrollY;
-  b.toggle('learn', learn && inside() && !conj?.hub); b.toggle('first', learn && !S.hi && !S.words.some(w => w.n)); b.toggle('swipe', learn && busyNow() && !!(ses?.kind === 'cards' || les?.q[0]?.k === 'meet'));
-  app.innerHTML = !learn ? PAGES[v]() : quiz ? quizView() : conj ? conjView() : les ? lesView() : ses ? study() : home();
+  b.toggle('learn', learn && inside() && !conj?.hub); b.toggle('first', learn && !S.hi && !S.words.some(w => w.n)); b.toggle('swipe', learn && busyNow() && !!(sift || ses?.kind === 'cards' || les?.q[0]?.k === 'meet'));
+  app.innerHTML = !learn ? PAGES[v]() : sift ? siftView() : quiz ? quizView() : conj ? conjView() : les ? lesView() : ses ? study() : home();
   if (v === 'words') watchRows();
-  const on = SUB.has(v) ? 'me' : learn && conj?.hub ? 'practice' : v;
+  const on = learn && conj?.hub ? 'practice' : rootOf(v);
   document.querySelectorAll('nav a').forEach(a => a.hash === '#' + on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (at === 'learn' && !same) toNow(false); else if (same) scrollTo(0, y);
   shownView = at; fresh1 = '';
-  alive(); fit(); onScroll(); backButton(SUB.has(v) || learn && inside());
+  alive(); fit(); onScroll(); backButton(!!UP[v] || learn && inside());
 }
 // смужка доростає, кільце заповнюється, число добігає до свого значення
 function alive() {
@@ -321,8 +327,8 @@ function enter(fn) {
   $('#info').close();
   if (inside()) return open();
   // iPhone дозволяє голос лише після дотику: будимо його одразу, щоб прозвучало вже перше слово
-  if (TTS && !mute && !woken) { woken = true; speechSynthesis.speak(new SpeechSynthesisUtterance('')); }
+  if (TTS && !mute && !VOICE.f && !woken) { woken = true; speechSynthesis.speak(new SpeechSynthesisUtterance('')); }
   from = view(); lastP = 0; entering = true; shift('up', open);
 }
-function leave(fn) { if (TTS) speechSynthesis.cancel(); shift('down', () => { fn(); shownView = ''; go(from); render(); if (view() !== 'learn') scrollTo(0, 0); }); }
+function leave(fn) { quiet(); shift('down', () => { fn(); shownView = ''; go(from); render(); if (view() !== 'learn') scrollTo(0, 0); }); }
 const refresh = () => { if (view() === 'words') { showRows(); $('#count').textContent = words(visible().length); } else render(); };
