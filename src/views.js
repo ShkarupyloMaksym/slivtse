@@ -39,7 +39,7 @@ const newWords = n => `${n} ${pl(n, 'нове слово', 'нові слова'
 function stepCard(s) {
   const on = kept()?.key === s.key, go = `<button class="btn" data-act="lesson" data-id="${s.key}">${on ? 'Продовжити' : s.seen ? 'Ще раз' : 'Почати'}</button>`;
   if (s.k !== 'les') return `<div class="cur"><h3>${s.k === 'exam' ? 'Перевір увесь рівень' : 'Перевір розділ'}</h3><p>Від ${PASS}% – зараховано. Помилки підуть у повторення.</p>${go}</div>`;
-  const { neu, old } = choice(s), mins = Math.max(2, Math.round((neu.length * 3 + old.length + (s.story ? 4 : 0)) / 5));
+  const { neu, old } = choice(s), mins = Math.max(2, Math.round((neu.length * 3 + old.length + (s.story ? 4 : 0)) / (lvl() > 3 ? 4 : 5)));
   return `<div class="cur"><h3>${neu.length ? newWords(neu.length) : 'Повторення уроку'}</h3><p>${[neu.length && old.length && `і ${old.length} на повторення`, s.story && 'діалог', `близько ${mins} хв`].filter(Boolean).join(' · ')}</p>${go}</div>`;
 }
 const next1 = () => READY[lvl() + 1] ? `<button class="btn" data-act="level" data-id="${lvl() + 1}">Перейти до ${LEVELS[lvl() + 1]}</button>` : '<button class="btn" data-act="lesson">Повторити слова</button>';
@@ -79,6 +79,7 @@ const MODES = [
   ['start', 'Картки', 'слово й переклад', '<rect x="4" y="7" width="12" height="14" rx="3"/><path d="M8.500 3H17a3 3 0 0 1 3 3v10"/>'],
   ['pick', 'Картинка', 'знайди малюнок', '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.500" cy="10" r="1.500"/><path d="M4 17l5-4 3 2 4-4 4 4"/>'],
   ['write', 'Напиши', 'слово німецькою', '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>'],
+  ['sent', 'Напиши речення', 'переклади з української', '<path d="M4 6h16M4 11h9"/><path d="M9 20l1-3.500 7.500-7.500 2.500 2.500-7.500 7.500z"/>'],
   ['art', 'Артиклі', 'der, die чи das', '<circle cx="8" cy="9" r="4.500"/><circle cx="16" cy="9" r="4.500"/><circle cx="12" cy="16" r="4.500"/>'],
   ['gap', 'Речення', 'встав слово', '<path d="M3 8h7M3 16h18M14 8h7"/><path d="M11 11h2"/>'],
   ['hear', 'Диктант', 'почуй і напиши', '<path d="M4 17v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/>'],
@@ -86,7 +87,7 @@ const MODES = [
 const LOOP = ico('<path d="M5 12a7 7 0 0 1 12-5l2 2M19 12a7 7 0 0 1-12 5l-2-2M19 5v4h-4M5 19v-4h4"/>');
 const waiting = () => visible().filter(isDue).length;
 function practice() {
-  const n = waiting(), begun = visible().some(w => w.n), modes = MODES.filter(([k]) => k === 'pick' ? lvl() < 2 : k === 'conj' ? conjOn() : k !== 'hear' || TTS);
+  const n = waiting(), begun = visible().some(w => w.n), modes = MODES.filter(([k]) => k === 'pick' ? lvl() < 2 : k === 'sent' ? lvl() > 0 : k === 'conj' ? conjOn() : k !== 'hear' || TTS);
   return tab('Вправи', 'Коли урок уже пройдено, а хочеться ще.', `${begun ? group(line('Повторити', { act: 'lesson', icon: LOOP, sub: n ? `${words(n)} ${pl(n, 'чекає', 'чекають', 'чекають')}` : 'Зараз нічого не чекає' })) : ''}
 ${group(line(topicName(topic()), { act: 'topics', val: `${words4(topic()).length}` }) , 'Тема')}
 ${group(modes.map(([k, t, s, d]) => line(t, { act: k, icon: ico(d), sub: s || `<span lang="de">${['obwohl, deshalb, trotzdem', 'dennoch, sofern, je … desto', 'zumal, wenngleich, es sei denn'][lvl() - 3]}</span>` })).join(''), 'Вправа')}
@@ -113,7 +114,7 @@ const tileBtn = (act, w, done) => optBtn(act, w.id, pic(w), `aria-label="${esc(w
 // відповідь виїжджає знизу. good: true, false або null – майже
 const feedback = (good, title, html, act, extra = '', flag = '') => `<div class="fb ${good ? '' : 'bad'}">${flag}<div class="ans" tabindex="-1"><h2 role="status">${title}</h2>${html}</div><div class="fbs"><button class="btn" data-act="${act}" id="go">Далі</button>${extra}</div></div>`;
 const stage = ({ cls = '', top, label, ask, body, acts = '', fb = '' }) => `<section class="study ${cls} ${fb ? 'told' : ''}">${top}<p class="lab">${label}</p><div class="qst" id="focus" tabindex="-1">${ask ? `<p class="ask">${ask}</p>` : ''}${body}</div>${acts}${fb}</section>`;
-const field = w => `<form id="typing" novalidate autocomplete="off"><input class="field" id="t-word" lang="de" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Німецьке слово" placeholder="${w.art ? 'слово з артиклем' : 'німецьке слово'}"><div class="chips">${[...(w.art ? ['der', 'die', 'das'] : []), 'ä', 'ö', 'ü', 'ß'].map(c => `<button type="button" class="${c}" data-chip="${c}" lang="de">${c}</button>`).join('')}</div></form>`;
+const field = w => `<form id="typing" novalidate autocomplete="off"><input class="field" id="t-word" lang="de" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Німецьке слово" placeholder="${w.art ? 'слово з артиклем' : 'німецьке слово'}">${chipRow([...(w.art ? ['der', 'die', 'das'] : []), 'ä', 'ö', 'ü', 'ß'])}</form>`;
 // картка слова: спершу один бік, після дотику – обидва. d – з якого боку починаємо, more – скільки карток ще в стосі
 function wordCard(w, d, open, { corner = '', more = 0, know = 'Знаю', again = 'Не знаю' } = {}) {
   const de = wordP(w.de, 'lang="de"', deHtml(w)), uk = `<p class="uk">${esc(w.uk)}</p>`, tell = d === 'a' ? '' : listenBtn();
@@ -144,14 +145,15 @@ function study() {
     return stage({ top, label, ask: 'Встав слово', body: `${gapLine(w, o)}<p class="soft">${esc(w.exUk)}</p>`, acts: `<div class="ops">${c.opts.map(([i, t]) => optBtn('choose', i, esc(t), 'lang="de"', o && { pick: ses.typedId, right: w.id })).join('')}</div>`,
       fb: o ? feedback(good, good ? 'Правильно' : 'Запам’ятай', known(), good ? 'easy' : 'hard') : '' });
   }
+  if (kind === 'sent') return sentStage({ s: c, w, o, top, label, no: 'hard', yes: 'easy', fix: 'easy', skip: 'giveup' });
   return typeStage({ w, o, top, label, hear: kind === 'hear', typed: ses.typed, result: ses.result, no: 'hard', yes: 'easy', fix: 'easy', skip: 'giveup' });
 }
 // «Напиши» й диктант – у вправах і в уроці
 function typeStage({ w, o, top, label, hear, typed, result, yes, no, fix, skip, flag }) {
   const good = result === 'ok', right = `<p class="right">${w.art ? `<span class="art ${w.art}" lang="de">${w.art}</span> ` : ''}<span lang="de">${!good && typed && marks(typed, w) || esc(w.de)}</span></p>`;
   return stage({ cls: 'write', top, label, ask: hear ? 'Напиши, що чуєш' : 'Напиши німецькою', body: `${hear && !o ? EAR + '<button class="say" data-act="slow">Повільно</button>' : photo(w) + wordP(w.uk)}${o ? `<p class="typed ${good ? 'ok' : 'no'}" lang="de">${esc(typed || '…')}</p>` : field(w)}`,
-    acts: o ? '' : `<div class="acts"><button class="btn quiet" data-act="${skip}">Не знаю</button><button class="btn" form="typing">Перевірити</button></div>`,
-    fb: o ? feedback(good, good ? 'Правильно' : result === 'art' ? `Слово правильне, а артикль – ${w.art}` : 'Запам’ятай', `${right}${exHtml(w)}`, good ? yes : no, good || !typed ? '' : `<button class="btn quiet" data-act="${fix}">Зарахувати: теж правильно</button>`, flag) : '' });
+    acts: o ? '' : writeActs(skip),
+    fb: o ? feedback(good, good ? 'Правильно' : result === 'art' ? `Слово правильне, а артикль – ${w.art}` : 'Запам’ятай', `${right}${exHtml(w)}`, good ? yes : no, good || !typed ? '' : countBtn(fix), flag) : '' });
 }
 
 /* ---------- підсумок ---------- */
@@ -238,6 +240,7 @@ ${group(seg('rate', opt('rate'), [[.6, 'повільно'], [.9, 'звичайн
 ${v.length > 1 ? `<h2 class="cap"><label for="s-who">Голос</label></h2><select class="field" id="s-who">${v.map(x => `<option ${x.name === (device('-voice') || v[0].name) ? 'selected' : ''} value="${esc(x.name)}">${esc(x.name)}</option>`).join('')}</select>` : ''}
 <button class="btn quiet" data-act="demo">${SOUND}Послухати приклад</button>` : '<p class="note">Цей браузер не вміє озвучувати слова.</p>'}
 ${group(seg('round', opt('round'), [[5, '5'], [10, '10'], [15, '15'], [20, '20']]), 'Слів у раунді вправ і повторень в уроці')}
+${lvl() > 2 ? group(flip('data-opt="sent" id="s-sent"', opt('sent'), 'Писати цілі речення', 'в уроках, коли слово вже знайоме')) : ''}
 ${TGA ? group(flip('data-opt="buzz" id="s-buzz"', opt('buzz'), 'Вібрація', 'легкий відгук після відповіді')) : ''}`);
 }
 const language = () => sub('Мова', group(langSeg(), 'Мова перекладів', 'Англійською поки є лише рівень B1. Прогрес для кожної мови окремий, він зберігається.'));

@@ -2,7 +2,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { aims, fix, links, runs, topics } from '../src/en/ui.mjs';
 const read = f => readFile(new URL('../src/' + f, import.meta.url), 'utf8');
-const NAMES = ['words.js', 'packs.js', 'core.js', 'path.js', 'learn.js', 'art.js', 'pics.js', 'views.js', 'level.js', 'conj.js', 'idioms.js', 'scenes.js', 'lesson.js', 'dialogs.js', 'telegram.js', 'main.js'];
+const NAMES = ['words.js', 'packs.js', 'core.js', 'path.js', 'learn.js', 'write.js', 'art.js', 'pics.js', 'views.js', 'level.js', 'conj.js', 'idioms.js', 'scenes.js', 'lesson.js', 'dialogs.js', 'telegram.js', 'main.js'];
 const [page, style, ...js] = await Promise.all(['index.html', 'style.css', ...NAMES].map(read));
 const put = async (name, page, parts, css = style) => {
   const out = page.replace('/*style*/', () => css.trim()).replace('/*script*/', () => parts.map(s => s.trim()).join('\n\n'));

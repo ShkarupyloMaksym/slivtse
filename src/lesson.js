@@ -1,7 +1,7 @@
 /* ---------- урок, контрольна й повторення ---------- */
 // Урок: нові слова, вправи з ними й зі словами, які час повторити, а наприкінці розділу ще й діалог. Контрольна: кожне питання один раз, без повторів.
 // Крок: k – вид, id – слово, d – напрямок (a – з німецької, b – з української). Види: meet – знайомство, pick – вибери переклад, tile – вибери малюнок,
-// word – вибери німецьке слово, gap – встав у речення, build – склади речення, type – напиши, scene – діалог. chk – перевірка слова, про яке сказали «вже знаю»
+// word – вибери німецьке слово, gap – встав у речення, fill – впиши в речення сам, build – склади речення, type – напиши слово, sent – напиши речення, scene – діалог. chk – перевірка слова, про яке сказали «вже знаю»
 let les = null;
 // незакінчене лишається на цьому пристрої до кінця дня
 const keepLes = () => device('-les', les?.q.length ? JSON.stringify(les) : '');
@@ -34,16 +34,19 @@ function chunks(w) {
 }
 // слово, яке зручно написати з пам’яті
 const typable = w => !letter(w) && !w.de.includes(' … ') && tidyDe(w).length < 17;
-// вид, якого в цьому уроці було найменше; fresh – слово щойно показали, exam – завдання контрольної
+// вид, якого в цьому уроці було найменше; fresh – слово щойно показали, exam – завдання контрольної.
+// Що краще людина знає слово, то менше вибору й більше письма; на C1 речення пишемо одразу
 function task(w, d, used, fresh, exam) {
-  const l = lvl(), can = [];
+  const l = lvl(), firm = l > 3 ? 1.7 : 2.7; let can = [];
   if (d === 'a') {
     if (l < 2 && PICK.has(w.id)) can.push('tile');
     if (!can.length || !fresh) can.push('pick');
     if (!fresh && hole(w)) can.push('gap');
+    if (l > 1 && !fresh && hole(w) && w.a >= firm) can = w.a >= 3.5 ? ['fill'] : ['gap', 'fill'];
   } else {
     if (chunks(w) && !exam) can.push('build');
     if (l && typable(w) && (l > 1 || w.b >= 1)) can.push('type');
+    if (l > 2 && !exam && opt('sent') && sentable(w) && (l === 5 || w.b >= firm)) { can.push('sent'); if (w.b >= firm) can = can.filter(k => k !== 'build'); }
     if (!can.length || l < 2 || exam) can.push('word');
   }
   const k = mix(can, k => (used[k] || 0) * 2)[0];
@@ -132,7 +135,7 @@ function mark(good) {
     if (good === false) { slip(w, s.d); w.bad++; w.due = date; w.s = 0; les.tries[key] = k; }
     else if (good) {
       // слово щойно показали, тож перша відповідь важить як друга спроба
-      grow(w, s.d, les.neu.includes(s.id) && !w['u' + s.d] ? k + 1 : k);
+      grow(w, s.d, (les.neu.includes(s.id) && !w['u' + s.d] ? k + 1 : k) + (s.hint ? 1 : 0));
       if (s.k === 'type' && w.a < w.b) grow(w, 'a', 1);   // хто написав слово сам, той упізнає його й у тексті
     }
     // останнє завдання з цим словом: вирішуємо, коли воно повернеться
@@ -178,6 +181,8 @@ function lesDo(v) {
   const w = s.id && find(s.id);
   if (s.k === 'scene') { s.pick = +v; buzz(!+v); }
   else if (s.k === 'type') { s.typed = v.trim().slice(0, 80); s.result = judge(s.typed, w); mark(s.result === 'ok'); }
+  else if (s.k === 'fill') { s.typed = v.trim().slice(0, 80); s.result = judgeForm(s.typed, w); mark({ ok: true, form: null, no: false }[s.result]); }
+  else if (s.k === 'sent') { s.typed = v.trim().slice(0, 200); s.result = compare(s.typed, w).r; mark(wellSaid(s.result) ? true : s.result === 'no' ? false : null); }
   else if (s.k === 'build') {
     const l = chunks(w), mine = s.put.map(i => s.bank[i]);
     s.result = mine.join(' ') === l.join(' ') ? 'ok' : close(mine, l) ? 'order' : 'no';
@@ -189,9 +194,9 @@ function lesDo(v) {
 // «Зарахувати»: людина написала інше, але теж правильне слово
 function lesFix() {
   const s = les?.q[0], w = s && find(s.id);
-  if (!w || s.good !== false || !s.was) return;
+  if (!w || s.good === true || !s.was) return;
   Object.assign(w, s.was.w); if (s.was.log) S.log[day()] = s.was.log; else delete S.log[day()];
-  Object.assign(les, s.was.les); s.result = 'ok'; mark(true); lesNext();
+  Object.assign(les, s.was.les); s.result = 'ok'; s.fixed = true; mark(true); lesNext();
 }
 // «Вже знаю» під час знайомства: лишаємо одну перевірку німецькою, і якщо відповідь правильна, слово вивчене
 function lesKnew(dx) {
@@ -208,12 +213,12 @@ const lesStop = () => { keepLes(); if (les && !les.q.length && les.kind !== 'rev
 
 /* ---------- речення з плиток ---------- */
 // s.put – номери плиток у реченні по порядку. Дотик ставить слово в кінець або прибирає, а перетягнути його можна в будь-яке місце
-const building = () => les && !les.open && les.q[0]?.k === 'build' ? les.q[0] : null;
+const building = () => { const s = les ? !les.open && les.q[0] : quiz && !quiz.done && quiz.q; return s && s.k === 'build' ? s : null; };   // в уроці або в тесті на рівень
 const tileOf = i => $(`.slots .tl[data-id="${i}"]`) || $(`.bank .tl[data-id="${i}"]`);
 // новий порядок: кожна плитка сама переїжджає зі старого місця на нове; at – звідки летить та, яку відпустили
 function arrange(put, id, at) {
   const s = building(), was = s.bank.map((_, i) => i === id && at || tileOf(i).getBoundingClientRect());
-  s.put = put; keepLes(); render();
+  s.put = put; if (les) keepLes(); render();
   if (!still.matches) was.forEach((a, i) => {
     const e = tileOf(i), b = e.getBoundingClientRect(), dx = a.left - b.left + (a.width - b.width) / 2, dy = a.top - b.top + (a.height - b.height) / 2;
     if (Math.abs(dx) + Math.abs(dy) > 1) e.animate([{ transform: `translate(${dx}px,${dy}px) scale(${a.width / b.width})`, zIndex: 1 }, { transform: 'none', zIndex: 1 }], { duration: 300, easing: SPRING });
@@ -325,7 +330,7 @@ function lesVoice() {
   const w = s.id && find(s.id);
   if (s.id && !w) return;
   if (s.k === 'scene') { if (!les.open) say(clean(tale(s).lines[s.shown - 1].de), true); }
-  else if (les.open && (s.k === 'gap' || s.k === 'build')) say(w.ex, true);
+  else if (les.open && ['gap', 'build', 'fill', 'sent'].includes(s.k)) say(w.ex, true);
   else if (les.open ? s.k !== 'meet' : ['meet', 'pick', 'tile'].includes(s.k)) say(spoken(w), true);
 }
 
@@ -358,16 +363,20 @@ function lesView() {
     s.opts ||= options(w);
     return stage({ top, label, ask: 'Встав слово', body: `${gapLine(w, o)}<p class="soft">${esc(w.exUk)}</p>`, acts: `<div class="ops">${s.opts.map(([id, t]) => optBtn('lesDo', id, esc(t), 'lang="de"', done)).join('')}</div>`, fb });
   }
-  if (s.k === 'build') {
-    s.bank ||= bank(w); s.put ||= [];
-    // після відповіді зелені ті слова, що на місці, а в правильному реченні підкреслено решту
-    const ok = o && inPlace(s.put.map(i => s.bank[i]), chunks(w)), right = o && w.ex.trim().split(' ').map((t, i) => ok.good.has(i) ? esc(t) : `<u>${esc(t)}</u>`).join(' ');
-    const slots = `<div class="slots" role="group" aria-label="Твоє речення">${s.put.map((i, k) => `<button class="tl ${o ? ok.mine.has(k) ? 'fine' : 'bad' : ''}" lang="de" data-act="lesTile" data-id="${i}" ${o ? 'disabled' : ''}>${esc(s.bank[i])}${o && !ok.mine.has(k) ? '<span class="hid" lang="${LANG}">, не на місці</span>' : ''}</button>`).join('')}${s.put.length ? '' : '<p class="tip">Торкайся слів або тягни їх сюди</p>'}</div>`;
-    return stage({ cls: 'build', top, label, ask: 'Склади речення німецькою', body: `<p class="line">${esc(w.exUk)}</p>${slots}`,
-      acts: o ? '' : `<div class="bank" lang="de">${s.bank.map((t, i) => `<button class="tl" data-act="lesTile" data-id="${i}" ${s.put.includes(i) ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div><div class="acts"><button class="btn one" data-act="lesDo" data-id="." id="go" ${s.put.length >= Math.min(chunks(w).length, 2) ? '' : 'disabled'}>Перевірити</button></div>`,
-      fb: o ? feedback(s.result === 'ok', { ok: 'Правильно', order: 'Майже! Звичний порядок такий', no: 'Правильно так' }[s.result], `${s.result === 'ok' ? '' : `<p class="right" lang="de">${right}</p>`}${known}`, 'lesNext', '', flag) : '' });
-  }
-  return typeStage({ w, o, top, label, typed: s.typed, result: s.result, yes: 'lesNext', no: 'lesNext', fix: 'lesFix', skip: 'lesGive', flag });
+  if (s.k === 'build') return buildStage({ s, w, o, top, label, send: 'lesDo', flag });
+  const send = { w, o, top, label, yes: 'lesNext', no: 'lesNext', fix: 'lesFix', skip: 'lesGive', flag };
+  if (s.k === 'fill') return formStage({ s, ...send });
+  if (s.k === 'sent') return sentStage({ s, ...send });
+  return typeStage({ ...send, typed: s.typed, result: s.result });
+}
+function buildStage({ s, w, o, top, label, send, flag, extra = '' }) {
+  s.bank ||= bank(w); s.put ||= [];
+  // після відповіді зелені ті слова, що на місці, а в правильному реченні підкреслено решту
+  const ok = o && inPlace(s.put.map(i => s.bank[i]), chunks(w)), right = o && w.ex.trim().split(' ').map((t, i) => ok.good.has(i) ? esc(t) : `<u>${esc(t)}</u>`).join(' ');
+  const slots = `<div class="slots" role="group" aria-label="Твоє речення">${s.put.map((i, k) => `<button class="tl ${o ? ok.mine.has(k) ? 'fine' : 'bad' : ''}" lang="de" data-act="lesTile" data-id="${i}" ${o ? 'disabled' : ''}>${esc(s.bank[i])}${o && !ok.mine.has(k) ? `<span class="hid" lang="${LANG}">, не на місці</span>` : ''}</button>`).join('')}${s.put.length ? '' : '<p class="tip">Торкайся слів або тягни їх сюди</p>'}</div>`;
+  return stage({ cls: 'build', top, label, ask: 'Склади речення німецькою', body: `<p class="line">${esc(w.exUk)}</p>${slots}`,
+    acts: o ? '' : `<div class="bank" lang="de">${s.bank.map((t, i) => `<button class="tl" data-act="lesTile" data-id="${i}" ${s.put.includes(i) ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div><div class="acts">${extra}<button class="btn ${extra ? '' : 'one'}" data-act="${send}" data-id="." id="go" ${s.put.length >= Math.min(chunks(w).length, 2) ? '' : 'disabled'}>Перевірити</button></div>`,
+    fb: o ? feedback(s.result === 'ok', { ok: 'Правильно', order: 'Майже! Звичний порядок такий', no: 'Правильно так' }[s.result], `${s.result === 'ok' ? '' : `<p class="right" lang="de">${right}</p>`}<p>${deHtml(w)} – ${esc(w.uk)}</p>`, 'lesNext', '', flag) : '' });
 }
 function sceneView(s, top, label) {
   const c = tale(s), all = s.shown >= c.lines.length, o = les.open;

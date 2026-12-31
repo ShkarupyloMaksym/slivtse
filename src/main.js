@@ -1,6 +1,6 @@
 /* ---------- дії ---------- */
 const act = {
-  start: () => start(ses?.kind || 'cards'), write: () => start('write'), art: () => start('art'), gap: () => start('gap'), hear: () => start('hear'), pick: () => start('pick'),
+  start: () => start(ses?.kind || 'cards'), write: () => start('write'), sent: () => start('sent'), hint, art: () => start('art'), gap: () => start('gap'), hear: () => start('hear'), pick: () => start('pick'),
   hardest() { S.topic = 'hard'; save(); start('cards'); },
   reveal: () => reveal(), choose, back: () => les ? lesBack() : back(), easy: () => rate(true), hard: () => rate(false), giveup: () => check(''),
   // з карток сполучників повертаємося до їхньої сторінки
@@ -25,7 +25,7 @@ const act = {
   },
   manual() { const v = $('#q-word').value.trim(); mode(false); if (v) { $(/[а-яіїєґ]/i.test(v) ? '#f-uk' : '#f-de').value = v; preview(); } $('#f-de').focus(); },
   undo() { const f = undo; undo = null; $('#toast').hidden = true; f?.(); },
-  level: i => chooseLevel(+i), test, answer, take, conj: conjHub, conjLearn, conjSent, conjPick, conjNext, conjStop() { if (conj && !conj.hub) return conjHub(); leave(() => { conj = null; }); }, quit: () => leave(() => { quiz = null; }),
+  level: i => chooseLevel(+i), test, answer, skip: () => answer(''), take, conj: conjHub, conjLearn, conjSent, conjPick, conjNext, conjStop() { if (conj && !conj.hub) return conjHub(); leave(() => { conj = null; }); }, quit: () => leave(() => { quiz = null; }),
   knew, knewInfo, bug: openBug, 'close-bug': () => $('#bug').close(),
   icon() { try { TGA.addToHomeScreen(); } catch { toast('Ця версія Telegram не вміє додавати іконку.'); } },
   sync: () => sync(true), copy: copyCode, paste: () => openCode(), 'close-x': () => $('#xfer').close(),
@@ -57,7 +57,9 @@ document.addEventListener('change', e => {
   else if (t.id === 's-who') { device('-voice', v); act.demo(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; showRows(); } });
-document.addEventListener('submit', e => { if (e.target.id === 'typing') { e.preventDefault(); const v = $('#t-word').value; if (v.trim()) les ? lesDo(v) : check(v); else $('#t-word').focus(); } });
+document.addEventListener('submit', e => { if (e.target.id === 'typing') { e.preventDefault(); const v = $('#t-word').value; if (v.trim()) quiz ? answer(v) : les ? lesDo(v) : check(v); else $('#t-word').focus(); } });
+// у полі для речення Enter надсилає відповідь
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.matches?.('textarea#t-word')) { e.preventDefault(); $('#typing').requestSubmit(); } });
 // підказки der/die/das та ä ö ü ß: не забираємо фокус, щоб клавіатура не ховалася
 document.addEventListener('pointerdown', e => { if (e.target.closest('[data-chip]')) e.preventDefault(); });
 document.addEventListener('click', e => {
@@ -70,7 +72,7 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (view() !== 'learn' || !inside() || $('dialog[open]') || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   // варіанти відповіді – цифрами
-  if (/^[1-9]$/.test(e.key) && !e.target.closest('input')) return $('.ops')?.querySelectorAll('button:enabled')[e.key - 1]?.click();
+  if (/^[1-9]$/.test(e.key) && !e.target.closest('input,textarea')) return $('.ops')?.querySelectorAll('button:enabled')[e.key - 1]?.click();
   const tile = /^Arrow(Left|Right)$/.test(e.key) && e.target.closest('.slots .tl');
   if (tile) { e.preventDefault(); return nudge(+tile.dataset.id, e.key === 'ArrowLeft' ? -1 : 1); }
   const c = deckNow();

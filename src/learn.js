@@ -1,9 +1,9 @@
 /* ---------- раунд ---------- */
 let ses = null, query = '', sort = '', listTopic = 'all', editing = null;
 // з якого боку починає вправа: a – з німецької, b – з української, g – артикль, h – на слух
-const SIDE = { cards: 'a', pick: 'a', write: 'b', gap: 'a', art: 'g', hear: 'h' };
+const SIDE = { cards: 'a', pick: 'a', write: 'b', gap: 'a', sent: 'b', art: 'g', hear: 'h' };
 const FREE = d => d === 'g' || d === 'h';      // артиклі й диктант відсотків не змінюють
-const TYPED = k => k === 'write' || k === 'hear';
+const TYPED = k => k === 'write' || k === 'hear' || k === 'sent';
 // Черга нових слів (менше – раніше): власні, незнайомі з тесту, далі важливі для людини теми, потім решта.
 const topicOrder = new Map(GROUPS.map((g, i) => [g[0], i]));
 function turnOf() {
@@ -15,7 +15,7 @@ function turnOf() {
 const newbies = pool => mix(pool.filter(w => !w.n), turnOf());
 function start(kind = 'cards') {
   if (!S.words.length) return openForm();
-  const size = opt('round'), pool = words4(topic()).filter(kind === 'art' ? w => w.art : kind === 'gap' ? hole : kind === 'pick' ? w => PICK.has(w.id) : kind === 'hear' ? w => !letter(w) : () => true);
+  const size = opt('round'), pool = words4(topic()).filter(kind === 'art' ? w => w.art : kind === 'gap' ? hole : kind === 'sent' ? sentable : kind === 'pick' ? w => PICK.has(w.id) : kind === 'hear' ? w => !letter(w) : () => true);
   if (!pool.length) return toast(kind === 'art' ? 'У цій темі немає іменників.' : kind === 'pick' ? 'У цій темі немає слів для цієї вправи. Спробуй іншу тему.' : 'У цій темі немає слів із прикладами.');
   const weak = w => w.bad && pct(w) < 60 ? -.5 : 0, turn = turnOf();
   const due = mix(pool.filter(isDue), weak), neu = newbies(pool), rest = mix(pool.filter(w => w.n && !isDue(w)), w => pct(w) / 25);
@@ -55,14 +55,14 @@ function rate(easy, dx) {
   if (!ses?.open) return;
   fly(easy, dx); buzz(easy);
   const date = day(), prev = structuredClone({ ses: { ...ses, prev: null }, w: { ...find(ses.q[0].id), img: undefined }, date, log: S.log[date] });
-  const c = ses.q.shift(), { id, d, x } = c, w = find(id), key = id + d, t = ++ses.t, free = FREE(d), l = today();
+  const c = ses.q.shift(), { id, d, x } = c, w = find(id), key = id + d, t = ++ses.t, free = FREE(d), l = today(), near = ses.result === 'near';   // near – головне слово правильне, помилка в решті речення
   ses.seen.push(id);
   S.log[date] = { ...l, r: l.r + 1, ...(!free && !w.n && { f: (l.f || 0) + 1 }) };
   if (!free) w.n++;
   if (!easy) {
     if (!ses.miss.includes(key)) { ses.miss.push(key); if (d === 'g') w.g = Math.max(0, (w.g || 0) - 1); }
     ses.tries[key] = (ses.tries[key] || 0) + 1;
-    if (!free) { slip(w, d); w.bad++; w.due = date; w.s = 0; }
+    if (!free) { if (!near) { slip(w, d); w.bad++; } w.due = date; w.s = 0; }
     // ще раз через 3–9 інших карток, у кожного промаху свій момент
     const gaps = [3, 4, 5, 6, 7, 8, 9].filter(g => !ses.q.some(c => c.again && c.at === t + g));
     ses.q.push({ id, d, x, again: true, min: t + 3, at: t + (gaps[rnd(gaps.length)] || 9) });
@@ -70,7 +70,7 @@ function rate(easy, dx) {
     if (!free && ses.miss.includes(key)) w.due = day(1);
   } else {
     if (d === 'g') w.g = Math.min(3, (w.g || 0) + 1);
-    if (!free) grow(w, d, tryNo(c));
+    if (!free) grow(w, d, tryNo(c) + (c.hint ? 1 : 0));
     ses.steps++;
     if (ses.kind === 'cards' && d === 'a') ses.q.push({ id, d: 'b', min: t + 3, at: t + 3 + rnd(5) });  // те саме слово у зворотному напрямку
     else {
@@ -133,8 +133,11 @@ function marks(typed, w) {
 }
 function check(typed) {
   if (!ses || !TYPED(ses.kind) || ses.open) return;
-  const w = find(ses.q[0].id);
-  ses.typed = typed.trim().slice(0, 80); ses.result = judge(typed, w); ses.open = true;
+  const c = ses.q[0], w = find(c.id);
+  ses.typed = typed.trim().slice(0, 200);
+  if (ses.kind === 'sent') { c.typed = ses.typed; const { r } = compare(ses.typed, w); ses.result = wellSaid(r) ? 'ok' : r === 'no' ? 'no' : 'near'; }
+  else ses.result = judge(typed, w);
+  ses.open = true;
   reseat(render); voice(); $('#go')?.focus({ preventScroll: true });
 }
 
@@ -349,6 +352,7 @@ function voice() {
   const c = TTS && ses?.q[0];
   if (!c) return;
   if (ses.kind === 'hear') { if (!ses.open) say(full(find(c.id)), true); return; }
+  if (ses.kind === 'sent') { if (ses.open && !mute) say(find(c.id).ex, true); return; }
   if (ses.kind === 'pick') { if (!ses.open && (c.ear || !mute)) say(full(find(c.id)), true); return; }
   if (!mute && ['cards', 'write'].includes(ses.kind) && (c.d === 'a' || ses.open)) say(spoken(find(c.id)), true);
 }

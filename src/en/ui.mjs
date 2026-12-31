@@ -17,6 +17,24 @@ export const fix = [
 export const topics = { b1job: 'Finding a job', b1work: 'At work', b1docs: 'Papers and offices', b1rent: 'Renting a flat', b1doctor: 'At the doctor’s', b1money: 'Money and shopping', b1road: 'Travel and weather', b1tech: 'Tech and internet', b1food: 'Food and home', b1feel: 'Feelings and people', b1news: 'News and society', b1act: 'Decisions', b1cause: 'Causes and effects', b1link: 'Linking words', b1conj: 'Conjunctions' };
 export const aims = { work: 'Work', docs: 'Paperwork and daily life', exam: 'Studies and exams', life: 'Talking and free time' };
 export const runs = Object.fromEntries(`
+Речення німецькою|Sentence in German
+речення німецькою|a sentence in German
+Показати слова|Show the words
+Є неточність|Not quite
+Дрібниця: зверни увагу на підкреслене|A small thing: look at the underlined part
+Можна й так|You can also say
+Напиши речення німецькою|Write the sentence in German
+Пропущене слово|Missing word
+слово в потрібній формі|the word in the right form
+Впиши слово|Type the missing word
+Слово те, а форма інша|Right word, different form
+Напиши речення|Write the sentence
+переклади з української|translate from English
+Писати цілі речення|Write whole sentences
+в уроках, коли слово вже знайоме|in lessons, once you know the word
+Завдання|Task
+Оцінка приблизна: тест перевіряє слова й короткі речення, а не розмову|The result is approximate: the test checks words and short sentences, not speaking
+Не знаю – пройти тест на 5&nbsp;хвилин|Not sure – take a 5&nbsp;minute test
 Торкайся слів або тягни їх сюди|Tap the words or drag them here
 не на місці|out of place
 Усі теми|All topics
@@ -116,7 +134,6 @@ export const runs = Object.fromEntries(`
 слова й налаштування лишаться|words and settings stay
 зітре прогрес, налаштування й власні слова|erases progress, settings and your own words
 Почати заново|Start over
-Слово|Word
 усього до|up to
 підуть у перші уроки|will come in the first lessons
 Який у тебе рівень німецької|What is your German level
@@ -334,7 +351,6 @@ export const runs = Object.fromEntries(`
 Знайомі слова|Known words
 не вчитимемо з нуля: вони прийдуть за тиждень на перевірку|will come back in a week for a check
 Незнайомі|Unknown words
-Оцінка приблизна: тест перевіряє лише словник, а не граматику й розмову|This is an estimate: the test checks vocabulary only
 Почати з|Start with
 Обрати рівень самостійно|Choose the level yourself
 З нуля|From zero
@@ -346,7 +362,6 @@ export const runs = Object.fromEntries(`
 і вище|and above
 говорю вільно, але бракує слів|I speak freely but lack words
 Який у тебе рівень|What is your level
-Не знаю – пройти тест на 2&nbsp;хвилини|Not sure – take a 2-minute test
 Почати|Start
 разом|both
 Помилка в реченні|Report a mistake in the sentence
